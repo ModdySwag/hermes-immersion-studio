@@ -112,3 +112,4 @@ obvious shortcut is wrong.
 2. Gallery index + move Default; rebuild all five; gate six pages locally.
 3. Deploy default → demos → gallery; verify sha + links live; update the studio strip + sitemap.
 4. Then the front door: Surfaces unit/card + Black → Graphite rename, same page, one push.
+   **DONE 2026-11-30 — live and gated 55/55 local + live; record `docs/FRONT-DOOR-2026-11-30.md`.**
