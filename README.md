@@ -14,7 +14,8 @@ The kit is 22 composable effect primitives over one three-pass renderer: a bas-r
 
 ## Quick start
 
-Node 20 or newer. Python 3 is only needed for the art packer.
+Node 20 or newer; no native modules. The quick start serves the studio with Python 3's
+built-in static server — any static server works, or `npx serve` if you prefer Node.
 
 Download the repository (**Code → Download ZIP** on GitHub, or your Git client) and open a terminal in the project root:
 
@@ -22,7 +23,7 @@ Download the repository (**Code → Download ZIP** on GitHub, or your Git client
 npm install                  # three + esbuild; the studio's import map points here
 npm install --prefix kit     # the library build
 npm install --prefix plugin  # the MCP server's bundler
-python -m http.server 8899
+python3 -m http.server 8899   # Linux/macOS; on Windows use: python -m http.server 8899
 ```
 
 Open <http://127.0.0.1:8899/studio/>.
