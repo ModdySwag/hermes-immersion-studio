@@ -24,7 +24,7 @@
     "mcp"
   ],
   "dependencies": {
-    "esbuild": "^0.25.5",
+    "esbuild": "^0.28.2",
     "three": "0.180.0"
   },
   "engines": {
