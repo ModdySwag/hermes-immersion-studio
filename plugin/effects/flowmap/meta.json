@@ -1,0 +1,41 @@
+{
+  "id": "flowmap",
+  "name": "Pointer flow field",
+  "status": "built",
+  "tags": [
+    "core",
+    "pointer",
+    "buffer"
+  ],
+  "cost": "low",
+  "oneLiner": "A 256² ping-pong field that turns the cursor into momentum any material can sample.",
+  "params": {
+    "falloff": {
+      "default": 0.38,
+      "min": 0.05,
+      "max": 0.9
+    },
+    "dissipation": {
+      "default": 0.953,
+      "min": 0.9,
+      "max": 0.995
+    },
+    "ease": {
+      "default": 0.4,
+      "min": 0.05,
+      "max": 1
+    },
+    "idle": {
+      "default": true
+    }
+  },
+  "degrade": "no pointer on touch; idle wander still runs",
+  "verified": true,
+  "order": 10,
+  "assets": [
+    {
+      "path": "assets/mask-noise.png",
+      "why": "flow noise the pointer field is stamped with"
+    }
+  ]
+}

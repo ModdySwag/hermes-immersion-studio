@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Headline weight — demo</title>
+<!--
+  DOM demo + rig fixture for title-thickness. The page owns the type; the module
+  only drives font-variation-settings. The rig dumps this DOM and reads the
+  headline's data-wght range, so "the weight actually moved" is a measurement,
+  not a screenshot impression.
+-->
+<style>
+  :root{--paper:#101312;--ink:#f2efe6;--teal:#8fd6c6}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);overflow:hidden}
+  body{display:grid;align-items:center;padding:6vw}
+  main{max-width:20ch}
+  .eyebrow{margin:0 0 18px;font:11px/1.4 ui-monospace,monospace;letter-spacing:.18em;
+           text-transform:uppercase;color:#7d918b}
+  h1{margin:0;font-family:"Segoe UI Variable Display","Segoe UI Variable Text",Segoe UI,system-ui,sans-serif;
+     font-size:clamp(2.6rem,7.4vw,6.4rem);line-height:.96;letter-spacing:-.02em;font-weight:400}
+  .readout{margin-top:34px;font:11px/1.5 ui-monospace,monospace;letter-spacing:.12em;
+           text-transform:uppercase;color:#7d918b}
+  .readout b{color:var(--teal);font-weight:500}
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Weight variation · pointer + scroll</p>
+  <h1 id="title" data-fx-title>Type that <em>thickens</em> as you approach.</h1>
+  <p class="readout">wght <b id="wght">–</b> <span id="axis"></span></p>
+</main>
+<script type="module">
+  import { createTitle } from '/kit/src/ui/title.js';
+
+  const el = document.getElementById('title');
+  const out = document.getElementById('wght');
+  const axis = document.getElementById('axis');
+
+  // A demo drives the field itself: the rig and a headless browser have no hand
+  // on the mouse. A real page passes the kit's Flowmap, fed by pointermove.
+  const field = { mouse: { x: 0.5, y: 0.5 } };
+  const title = createTitle(el, field, { minWght: 300, maxWght: 700, reach: 0.7 });
+
+  axis.textContent = title.supported ? '· weight variation detected' : '· no weight variation — element untouched';
+  let minSeen = Infinity;
+  let maxSeen = -Infinity;
+
+  function step(mx, my, settle = 0) {
+    field.mouse.x = mx;
+    field.mouse.y = my;
+    // The module eases toward its target; a real page gives it ~60 frames a
+    // second. Rig mode simulates that settle so the dump shows the mapping,
+    // not the first frame of it.
+    if (settle) {
+      for (let i = 0; i < settle; i++) title.update(1 / 60);
+    } else {
+      title.update(1 / 30);
+    }
+    const w = Number(el.dataset.wght || 0);
+    if (w) {
+      minSeen = Math.min(minSeen, w);
+      maxSeen = Math.max(maxSeen, w);
+      out.textContent = String(w);
+    }
+    document.title = 'FX ' + JSON.stringify({
+      supported: title.supported,
+      wght: w,
+      minSeen: Number.isFinite(minSeen) ? minSeen : null,
+      maxSeen: Number.isFinite(maxSeen) ? maxSeen : null,
+    });
+  }
+
+  // Rig mode: deterministic timer steps (virtual time advances timers, not
+  // rAF). The animated sweep is the real demo and runs everywhere else.
+  const rig = new URLSearchParams(location.search).has('rig');
+  if (rig) {
+    setTimeout(() => step(0.08, 0.5, 120), 400);
+    setTimeout(() => step(0.5, 0.5, 120), 900);
+    setTimeout(() => step(0.92, 0.45, 120), 1400);
+  } else {
+    let t0 = 0;
+    function frame(now) {
+      if (!t0) t0 = now;
+      const t = (now - t0) / 1000;
+      // Sweep the fake pointer across the headline's neighbourhood.
+      step(0.5 + 0.42 * Math.sin(t * 0.9), 0.5 + 0.32 * Math.cos(t * 0.7));
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+</script>
+</body>
+</html>

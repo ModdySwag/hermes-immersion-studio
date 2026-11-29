@@ -1,0 +1,22 @@
+{
+  "id": "fast-scroll-extrude",
+  "name": "Fast-scroll extrusion",
+  "status": "built",
+  "tags": [
+    "scroll",
+    "relief"
+  ],
+  "cost": "low",
+  "oneLiner": "Scroll velocity drives the wall's extrusion: a fast scroll digs the carve deeper for a beat, then it eases back over half a second.",
+  "params": {
+    "gain": {
+      "default": 1,
+      "min": 0,
+      "max": 1
+    }
+  },
+  "degrade": "velocity pinned at 0 under reduced motion; a page that cannot scroll has no effect",
+  "verified": true,
+  "order": 95,
+  "assets": []
+}

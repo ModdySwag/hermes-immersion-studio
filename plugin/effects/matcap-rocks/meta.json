@@ -1,0 +1,44 @@
+{
+  "id": "matcap-rocks",
+  "name": "Rock landscape (matcap)",
+  "status": "built",
+  "tags": [
+    "3d",
+    "material",
+    "landscape"
+  ],
+  "cost": "medium",
+  "oneLiner": "Faceted stones in a landscape: matcap light, slow bob, click explode/assemble, day-to-night palette.",
+  "params": {
+    "rocks": {
+      "default": 7,
+      "min": 4,
+      "max": 12
+    },
+    "spread": {
+      "default": 1,
+      "min": 0.4,
+      "max": 2.2
+    },
+    "explode": {
+      "default": 0,
+      "min": 0,
+      "max": 1
+    },
+    "night": {
+      "default": 0,
+      "min": 0,
+      "max": 1
+    },
+    "speed": {
+      "default": 1,
+      "min": 0.2,
+      "max": 2
+    }
+  },
+  "degrade": "static faceted landscape when reduced-motion; drift stops, clicks ignored",
+  "verified": true,
+  "note": "Studied version is a sculpted GLB with baked matcaps, seven normal maps and LUTs (third-party art). Here rocks are displaced icosahedra generated from a seed, the matcap is a canvas gradient lit upper-left, and day/night is a material colour mix \u2014 no mesh, texture or LUT to license. Behaviour is kept: explosion along per-rock axes (setExplode or click), slow bob/spin, night palette.",
+  "order": 140,
+  "assets": []
+}

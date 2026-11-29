@@ -1,0 +1,1310 @@
+import * as THREE from 'three';
+import { Engine } from '../kit/src/core/engine.js';
+import { Flowmap, Wanderer } from '../kit/src/core/flowmap.js';
+import { Post } from '../kit/src/core/post.js';
+import { createRelief } from '../kit/src/effects/relief.js';
+import { createCards } from '../kit/src/effects/cards.js';
+import { createFireflies } from '../kit/src/effects/fireflies.js';
+import { createFluid } from '../kit/src/effects/fluid-ink.js';
+import { createFishInk } from '../kit/src/effects/fish-ink.js';
+import { createRockLandscape } from '../kit/src/effects/rock-landscape.js';
+import { createGLBCard } from '../kit/src/effects/glb-card.js';
+import { createFooterScene } from '../kit/src/effects/footer-scene.js';
+import { createMSDFTitle } from '../kit/src/effects/msdf-title.js';
+import { createVideoBulge } from '../kit/src/effects/video-bulge.js';
+import { createWaterRipples } from '../kit/src/effects/water-surface.js';
+import { createScrollDolly } from '../kit/src/effects/scroll-dolly.js';
+import { createFastScrollExtrude } from '../kit/src/effects/fast-scroll-extrude.js';
+import { createDustMotes } from '../kit/src/effects/dust-motes.js';
+import { createPageTransition } from '../kit/src/effects/page-transition.js';
+import { createFoliage } from '../kit/src/effects/foliage.js';
+import { createLoader } from '../kit/src/ui/loader.js';
+import { createTitle } from '../kit/src/ui/title.js';
+import { createChapters } from '../kit/src/ui/chapters.js';
+
+const API = 'http://127.0.0.1:8898';
+const canvas = document.getElementById('stage');
+const toastEl = document.getElementById('toast');
+let toastTimer;
+const toast = (msg) => {
+  toastEl.textContent = msg;
+  toastEl.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('on'), 3200);
+};
+
+async function api(path, body) {
+  const res = await fetch(API + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {});
+  return res.json();
+}
+
+// ---- engine ---------------------------------------------------------------
+const engine = new Engine(canvas);
+const loader = new THREE.TextureLoader();
+const [plaster, noise] = await Promise.all([loader.loadAsync('/kit/assets/plaster.jpg'), loader.loadAsync('/kit/assets/mask-noise.png')]);
+for (const t of [plaster, noise]) {
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.NoColorSpace;
+}
+
+const flowmap = new Flowmap(engine.renderer, { noiseTexture: noise, falloff: 0.38, dissipation: 0.953 });
+const wanderer = new Wanderer(flowmap, { enabled: true });
+const pointer = new THREE.Vector2(0.5, 0.5);
+addEventListener('pointermove', (e) => {
+  pointer.set(e.clientX / innerWidth, 1 - e.clientY / innerHeight);
+  flowmap.pointer(pointer.x, pointer.y);
+  // The cards' hover mask is driven by their own pointer contract; without this
+  // the "photo dissolves under the pointer" never opens in the studio.
+  const cards = state.layers['media-dissolve'];
+  if (cards && cards.pointer) cards.pointer({ x: pointer.x, y: pointer.y });
+});
+
+engine.add({
+  name: 'flow',
+  label: 'Pointer field',
+  enabled: true,
+  update(dt, t) {
+    flowmap.aspect = engine.camera.aspect;
+    wanderer.update(dt, t);
+    flowmap.update(dt);
+  },
+});
+
+// Preview defaults must match what a build ships (registry: 0.8 / 0.25), or the
+// studio shows one thing and the exported page another.
+const post = new Post(engine.renderer, { threshold: 0.8, bloom: 0.25, split: 0 });
+engine.setPost(post);
+engine.start();
+
+// ---- state ----------------------------------------------------------------
+// The four tokens a look owns. Kept at module scope: applyLook resets them, the
+// scene serialiser reads them back, and a build sends them to the page.
+const DEFAULT_TOKENS = { '--fx-ink': '#298c8c', '--fx-accent': '#ffdb9e', '--fx-cool': '#b8dbff', '--fx-surface': '#d9d7cf' };
+const state = {
+  pack: '/kit/assets/packs/demo',
+  cards: ['/kit/assets/card-a.webp', '/kit/assets/card-c.webp', '/kit/assets/card-c.webp'],
+  // glb-card's model is an asset slot, not a number: null means the shipped gem.
+  model: null,
+  active: new Set(),
+  layers: {},
+  params: {},
+  selected: null,
+};
+let registry;
+let staticMode = false;
+// The studio API only exists on the author's machine. On a deployed copy the
+// fetch to 127.0.0.1 is blocked (mixed content / Private Network Access) and can
+// hang instead of rejecting, so never attempt it off-localhost.
+const LOCAL_HOST = ['127.0.0.1', 'localhost'].includes(location.hostname);
+if (LOCAL_HOST) {
+  // The API is a convenience, not a prerequisite: a refused or hung localhost
+  // fetch must not block the module (PNA/retry can hold it open for a minute).
+  // Time it out, fall back to the generated registry, and let Build disable
+  // itself instead of leaving a blank page.
+  try {
+    const ac = new AbortController();
+    const timer = setTimeout(() => ac.abort(), 1500);
+    try {
+      registry = await (await fetch(API + '/registry', { signal: ac.signal })).json();
+    } finally {
+      clearTimeout(timer);
+    }
+  } catch {
+    staticMode = true;
+  }
+} else {
+  staticMode = true;
+}
+if (!registry) {
+  // Static copy: the catalogue still loads from the generated registry, but
+  // Build/pack need the node server. Say so instead of failing at the click.
+  registry = await (await fetch('../plugin/registry/effects.json')).json();
+}
+const tplRegistry = await (await fetch('../plugin/registry/templates.json')).json();
+let lookRegistry = { looks: [] };
+try {
+  lookRegistry = await (await fetch('../plugin/registry/presets.json')).json();
+} catch {}
+// Which thumbnails actually exist. A look with no shipped render (two presets that
+// photograph identically, a look saved after the last shoot) must fall back to its
+// text row — requesting a missing file is a console error and a wasted round trip.
+let thumbIndex = new Set();
+try {
+  const idx = await (await fetch('../plugin/registry/thumbs/index.json')).json();
+  thumbIndex = new Set(idx.files || []);
+} catch {}
+const effects = registry.effects.filter((e) => e.status === 'built' && e.id !== 'packer' && e.id !== 'flowmap');
+// Recipes are part of the product's promise: the palette says what exists AND
+// what is deliberately not built yet. Hiding them made the catalogue look
+// complete at 19 chips. They are never chips — clicking one explains the
+// technique and what it needs.
+const recipes = registry.effects.filter((e) => e.status === 'recipe');
+
+// flowmap is the core pointer field and always running, so a template that
+// lists it is fully wired — not missing a module.
+const ALWAYS = new Set(['flowmap']);
+const BASE_IDS = ['relief-wall', 'media-dissolve', 'fireflies'];
+
+// ---- scenes (save / load / share) -----------------------------------------
+// The studio is a composition tool; a composition that dies on reload is a demo,
+// not a tool. State is autosaved to localStorage, downloadable as JSON, and
+// encodable in the URL hash (a link reopens the scene on any machine).
+const SCENE_KEY = 'immersive-studio-scene-v1';
+const SCENE_TITLE_DEFAULT = 'Studio scene';
+
+function currentTokens() {
+  const cs = getComputedStyle(document.documentElement);
+  const out = {};
+  for (const k of Object.keys(DEFAULT_TOKENS)) {
+    // A page with no look applied has no inline --fx-* value; fall back to the
+    // default so a saved scene/look always carries a complete palette.
+    out[k] = cs.getPropertyValue(k).trim() || DEFAULT_TOKENS[k];
+  }
+  return out;
+}
+
+// A saved scene must be reproducible: capture the EFFECTIVE value of every
+// numeric param (state value, else the module default), not just the ones a
+// slider happened to touch. Otherwise a saved look re-applies to different art.
+function effectiveParams() {
+  const out = {};
+  for (const id of state.active) {
+    const e = effects.find((x) => x.id === id);
+    if (!e) continue;
+    const cur = state.params[id] || {};
+    const kv = {};
+    for (const [k, spec] of Object.entries(e.params || {})) {
+      if (typeof spec.default !== 'number') continue;
+      kv[k] = Number.isFinite(Number(cur[k])) ? Number(cur[k]) : spec.default;
+    }
+    if (Object.keys(kv).length) out[id] = kv;
+  }
+  return out;
+}
+
+function pageFields() {
+  const get = (id) => (document.getElementById(id)?.value || '');
+  return { contact: get('p-contact').trim(), nav: get('p-nav'), routes: get('p-routes'), chapters: get('p-chapters') };
+}
+
+// Two parsers shared by Build and "Copy MCP": nav lines are `Label | /href[ |
+// current]`, route/chapter lines are `id | Title | Lede[ | Eyebrow]`.
+function pageNav() {
+  return (document.getElementById('p-nav')?.value || '')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((l) => {
+      const [label, href, cur] = l.split('|').map((s) => (s || '').trim());
+      return href ? { label: label || href, href, ...(cur && cur.toLowerCase() === 'current' ? { current: true } : {}) } : null;
+    })
+    .filter(Boolean);
+}
+
+function pageSections(id) {
+  return (document.getElementById(id)?.value || '')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((l) => {
+      const [sid, st, sl, se] = l.split('|').map((s) => (s || '').trim());
+      return sid && st ? { id: sid, title: st, lede: sl || '', ...(se ? { eyebrow: se } : {}) } : null;
+    })
+    .filter(Boolean);
+}
+
+function sceneState({ cards = true } = {}) {
+  const totalCards = (state.cards || []).join('').length;
+  const out = {
+    v: 1,
+    title: (document.getElementById('pagetitle')?.value || SCENE_TITLE_DEFAULT).trim() || SCENE_TITLE_DEFAULT,
+    effects: [...state.active],
+    params: effectiveParams(),
+    tokens: currentTokens(),
+    pack: state.pack,
+    page: pageFields(),
+  };
+  // Dropped card sets are data URLs. Keep them in saves and autosaves while the
+  // encoded size is sane; a link never carries them (URL limits), and a scene
+  // without them falls back to the studio's default cards.
+  if (cards && totalCards <= 600000) out.cards = state.cards;
+  // A path, not data: the file lives under the project's assets/models and the
+  // build copies it. Only worth saving when it is a dropped model.
+  if (state.model) out.model = state.model;
+  return out;
+}
+
+let saveTimer = 0;
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try {
+      localStorage.setItem(SCENE_KEY, JSON.stringify(sceneState()));
+    } catch {
+      // Private mode or a full quota: autosave is a convenience, not the product.
+    }
+  }, 600);
+}
+
+function parseScene(text, source) {
+  try {
+    const s = JSON.parse(text);
+    if (!s || !Array.isArray(s.effects) || !s.effects.length) throw new Error('no effects in file');
+    return s;
+  } catch (e) {
+    toast(source + ': ' + String(e.message || e).slice(0, 80));
+    return null;
+  }
+}
+
+async function applyScene(s, { quiet = false } = {}) {
+  for (const [k, v] of Object.entries(DEFAULT_TOKENS)) document.documentElement.style.setProperty(k, v);
+  for (const [k, v] of Object.entries(s.tokens || {})) document.documentElement.style.setProperty(k, v);
+  clearAll();
+  state.params = JSON.parse(JSON.stringify(s.params || {}));
+  state.pack = s.pack || '/kit/assets/packs/demo';
+  state.model = typeof s.model === 'string' && s.model ? s.model : null;
+  if (Array.isArray(s.cards) && s.cards.length) state.cards = s.cards;
+  if (document.getElementById('pagetitle')) document.getElementById('pagetitle').value = s.title || SCENE_TITLE_DEFAULT;
+  const p = s.page || {};
+  for (const key of ['contact', 'nav', 'routes', 'chapters']) {
+    const el = document.getElementById('p-' + key);
+    if (el && typeof p[key] === 'string') el.value = p[key];
+  }
+  const mounted = [];
+  for (const id of s.effects) {
+    if (effects.some((e) => e.id === id) && (await addEffect(id))) mounted.push(id);
+  }
+  for (const [id, kv] of Object.entries(s.params || {})) {
+    for (const [k, v] of Object.entries(kv)) applyParam(id, k, v);
+  }
+  state.selected = mounted.find((x) => x !== 'bloom-split') || null;
+  renderPalette();
+  renderInspector();
+  dropLabel();
+  if (!quiet) toast('Scene loaded · ' + mounted.length + ' layers');
+  scheduleSave();
+}
+
+const b64url = (s) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64url = (s) => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
+
+
+// Which parameters actually reach a live setter (applyParam's branches). Anything
+// else is construction-time only — instance counts and spreads — and the
+// inspector marks it "rebuild" instead of offering a dead slider.
+const LIVE_PARAMS = {
+  'relief-wall': ['strength', 'depth'],
+  'media-dissolve': ['desaturate'],
+  'bloom-split': ['bloom', 'threshold', 'split'],
+  'fluid-ink': ['strength', 'radius', 'opacity'],
+  'fish-ink': ['strength', 'radius', 'opacity', 'speed'],
+  'water-ripples': ['level', 'wave', 'ripple', 'opacity', 'caustics'],
+  'matcap-rocks': ['explode', 'night', 'speed'],
+  'glb-card': ['spin', 'tilt', 'opacity', 'size'],
+  'footer-scene': ['reach', 'fade', 'tint'],
+  'msdf-title': ['thickness', 'noise', 'duration'],
+  'video-bulge': ['amount', 'progress'],
+  'scroll-dolly': ['range', 'ease'],
+  'fast-scroll-extrude': ['gain'],
+  'dust-motes': ['size', 'drift'],
+  'loader-bar': ['hue', 'drift'],
+  'title-thickness': ['minWght', 'maxWght', 'reach'],
+  'page-transition': ['noiseScale', 'feather', 'uiSmear', 'angle'],
+  'foliage-wind': ['wind', 'stiffness', 'scale', 'opacity'],
+  'chapter-numbers': ['size', 'fade', 'weight'],
+};
+
+// Params that only act while a hover mask is open (the cards' dissolve). They
+// are live, but a still pointer reads them as flat — say so.
+const HOVER_PARAMS = {
+  'media-dissolve': ['desaturate', 'noiseScale', 'hoverRadius'],
+};
+
+// ---- layers ---------------------------------------------------------------
+async function addEffect(id) {
+  if (id === 'bloom-split') {
+    post.enabled = true;
+    state.active.add(id);
+    scheduleSave();
+    return true;
+  }
+  try {
+    let layer;
+    // Construct from the current params: a rebuild then carries construction-time
+    // values (instance counts, spreads) that no live setter can change.
+    const P0 = state.params[id] || {};
+    if (id === 'relief-wall') layer = await createRelief(engine, flowmap, { pack: state.pack, plaster, ...P0 });
+    else if (id === 'media-dissolve')
+      layer = await createCards(engine, flowmap, { images: state.cards, noise, ...P0 });
+    else if (id === 'fireflies') layer = createFireflies(engine, { count: 240, ...P0 });
+    else if (id === 'fluid-ink') layer = createFluid(engine, flowmap, { ...P0 });
+    else if (id === 'fish-ink') {
+      // The painting is the layer's base: one texture, cover-fitted.
+      const painting = await loader.loadAsync('/kit/assets/card-b.webp');
+      layer = createFishInk(engine, flowmap, { painting, noise, ...P0 });
+    }
+    else if (id === 'matcap-rocks') layer = createRockLandscape(engine, { ...P0 });
+    else if (id === 'glb-card') layer = await createGLBCard(engine, flowmap, { model: state.model || '/kit/assets/models/gem.glb', noise, ...P0 });
+    else if (id === 'footer-scene') layer = await createFooterScene(engine, flowmap, { model: '/kit/assets/models/footer.glb', ...P0 });
+    else if (id === 'msdf-title') layer = await createMSDFTitle(engine, flowmap, { font: '/kit/assets/fonts/dmserif-msdf.json', atlas: '/kit/assets/fonts/dmserif-msdf.png', ...P0 });
+    else if (id === 'video-bulge') layer = await createVideoBulge(engine, flowmap, { src: '/kit/assets/video/loop.mp4', poster: '/kit/assets/video/loop-poster.jpg', ...P0 });
+    else if (id === 'water-ripples') { layer = createWaterRipples(engine, flowmap, { ...P0 }); layer.setNoise(noise); }
+    else if (id === 'scroll-dolly') layer = createScrollDolly(engine, { ...P0 });
+    else if (id === 'fast-scroll-extrude') layer = createFastScrollExtrude(engine, { ...P0 });
+    else if (id === 'dust-motes') layer = createDustMotes(engine, { ...P0 });
+    else if (id === 'foliage-wind') {
+      const foliageAtlas = await loader.loadAsync('/kit/assets/foliage/atlas.png');
+      foliageAtlas.colorSpace = THREE.NoColorSpace;
+      let foliageMeta = null;
+      try { foliageMeta = await (await fetch('/kit/assets/foliage/atlas.json')).json(); } catch {}
+      layer = createFoliage(engine, { atlas: foliageAtlas, meta: foliageMeta, flowmap, ...P0 });
+    }
+    else if (id === 'page-transition') {
+      // A presenter, not a layer. It plays one self-wipe on mount: the studio has
+      // no route states, and a chip whose output is a one-shot pass has to show
+      // the pass or it is a control that lies.
+      layer = createPageTransition(engine, { ...P0, preview: true });
+    }
+    else if (id === 'chapter-numbers') {
+      // DOM preview: four real [data-chapter] sections on a plate, so the rail
+      // has something to describe. The scroll tracking itself is proven by the
+      // docs demo, which is scrollable; the studio never scrolls.
+      let host = document.getElementById('chapters-demo');
+      if (!host) {
+        host = document.createElement('div');
+        host.id = 'chapters-demo';
+        host.setAttribute('role', 'region');
+        host.setAttribute('aria-label', 'Chapter numbers preview');
+        host.style.cssText =
+          'position:fixed;left:296px;top:16vh;width:min(44vw,480px);z-index:3;padding:16px 20px;border-radius:14px;' +
+          'background:rgba(10,14,13,.55);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(6px);' +
+          'color:#f2f7f5;font:400 13px/1.5 ui-serif,Georgia,serif';
+        document.body.appendChild(host);
+      }
+      host.innerHTML = '';
+      host.style.display = '';
+      ['Surface', 'Material', 'Motion', 'Close'].forEach((t, i) => {
+        const s = document.createElement('section');
+        s.setAttribute('data-chapter', '');
+        s.id = 'studio-ch-' + (i + 1);
+        s.dataset.chapterTitle = t;
+        s.style.cssText = 'padding:7px 0';
+        const h = document.createElement('h4');
+        h.textContent = `0${i + 1} — ${t}`;
+        h.style.cssText = 'margin:0 0 3px;font:600 15px/1.3 ui-serif,Georgia,serif';
+        const p = document.createElement('p');
+        p.textContent = 'A chapter the numeral rail tracks.';
+        p.style.cssText = 'margin:0;font-size:12px;opacity:.72';
+        s.append(h, p);
+        host.appendChild(s);
+      });
+      const chapters = createChapters({ root: host, inset: 296, ...P0 });
+      const baseDestroy = chapters.destroy.bind(chapters);
+      chapters.destroy = () => {
+        baseDestroy();
+        host.style.display = 'none';
+        host.innerHTML = '';
+      };
+      layer = chapters;
+    }
+    else if (id === 'loader-bar') {
+      // A DOM component still gets a real preview: it is the product, and a chip
+      // that only toasts would be a control that lies.
+      let host = document.getElementById('loader-demo');
+      if (!host) {
+        host = document.createElement('div');
+        host.id = 'loader-demo';
+        // A named region is a landmark: without one, axe's `region` rule flags
+        // the progressbar as content outside every landmark (the studio has no
+        // <main> — its canvas and panels are the whole app).
+        host.setAttribute('role', 'region');
+        host.setAttribute('aria-label', 'Loader preview');
+        host.style.cssText = 'position:fixed;left:50%;bottom:60px;transform:translateX(-50%);z-index:4';
+        document.body.appendChild(host);
+      }
+      host.innerHTML = '';
+      host.style.display = '';
+      const load = createLoader({ host, label: 'Loading scene', autoplay: true, loop: true, ...P0 });
+      layer = {
+        name: 'loader-bar',
+        label: 'Shader loader',
+        enabled: true,
+        update() {},
+        setSize() {},
+        setEnabled(v) {
+          this.enabled = v;
+          load.setEnabled(v);
+        },
+        setHue: (v) => load.setHue(v),
+        setDrift: (v) => load.setDrift(v),
+        destroy() {
+          load.destroy();
+          host.style.display = 'none';
+        },
+      };
+    }
+    else if (id === 'title-thickness') {
+      let host = document.getElementById('title-demo');
+      if (!host) {
+        host = document.createElement('div');
+        host.id = 'title-demo';
+        host.setAttribute('aria-hidden', 'true');
+        host.style.cssText =
+          'position:fixed;left:7vw;bottom:13vh;z-index:3;pointer-events:none;max-width:16ch;' +
+          'font-family:"Segoe UI Variable Display","Segoe UI Variable Text",Segoe UI,system-ui,sans-serif;' +
+          'font-size:clamp(2rem,5vw,4.2rem);line-height:.98;letter-spacing:-.02em;color:#112b2b';
+        document.body.appendChild(host);
+      }
+      host.innerHTML = '';
+      host.style.display = '';
+      const demoText = document.createElement('span');
+      demoText.textContent = 'Weight follows the pointer';
+      host.appendChild(demoText);
+      const title = createTitle(demoText, flowmap, { ...P0 });
+      title.destroy = () => {
+        host.style.display = 'none';
+        host.innerHTML = '';
+      };
+      layer = title;
+      if (!title.supported) toast('No variable font here — the headline is left untouched');
+    }
+    else return false;
+    // The transition is a presenter (engine.transition), not a layer: adding it
+    // to engine.layers would tick it twice per frame and double its duration.
+    if (id === 'page-transition') engine.transition = layer;
+    else engine.add(layer);
+    // A layer added after boot never receives setSize: the engine only fans it
+    // out on resize. Cards (row re-flow + group scale), rocks/water (camera-fit)
+    // and the GLB card all depend on it, so they rendered at their constructor
+    // layout — cards sat off-frame and read as "the look shows only the wall".
+    // The generated pages do the same call after mounting.
+    engine.resize();
+    state.layers[id] = layer;
+    state.active.add(id);
+    scheduleSave();
+    return true;
+  } catch (e) {
+    toast('Could not add ' + id + ': ' + e.message);
+    return false;
+  }
+}
+
+function removeEffect(id) {
+  if (id === 'bloom-split') {
+    post.enabled = false;
+    state.active.delete(id);
+    return;
+  }
+  const layer = state.layers[id];
+  if (!layer) return;
+  layer.setEnabled(false);
+  // Layers that own DOM nodes or global listeners release them here: a chip
+  // toggled off must leave nothing behind (scroll-dolly's listeners, the
+  // loader's rAF and element, the title demo's host). Scene layers also free
+  // their geometry, materials, textures and render targets — the older modules
+  // exposed dispose() instead of destroy(), so accept both.
+  if (layer.destroy) layer.destroy();
+  else if (layer.dispose) layer.dispose();
+  engine.layers = engine.layers.filter((l) => l !== layer);
+  delete state.layers[id];
+  state.active.delete(id);
+  scheduleSave();
+}
+
+// ---- templates ------------------------------------------------------------
+function clearAll() {
+  for (const id of [...state.active]) removeEffect(id);
+  state.selected = null;
+  renderPalette();
+}
+
+async function applyTemplate(t) {
+  clearAll();
+  state.params = {}; // a template must not inherit the previous one's sliders
+  const skipped = [];
+  for (const id of t.effects) {
+    if (ALWAYS.has(id)) continue;
+    if (!effects.some((x) => x.id === id)) {
+      skipped.push(id);
+      continue;
+    }
+    if (!state.active.has(id)) await addEffect(id);
+  }
+  // Bloom is a post pass: with no base layer the frame is legitimately empty.
+  // Keep a wall, exactly like the scaffolder's BASE fallback.
+  const hadBase = [...state.active].some((id) => BASE_IDS.includes(id));
+  if (!hadBase) await addEffect('relief-wall');
+  state.selected = [...state.active].find((x) => x !== 'bloom-split') || null;
+  renderPalette();
+  renderInspector();
+  toast(t.name + ' loaded' + (skipped.length ? ' · recipe: ' + skipped.join(', ') : '') + (hadBase ? '' : ' · wall kept as base'));
+}
+
+function renderTemplates() {
+  const el = document.getElementById('tpllist');
+  el.innerHTML = '';
+  for (const t of tplRegistry.templates) {
+    const built = t.effects.filter((id) => ALWAYS.has(id) || effects.some((e) => e.id === id)).length;
+    const row = document.createElement('div');
+    row.className = 'fx';
+    row.innerHTML = `<span class="dot"></span><span>${t.name}<small>${t.kind} · ${built}/${t.effects.length} wired</small></span>`;
+    // No thumbnail here on purpose: a template is a look's stack plus a page
+    // shape, so its still is the look's still — a duplicate image in the list.
+    row.onclick = () => applyTemplate(t);
+    el.appendChild(row);
+  }
+}
+
+// ---- looks (named stacks + params + palette) ------------------------------
+async function applyLook(p) {
+  // A look owns the whole palette: reset the four effect tokens first, or the
+  // previous look's ink leaks into one that does not name it (Ember's red
+  // survived into every look applied after it).
+  for (const [k, v] of Object.entries(DEFAULT_TOKENS)) document.documentElement.style.setProperty(k, v);
+  // Tokens first: effects read them at construction, so re-paletting after the
+  // layer exists would do nothing.
+  for (const [k, v] of Object.entries(p.tokens || {})) document.documentElement.style.setProperty(k, v);
+  clearAll();
+  // Construction-time params (counts, spreads) only reach a layer when it is
+  // BUILT with them. Mounting first and assigning state.params afterwards left
+  // Settling dust at 400 points while the look declared 520 — and it would
+  // silently do the same for any look that sets a count or a spread.
+  state.params = JSON.parse(JSON.stringify(p.params || {}));
+  for (const id of p.effects) {
+    if (!state.active.has(id)) await addEffect(id);
+  }
+  // Then push the values that do have live setters (strength, opacity, ...).
+  for (const [id, kv] of Object.entries(p.params || {})) {
+    for (const [k, v] of Object.entries(kv)) applyParam(id, k, v);
+  }
+  state.selected = p.effects.find((x) => x !== 'bloom-split') || null;
+  renderPalette();
+  renderInspector();
+  document.body.classList.remove('show-palette');
+  toast(p.name + ' look applied · ' + p.effects.length + ' layers');
+  scheduleSave();
+}
+
+// A real render of the look at chip size (_probe/look-thumbs.mjs writes the
+// files). Decorative: the name carries the meaning, so alt is empty, and a look
+// saved after the last shoot drops its img instead of showing a broken icon.
+function thumbFor(prefix, id) {
+  const name = `${prefix}${id}.webp`;
+  if (!thumbIndex.has(name)) return null;
+  const img = document.createElement('img');
+  img.className = 'thumb';
+  img.alt = '';
+  img.loading = 'lazy';
+  img.width = 54;
+  img.height = 34;
+  img.src = `../plugin/registry/thumbs/${name}`;
+  img.onerror = () => img.remove();
+  return img;
+}
+
+function renderLooks() {
+  const pal = document.getElementById('palette');
+  if (!pal || !(lookRegistry.looks || []).length) return;
+  let wrap = document.getElementById('lookswrap');
+  if (!wrap) {
+    wrap = document.createElement('div');
+    wrap.id = 'lookswrap';
+    wrap.innerHTML = '<h2>Looks</h2><div id="looklist"></div>';
+    pal.insertBefore(wrap, pal.firstChild);
+  }
+  const list = wrap.querySelector('#looklist');
+  list.innerHTML = '';
+  for (const p of lookRegistry.looks) {
+    const row = document.createElement('div');
+    row.className = 'fx';
+    row.innerHTML = `<span>${p.name}</span>`;
+    row.title = p.blurb || '';
+    const th = thumbFor('look-', p.id);
+    if (th) row.prepend(th);
+    row.onclick = () => applyLook(p);
+    list.appendChild(row);
+  }
+}
+
+// ---- palette --------------------------------------------------------------
+const listEl = document.getElementById('fxlist');
+function renderRecipes() {
+  const el = document.getElementById('reclist');
+  if (!el) return;
+  el.innerHTML = '';
+  for (const r of recipes) {
+    const row = document.createElement('div');
+    row.className = 'fx';
+    row.innerHTML = `<span class="dot recipe"></span><span>${r.name}<small>recipe · ${r.oneLiner}</small></span>`;
+    row.title = (r.needs && r.needs.length ? 'Needs: ' + r.needs.join(', ') + '. ' : '') + 'Returns the technique, not a module.';
+    row.onclick = () =>
+      toast(r.name + ' is a recipe' + (r.needs && r.needs.length ? ' — needs ' + r.needs.join(', ') : '') + '. ' + r.oneLiner);
+    el.appendChild(row);
+  }
+}
+function renderPalette() {
+  listEl.innerHTML = '';
+  const q = (document.getElementById('fxsearch')?.value || '').trim().toLowerCase();
+  for (const e of effects) {
+    if (q && !(e.name + ' ' + (e.tags || []).join(' ')).toLowerCase().includes(q)) continue;
+    const row = document.createElement('div');
+    row.className = 'fx' + (state.active.has(e.id) ? ' on' : '');
+    row.innerHTML = `<span class="dot ${e.status}"></span><span>${e.name}<small>${e.cost} cost · ${e.tags.join(' · ')}</small></span>`;
+    row.onclick = async () => {
+      if (state.active.has(e.id)) removeEffect(e.id);
+      else if (!(await addEffect(e.id))) return;
+      state.selected = e.id;
+      renderPalette();
+      renderInspector();
+    };
+    listEl.appendChild(row);
+  }
+}
+
+// ---- inspector ------------------------------------------------------------
+const paramsEl = document.getElementById('params');
+function renderInspector() {
+  const e = effects.find((x) => x.id === state.selected);
+  if (!e) {
+    paramsEl.innerHTML = '<div class="note">Select an effect in the stack.</div>';
+    return;
+  }
+  if (!state.params[e.id]) state.params[e.id] = {};
+  paramsEl.innerHTML = `<div style="font-size:12px;margin-bottom:8px">${e.name}</div>`;
+  for (const [key, spec] of Object.entries(e.params || {})) {
+    if (typeof spec.default !== 'number') continue;
+    const min = spec.min ?? 0;
+    const max = spec.max ?? 1;
+    const val = state.params[e.id][key] ?? spec.default;
+    // A slider that moves a number with no setter behind it is a lie. Params
+    // that only apply when the layer is rebuilt (instance counts, spreads) are
+    // shown as such instead of pretending to be live.
+    const live = (LIVE_PARAMS[e.id] || []).includes(key);
+    const hoverOnly = (HOVER_PARAMS[e.id] || []).includes(key);
+    const row = document.createElement('label');
+    row.className = 'row';
+    row.innerHTML = `<span>${key}${live ? '' : ' · rebuild'}${hoverOnly ? ' · hover' : ''}</span><input type="range" min="${min}" max="${max}" step="0.001" value="${val}"${live ? '' : ' disabled'}><output>${Number(val).toFixed(2)}</output>`;
+    const input = row.querySelector('input');
+    const out = row.querySelector('output');
+    if (!live) {
+      const rb = document.createElement('button');
+      rb.textContent = '↻';
+      rb.className = 'rebuild';
+      rb.title = 'Rebuild this layer with the new value';
+      rb.onclick = async (ev) => {
+        ev.preventDefault();
+        const v = parseFloat(input.value);
+        state.params[e.id][key] = v;
+        const kept = { ...(state.params[e.id] || {}) };
+        removeEffect(e.id);
+        await addEffect(e.id);
+        for (const [k2, v2] of Object.entries(kept)) applyParam(e.id, k2, v2);
+        renderInspector();
+        toast(e.id + ' rebuilt · ' + key + ' ' + v);
+        scheduleSave();
+      };
+      row.appendChild(rb);
+    }
+    input.oninput = () => {
+      const v = parseFloat(input.value);
+      out.textContent = v.toFixed(2);
+      state.params[e.id][key] = v;
+      applyParam(e.id, key, v);
+      scheduleSave();
+    };
+    paramsEl.appendChild(row);
+  }
+  if (e.id === 'glb-card') {
+    // The model is an asset slot, not a number: no slider can pick a file. Same
+    // route as the drop zone, reachable from the panel the user is already in.
+    const row = document.createElement('label');
+    row.className = 'row';
+    const shown = state.model ? state.model.split('/').pop() : 'gem.glb · shipped';
+    row.innerHTML = `<span>model</span><b style="font:11px var(--sans);font-weight:400;opacity:.7">${shown}</b>`;
+    const pick = document.createElement('button');
+    pick.type = 'button';
+    pick.className = 'mini';
+    pick.textContent = 'Choose .glb…';
+    pick.onclick = (ev) => {
+      ev.preventDefault();
+      document.getElementById('model-file').click();
+    };
+    row.appendChild(pick);
+    paramsEl.appendChild(row);
+  }
+  const note = document.createElement('div');
+  note.className = 'note';
+  note.textContent = e.oneLiner;
+  paramsEl.appendChild(note);
+  // The generated docs site is local-only (docs_build writes site/, which is
+  // not published), so a deployed studio must not link at a 404. Keep the link
+  // where the docs actually exist: the author's machine.
+  if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) {
+    const doc = document.createElement('a');
+    doc.className = 'doclink';
+    doc.href = '../site/effect/' + e.id + '.html';
+    doc.target = '_blank';
+    doc.rel = 'noopener';
+    doc.textContent = 'Open the docs ↗';
+    paramsEl.appendChild(doc);
+  }
+  dropLabel();
+}
+
+function applyParam(id, key, v) {
+  if (id === 'relief-wall') {
+    const l = state.layers['relief-wall'];
+    if (!l) return;
+    if (key === 'strength') l.uniforms.uExtrudeStrength.value = v;
+    if (key === 'depth') l.uniforms.uDepth.value = v;
+  }
+  if (id === 'media-dissolve') {
+    const l = state.layers['media-dissolve'];
+    if (l && key === 'desaturate') l.setDesaturate(v);
+  }
+  if (id === 'bloom-split') {
+    // Post exposes three passes; each slider owns exactly one uniform.
+    if (key === 'bloom') {
+      post.bloom = v;
+      post.composite.material.uniforms.uBloom.value = v;
+    }
+    if (key === 'threshold') post.bright.material.uniforms.uThreshold.value = v;
+    if (key === 'split') {
+      post.split = v;
+      post.composite.material.uniforms.uSplit.value = v;
+    }
+  }
+  if (id === 'fluid-ink') {
+    const l = state.layers['fluid-ink'];
+    if (!l) return;
+    if (key === 'strength') l.setStrength(v);
+    if (key === 'radius') l.setRadius(v);
+    if (key === 'opacity') l.setOpacity(v);
+  }
+  if (id === 'fireflies' || id === 'flowmap') {
+    if (key === 'falloff') flowmap.setFalloff(v);
+    if (key === 'dissipation') flowmap.setDissipation(v);
+  }
+  // The new modules expose one setter per parameter. 'size' on the GLB card is
+  // setCardSize because setSize is the layout contract every layer implements.
+  if (id === 'fish-ink') {
+    const l = state.layers['fish-ink'];
+    if (!l) return;
+    if (key === 'strength') l.setStrength(v);
+    if (key === 'radius') l.setRadius(v);
+    if (key === 'opacity') l.setOpacity(v);
+    if (key === 'speed') l.setSpeed(v);
+  }
+  if (id === 'water-ripples') {
+    const l = state.layers['water-ripples'];
+    if (!l) return;
+    if (key === 'level') l.setLevel(v);
+    if (key === 'wave') l.setWave(v);
+    if (key === 'ripple') l.setRipple(v);
+    if (key === 'opacity') l.setOpacity(v);
+    if (key === 'caustics') l.setCaustics(v);
+  }
+  if (id === 'matcap-rocks') {
+    const l = state.layers['matcap-rocks'];
+    if (!l) return;
+    if (key === 'explode') l.setExplode(v);
+    if (key === 'night') l.setNight(v);
+    if (key === 'speed') l.setSpeed(v);
+  }
+  if (id === 'glb-card') {
+    const l = state.layers['glb-card'];
+    if (!l) return;
+    if (key === 'spin') l.setSpin(v);
+    if (key === 'tilt') l.setTilt(v);
+    if (key === 'opacity') l.setOpacity(v);
+    if (key === 'size') l.setCardSize(v);
+  }
+  if (id === 'footer-scene') {
+    const l = state.layers['footer-scene'];
+    if (!l) return;
+    if (key === 'reach') l.setReach(v);
+    if (key === 'fade') l.setFade(v);
+    if (key === 'tint') l.setTint(v);
+  }
+  if (id === 'msdf-title') {
+    const l = state.layers['msdf-title'];
+    if (!l) return;
+    if (key === 'thickness') l.setThickness(v);
+    if (key === 'noise') l.setNoise(v);
+    if (key === 'duration') l.setDuration(v);
+  }
+  if (id === 'video-bulge') {
+    const l = state.layers['video-bulge'];
+    if (!l) return;
+    if (key === 'amount') l.setAmount(v);
+    if (key === 'progress') l.setProgress(v);
+  }
+  if (id === 'scroll-dolly') {
+    const l = state.layers['scroll-dolly'];
+    if (!l) return;
+    if (key === 'range') l.setRange(v);
+    if (key === 'ease') l.setEase(v);
+  }
+  if (id === 'fast-scroll-extrude') {
+    const l = state.layers['fast-scroll-extrude'];
+    if (l && key === 'gain') l.setGain(v);
+  }
+  if (id === 'dust-motes') {
+    const l = state.layers['dust-motes'];
+    if (!l) return;
+    if (key === 'size') l.setMoteSize(v);
+    if (key === 'drift') l.setDrift(v);
+  }
+  if (id === 'loader-bar') {
+    const l = state.layers['loader-bar'];
+    if (!l) return;
+    if (key === 'hue') l.setHue(v);
+    if (key === 'drift') l.setDrift(v);
+  }
+  if (id === 'title-thickness') {
+    const l = state.layers['title-thickness'];
+    if (!l) return;
+    if (key === 'minWght') l.setMinWeight(v);
+    if (key === 'maxWght') l.setMaxWeight(v);
+    if (key === 'reach') l.setReach(v);
+  }
+  if (id === 'foliage-wind') {
+    const l = state.layers['foliage-wind'];
+    if (!l) return;
+    if (key === 'wind') l.setWind(v);
+    if (key === 'stiffness') l.setStiffness(v);
+    if (key === 'scale') l.setScale(v);
+    if (key === 'opacity') l.setOpacity(v);
+  }
+  if (id === 'page-transition') {
+    const l = state.layers['page-transition'];
+    if (!l) return;
+    if (key === 'noiseScale') l.setNoiseScale(v);
+    if (key === 'feather') l.setFeather(v);
+    if (key === 'uiSmear') l.setUiSmear(v);
+    if (key === 'angle') l.setAngle(v);
+  }
+  if (id === 'chapter-numbers') {
+    const l = state.layers['chapter-numbers'];
+    if (!l) return;
+    if (key === 'size') l.setNumeralSize(v);
+    if (key === 'fade') l.setFade(v);
+    if (key === 'weight') l.setWeight(v);
+  }
+}
+
+// ---- art drop -------------------------------------------------------------
+const drop = document.getElementById('drop');
+const readAsDataUrl = (file) =>
+  new Promise((res) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.readAsDataURL(file);
+  });
+
+function dropLabel() {
+  if (staticMode) {
+    drop.innerHTML = 'drop needs the local API<br><small>node plugin/server.mjs --http 8898</small>';
+    return;
+  }
+  if (state.selected === 'glb-card') {
+    drop.innerHTML =
+      'drop a .glb here<br><small>→ replace the model (' + (state.model ? state.model.split('/').pop() : 'gem.glb') + ')</small>';
+    return;
+  }
+  drop.innerHTML =
+    state.selected === 'media-dissolve'
+      ? 'drop images here<br><small>→ replace the card set (' + state.cards.length + ')</small>'
+      : 'drop an image here<br><small>→ runs the six-level bake</small>';
+}
+
+// A model is picked by file, not by slider. Same path whether it arrives by drag
+// or from the inspector's Choose button: write it under the project's own
+// assets/models (never the kit, which is the distributable), then rebuild the
+// layer so the card really shows it.
+async function loadModelFile(file) {
+  if (staticMode) return toast('dropping a model needs the local API');
+  if (/\.gltf$/i.test(file.name || '')) return toast('export as glTF-Binary (.glb) — a .gltf needs its .bin alongside');
+  if (!/\.glb$/i.test(file.name || '')) return toast('expected a .glb file');
+  const name =
+    (file.name || 'model').replace(/\.[^.]+$/, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 40) ||
+    'model';
+  toast('reading ' + file.name + '…');
+  const dataUrl = await readAsDataUrl(file);
+  const out = await api('/asset', { name, dataUrl });
+  if (out.error) return toast('model rejected: ' + out.error.slice(0, 110));
+  state.model = '/' + out.path;
+  if (state.layers['glb-card']) removeEffect('glb-card');
+  await addEffect('glb-card');
+  state.selected = 'glb-card';
+  renderPalette();
+  renderInspector();
+  dropLabel();
+  scheduleSave();
+  toast('model → ' + out.path + ' · ' + Math.round(out.bytes / 1024) + ' kB');
+}
+
+async function rebuildCards() {
+  if (state.layers['media-dissolve']) removeEffect('media-dissolve');
+  await addEffect('media-dissolve');
+  renderPalette();
+  dropLabel();
+}
+
+['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('hot'); }));
+['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('hot'); }));
+
+drop.addEventListener('drop', async (e) => {
+  const files = [...(e.dataTransfer.files || [])];
+  if (!files.length) return;
+
+  // A model and an image take different roads: one is written as-is and becomes
+  // the card's asset slot, the other is baked into a relief pack.
+  if (/\.(glb|gltf)$/i.test(files[0].name || '')) return loadModelFile(files[0]);
+
+  if (state.selected === 'media-dissolve') {
+    const urls = await Promise.all(files.slice(0, 6).map(readAsDataUrl));
+    state.cards = urls;
+    if (!state.active.has('media-dissolve')) await addEffect('media-dissolve');
+    else await rebuildCards();
+    toast(urls.length + ' card(s) loaded');
+    return;
+  }
+
+  const file = files[0];
+  const name = (file.name || 'art').replace(/\.[^.]+$/, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase();
+  toast('packing ' + file.name + '…');
+  const dataUrl = await readAsDataUrl(file);
+  const out = await api('/pack', { name, dataUrl, relief: 2.6, contrast: 1.6 });
+  if (out.error) return toast('pack failed: ' + out.error.slice(0, 90));
+  state.pack = '/' + out.pack;
+  if (state.layers['relief-wall']) removeEffect('relief-wall');
+  await addEffect('relief-wall');
+  state.selected = 'relief-wall';
+  renderPalette();
+  renderInspector();
+  toast('packed → ' + out.pack);
+});
+
+async function loadPacks() {
+  if (staticMode) return; // the pack list lives on the local API
+  try {
+    const out = await api('/packs');
+    const el = document.getElementById('packs');
+    el.textContent = 'Packs: ' + (out.packs || []).map((p) => p.name).join(', ');
+    for (const p of out.packs || []) {
+      const b = document.createElement('div');
+      b.className = 'slot';
+      b.textContent = 'use ' + p.name;
+      b.onclick = async () => {
+        state.pack = '/' + p.path;
+        if (state.layers['relief-wall']) removeEffect('relief-wall');
+        await addEffect('relief-wall');
+        renderPalette();
+        toast('pack → ' + p.path);
+      };
+      document.getElementById('packs').appendChild(b);
+    }
+  } catch {
+    document.getElementById('packs').textContent = 'Packs: (start the plugin http server to list)';
+  }
+}
+
+// ---- build ----------------------------------------------------------------
+document.getElementById('build').onclick = async () => {
+  const name = (document.getElementById('target').value || 'my-scene').replace(/[^a-z0-9-]+/gi, '-');
+  const title = (document.getElementById('pagetitle')?.value || 'Studio scene').trim() || 'Studio scene';
+  const root = (await api('/health')).root;
+  const target = root.replace(/\\/g, '/') + '/studio-builds/' + name;
+  // Namespaced per effect: `strength` exists on both the wall and the ink, and
+  // flattening every panel into one bag silently gave both the same number.
+  const opts = { pack: state.pack.replace(/^\//, ''), hero: true, mobileGuard: true };
+  // The look palette lives as CSS custom properties on :root. A build that did
+  // not carry them exported the default teal while the preview showed Ember —
+  // the page and the studio disagreed about the product.
+  const cs = getComputedStyle(document.documentElement);
+  opts.tokens = {};
+  for (const k of ['--fx-ink', '--fx-accent', '--fx-cool', '--fx-surface']) {
+    const v = cs.getPropertyValue(k).trim();
+    if (v) opts.tokens[k] = v;
+  }
+  // Hero copy must describe the stack that shipped: the template's default lede
+  // names ink and bloom, which a foliage or chaptered page has neither of.
+  const needsOwnLede = [...state.active].some((id) =>
+    ['foliage-wind', 'chapter-numbers', 'page-transition', 'fish-ink', 'water-ripples'].includes(id)
+  );
+  if (needsOwnLede) {
+    opts.lede =
+      'Built in the studio: ' +
+      [...state.active].map((id) => (effects.find((e) => e.id === id) || {}).name || id).join(', ') +
+      '.';
+  }
+  for (const id of state.active) {
+    for (const [k, v] of Object.entries(state.params[id] || {})) opts[id + '.' + k] = v;
+  }
+  // A dropped model is a project asset: the build copies it into the page's
+  // assets/models and the scene asks for the same relative path. An unset model
+  // leaves the template's shipped gem in place.
+  if (state.model && state.active.has('glb-card')) opts.model = state.model.replace(/^\//, '');
+  // Page shape (optional): see pageNav() / pageSections().
+  const nav = pageNav();
+  const routes = pageSections('p-routes');
+  const chapters = pageSections('p-chapters');
+  if (nav.length) opts.nav = nav;
+  const contact = (document.getElementById('p-contact')?.value || '').trim();
+  if (contact) opts.contact = contact;
+  if (routes.length) {
+    if (state.active.has('page-transition')) opts.routes = routes;
+    else toast('Routes ignored — add Page transition first');
+  }
+  if (chapters.length) {
+    if (state.active.has('chapter-numbers')) opts.chapters = chapters;
+    else toast('Chapters ignored — add Chapter numbers first');
+  }
+  const out = await api('/compose', { effects: [...state.active], options: opts, target, title });
+  if (out.error) return toast('build failed: ' + out.error.slice(0, 90));
+  toast('built → ' + name + (out.bundle ? ' · ' + Math.round(out.bundle.bytes / 1024) + ' kB' : ''));
+  document.getElementById('open').dataset.target = out.target;
+  document.getElementById('zip').dataset.target = out.target;
+};
+// A top-level navigation to Content-Disposition: attachment downloads the file;
+// fetch() would hold the whole archive in memory for no reason, and the API's
+// CORS rule is about writes, not downloads.
+document.getElementById('zip').onclick = (e) => {
+  const t = e.currentTarget.dataset.target;
+  if (!t) return toast('build one first');
+  location.href = API + '/zip?target=' + encodeURIComponent(t);
+};
+document.getElementById('open').onclick = (e) => {
+  const t = e.currentTarget.dataset.target;
+  if (!t) return toast('build one first');
+  // The built folder sits under the served root, so OPEN is a real navigation.
+  const rel = String(t).split(/studio-builds[\\/]/)[1];
+  if (!rel) return toast('open: ' + t);
+  window.open('/studio-builds/' + rel + '/', '_blank');
+};
+
+// ---- preview mode ----------------------------------------------------------
+// Panels float over a full-window canvas, so a wide composition runs under them.
+// Hiding the chrome (not re-laying the canvas) shows the frame at the deployed
+// aspect and leaves every measured frame valid.
+function setPreview(on) {
+  document.body.classList.toggle('previewing', on);
+}
+// The palette and inspector are fixed 268px columns; below 720px they cover the
+// whole frame. Say so, and point at Preview, instead of showing an empty canvas.
+function markNarrow() {
+  document.body.classList.toggle('narrow', window.innerWidth < 720);
+}
+addEventListener('resize', markNarrow);
+markNarrow();
+// Narrow screens: panels are drawers; one open at a time, and picking a look or a
+// chip closes the palette so the frame is visible again.
+function drawer(which) {
+  const key = 'show-' + which;
+  const on = document.body.classList.contains(key);
+  document.body.classList.remove('show-palette', 'show-inspector');
+  if (!on) document.body.classList.add(key);
+  const l = document.getElementById('draw-looks');
+  const p = document.getElementById('draw-params');
+  if (l) l.classList.toggle('on', document.body.classList.contains('show-palette'));
+  if (p) p.classList.toggle('on', document.body.classList.contains('show-inspector'));
+}
+const dl = document.getElementById('draw-looks');
+const dp = document.getElementById('draw-params');
+if (dl) dl.onclick = () => drawer('palette');
+if (dp) dp.onclick = () => drawer('inspector');
+
+document.getElementById('previewmode').onclick = () => setPreview(true);
+document.getElementById('exitpreview').onclick = () => setPreview(false);
+const helpBtn = document.getElementById('help');
+const helpDlg = document.getElementById('helpdlg');
+function setHelp(on) {
+  if (!helpDlg) return;
+  helpDlg.hidden = !on;
+  if (on) document.getElementById('helpclose')?.focus();
+  else helpBtn?.focus();
+}
+if (helpBtn) helpBtn.addEventListener('click', () => setHelp(helpDlg.hidden));
+document.getElementById('helpclose')?.addEventListener('click', () => setHelp(false));
+helpDlg?.addEventListener('click', (e) => { if (e.target === helpDlg) setHelp(false); });
+
+addEventListener('keydown', (e) => {
+  if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+  if (e.key === '?' || (e.key === '/' && e.shiftKey)) { e.preventDefault(); setHelp(helpDlg.hidden); return; }
+  if (e.key === 'Escape' && !helpDlg.hidden) { e.preventDefault(); setHelp(false); return; }
+  if (e.key === 'p' || e.key === 'P') setPreview(!document.body.classList.contains('previewing'));
+  if (e.key === 'Escape') setPreview(false);
+});
+
+// ---- boot -----------------------------------------------------------------
+// A scene arrives from the URL (a shared link), the autosave, or nowhere (the
+// default wall + bloom). The URL wins: it is the explicit intent.
+let initial = null;
+const hashScene = (location.hash.match(/[#&]scene=([^&]+)/) || [])[1];
+if (hashScene) {
+  try {
+    initial = parseScene(unb64url(hashScene), 'link');
+  } catch {
+    toast('Bad scene link');
+  }
+}
+if (!initial) {
+  try {
+    const raw = localStorage.getItem(SCENE_KEY);
+    if (raw) initial = parseScene(raw, 'autosave');
+  } catch {
+    // storage unavailable: the default scene still boots
+  }
+}
+if (initial) {
+  await applyScene(initial, { quiet: true });
+  toast('Restored your last scene');
+} else {
+  await addEffect('relief-wall');
+  await addEffect('bloom-split');
+  state.selected = 'relief-wall';
+  renderPalette();
+}
+renderRecipes();
+renderTemplates();
+renderLooks();
+renderInspector();
+dropLabel();
+loadPacks();
+
+// Scene controls: download, load, share. Autosave makes reload safe.
+document.getElementById('scene-save').onclick = () => {
+  const s = sceneState();
+  const blob = new Blob([JSON.stringify(s, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'scene-' + (s.title || 'studio').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast('Scene saved');
+};
+document.getElementById('scene-load').onclick = () => document.getElementById('scene-file').click();
+document.getElementById('scene-file').onchange = async (e) => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  const s = parseScene(await f.text(), 'file');
+  if (s) await applyScene(s);
+};
+document.getElementById('model-file').onchange = async (e) => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (f) await loadModelFile(f);
+};
+document.getElementById('scene-link').onclick = async () => {
+  const url = location.origin + location.pathname + '#scene=' + b64url(JSON.stringify(sceneState({ cards: false })));
+  try {
+    await navigator.clipboard.writeText(url);
+    toast('Scene link copied');
+  } catch {
+    location.hash = 'scene=' + b64url(JSON.stringify(sceneState()));
+    toast('Scene link is in the address bar');
+  }
+};
+document.getElementById('scene-look').onclick = async () => {
+  if (staticMode) return toast('Saving a look needs the local API');
+  const name = (document.getElementById('pagetitle')?.value || '').trim();
+  if (!name) return toast('Set a page title first — it becomes the look name');
+  const s = sceneState();
+  const out = await api('/look', {
+    name,
+    blurb: 'Saved from the studio: ' + s.effects.join(', ') + '.',
+    effects: s.effects,
+    params: s.params,
+    tokens: s.tokens,
+  });
+  if (out.error) return toast('look save failed: ' + out.error.slice(0, 80));
+  lookRegistry = await (await fetch('../plugin/registry/presets.json?ts=' + Date.now())).json();
+  renderLooks();
+  toast('Look "' + out.look.name + '" ' + (out.updated ? 'updated' : 'saved'));
+};
+document.getElementById('scene-mcp').onclick = async () => {
+  const s = sceneState();
+  const name = (document.getElementById('target').value || 'my-scene').replace(/[^a-z0-9-]+/gi, '-');
+  const args = { out: 'deploy/studio-' + name, title: s.title, effects: s.effects, tokens: s.tokens };
+  const params = {};
+  for (const [id, kv] of Object.entries(s.params)) for (const [k, v] of Object.entries(kv)) params[id + '.' + k] = v;
+  if (Object.keys(params).length) args.params = params;
+  const nav = pageNav();
+  if (nav.length) args.nav = nav;
+  const contact = (document.getElementById('p-contact')?.value || '').trim();
+  if (contact) args.contact = contact;
+  const routes = pageSections('p-routes');
+  if (routes.length && state.active.has('page-transition')) args.routes = routes;
+  const chapters = pageSections('p-chapters');
+  if (chapters.length && state.active.has('chapter-numbers')) args.chapters = chapters;
+  const text = JSON.stringify({ tool: 'deploy_build', arguments: args }, null, 2);
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('deploy_build call copied — paste it to Hermes');
+  } catch {
+    console.log(text);
+    toast('Clipboard blocked — call printed to the console');
+  }
+};
+document.getElementById('fxsearch')?.addEventListener('input', renderPalette);
+// Frame interval in the bar: the studio is a performance surface too. Average
+// over 15 frames; the engine's own stats count draw calls, not time. A short
+// window matters on a software renderer where 30 frames is three seconds.
+const fpsEl = document.getElementById('fps');
+let fLast = performance.now();
+let fAcc = 0;
+let fN = 0;
+function fpsLoop(t) {
+  const dt = t - fLast;
+  fLast = t;
+  if (dt > 0 && dt < 400) {
+    fAcc += dt;
+    fN++;
+  }
+  if (fN >= 15 && fpsEl) {
+    const ms = fAcc / fN;
+    fpsEl.textContent = ms.toFixed(1) + ' ms · ' + Math.round(1000 / ms) + ' fps';
+    fAcc = 0;
+    fN = 0;
+  }
+  requestAnimationFrame(fpsLoop);
+}
+requestAnimationFrame(fpsLoop);
+for (const id of ['pagetitle', 'p-contact', 'p-nav', 'p-routes', 'p-chapters']) {
+  document.getElementById(id)?.addEventListener('input', scheduleSave);
+}
+// Static copy: the catalogue and previews work, Build does not. Say it on the
+// button rather than letting the click fail with a toast.
+if (staticMode) {
+  const b = document.getElementById('build');
+  b.disabled = true;
+  b.textContent = 'Build (needs local API)';
+  b.title = 'Building needs the local studio API: node plugin/server.mjs --http 8898';
+  const o = document.getElementById('open');
+  o.disabled = true;
+  o.title = 'Opening a built folder needs the local studio API';
+  const z = document.getElementById('zip');
+  z.disabled = true;
+  z.title = 'Zipping a build needs the local studio API';
+  const lk = document.getElementById('scene-look');
+  if (lk) {
+    lk.disabled = true;
+    lk.title = 'Saving a look needs the local studio API';
+  }
+}
+window.__studio = { engine, state, addEffect, removeEffect, applyParam, applyLook, lookRegistry };
+
+// A lost GPU context must say so; a frozen frame reads as a broken tool.
+const stage = engine.renderer.domElement;
+stage.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  document.body.classList.add('gl-lost');
+  toast('Graphics paused — reload to restart the 3D preview');
+});
+stage.addEventListener('webglcontextrestored', () => {
+  document.body.classList.remove('gl-lost');
+  toast('Graphics restored');
+});

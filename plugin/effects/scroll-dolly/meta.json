@@ -1,0 +1,28 @@
+{
+  "id": "scroll-dolly",
+  "name": "Scroll dolly",
+  "status": "built",
+  "tags": [
+    "scroll",
+    "camera",
+    "depth"
+  ],
+  "cost": "low",
+  "oneLiner": "Scroll drives the camera along z and publishes progress for other layers; pointer Y stands in when the page cannot scroll.",
+  "params": {
+    "range": {
+      "default": 3.2,
+      "min": 0,
+      "max": 8
+    },
+    "ease": {
+      "default": 0.09,
+      "min": 0.01,
+      "max": 0.4
+    }
+  },
+  "degrade": "pointer Y stands in when the page cannot scroll",
+  "verified": true,
+  "order": 85,
+  "assets": []
+}

@@ -1,0 +1,112 @@
+{
+  "size": 2048,
+  "cell": 682,
+  "cols": 3,
+  "rows": 3,
+  "sprites": [
+    {
+      "index": 0,
+      "name": "olive",
+      "seed": 284617,
+      "prompt": "a dense cluster of slender olive branches with narrow silver-green leaves and a few small dark olives, thin woody stems entering from one edge, filling most of the frame edge to edge, isolated on a flat solid pure magenta #ff00ff background, no shadow, no ground, no border, no frame, no vignette, soft even light from the upper left, muted teal-green and olive palette, photographic botanical detail, 1024x1024",
+      "x": 0,
+      "y": 0,
+      "w": 682,
+      "h": 682,
+      "alphaCoverage": 33.01,
+      "bbox": [
+        45,
+        22,
+        594,
+        638
+      ]
+    },
+    {
+      "index": 1,
+      "name": "eucalyptus",
+      "seed": 731909,
+      "prompt": "a single dense cluster of eucalyptus sprigs with round silver-blue coin-shaped leaves on slender pale stems, the whole sprig stands inside the frame with magenta space all around it and does not touch the frame edges, photographed on a seamless vivid magenta studio backdrop, hot magenta RGB 255 0 255, uniform flat pink-purple, no shadow, no ground, no border, no vignette, muted teal-green and sage palette, photographic botanical detail, 1024x1024",
+      "x": 682,
+      "y": 0,
+      "w": 682,
+      "h": 682,
+      "alphaCoverage": 31.62,
+      "bbox": [
+        784,
+        19,
+        478,
+        649
+      ]
+    },
+    {
+      "index": 2,
+      "name": "fern",
+      "seed": 419263,
+      "prompt": "a dense cluster of fine fern fronds with pinnate leaflets and tight fiddleheads, thin green stems entering from one edge, filling most of the frame edge to edge, isolated on a flat solid pure magenta #ff00ff background, no shadow, no ground, no border, no frame, no vignette, soft even light from the upper left, muted teal-green and deep olive palette, photographic botanical detail, 1024x1024",
+      "x": 1364,
+      "y": 0,
+      "w": 682,
+      "h": 682,
+      "alphaCoverage": 38.76,
+      "bbox": [
+        1384,
+        43,
+        643,
+        596
+      ]
+    },
+    {
+      "index": 3,
+      "name": "bay",
+      "seed": 958175,
+      "prompt": "a single dense cluster of bay laurel branches with glossy lance-shaped deep green leaves along woody stems, the whole sprig stands inside the frame with magenta space all around it and does not touch the frame edges, photographed on a seamless vivid magenta studio backdrop, hot magenta RGB 255 0 255, uniform flat pink-purple, no shadow, no ground, no border, no vignette, muted olive-green and deep teal palette, photographic botanical detail, 1024x1024",
+      "x": 0,
+      "y": 682,
+      "w": 682,
+      "h": 682,
+      "alphaCoverage": 28.33,
+      "bbox": [
+        24,
+        701,
+        634,
+        649
+      ]
+    },
+    {
+      "index": 4,
+      "name": "twig",
+      "seed": 620392,
+      "prompt": "a single dense cluster of thin green twigs covered in small oval leaves, wiry stems fanning out, the whole sprig stands inside the frame with magenta space all around it and does not touch the frame edges, photographed on a seamless vivid magenta studio backdrop, hot magenta RGB 255 0 255, uniform flat pink-purple, no shadow, no ground, no border, no vignette, muted sage-green and olive palette, photographic botanical detail, 1024x1024",
+      "x": 682,
+      "y": 682,
+      "w": 682,
+      "h": 682,
+      "alphaCoverage": 19.69,
+      "bbox": [
+        743,
+        704,
+        562,
+        637
+      ]
+    },
+    {
+      "index": 5,
+      "name": "broadleaf",
+      "seed": 137454,
+      "prompt": "a single dense cluster of broad-leaf sprigs with wide ovate velvety leaves on thick pale stems, the whole sprig stands upright and fully inside the frame with magenta space above and below it, not touching any frame edge, photographed on a seamless vivid magenta studio backdrop, hot magenta RGB 255 0 255, uniform flat pink-purple, no shadow, no ground, no border, no vignette, muted teal-green and olive palette, photographic botanical detail, 1024x1024",
+      "x": 1364,
+      "y": 682,
+      "w": 682,
+      "h": 682,
+      "alphaCoverage": 21.54,
+      "bbox": [
+        1483,
+        702,
+        443,
+        642
+      ]
+    }
+  ],
+  "generated": "2026-11-29",
+  "engine": "flux1-schnell-fp8 local"
+}

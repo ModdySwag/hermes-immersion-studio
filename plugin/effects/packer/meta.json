@@ -1,0 +1,32 @@
+{
+  "id": "packer",
+  "name": "Six-level art bake",
+  "status": "built",
+  "tags": [
+    "tooling",
+    "assets"
+  ],
+  "cost": "offline",
+  "oneLiner": "Turns any relief image into the two packed RGB textures + height map the wall needs.",
+  "params": {
+    "relief": {
+      "default": 2.6,
+      "min": 1,
+      "max": 5
+    },
+    "contrast": {
+      "default": 1.6,
+      "min": 0.5,
+      "max": 3
+    },
+    "ease": {
+      "default": 3.3,
+      "min": 1,
+      "max": 6
+    }
+  },
+  "degrade": "n/a — offline step",
+  "verified": true,
+  "order": 60,
+  "assets": []
+}

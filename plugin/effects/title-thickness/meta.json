@@ -1,0 +1,32 @@
+{
+  "id": "title-thickness",
+  "name": "Headline weight",
+  "status": "built",
+  "tags": [
+    "type",
+    "scroll"
+  ],
+  "cost": "offline",
+  "oneLiner": "A family's weight follows pointer proximity and scroll, so the headline thickens as you approach; no MSDF atlas and no font pipeline.",
+  "params": {
+    "minWght": {
+      "default": 300,
+      "min": 100,
+      "max": 400
+    },
+    "maxWght": {
+      "default": 700,
+      "min": 400,
+      "max": 900
+    },
+    "reach": {
+      "default": 0.6,
+      "min": 0.2,
+      "max": 1
+    }
+  },
+  "degrade": "weight pinned at the midpoint under reduced motion; a family with no weight variation is left untouched",
+  "verified": true,
+  "order": 152,
+  "assets": []
+}

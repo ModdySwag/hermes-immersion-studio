@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- A data: icon keeps the console clean: the demo has no favicon and a 404 is
+     noise a real page would never ship with. -->
+<link rel="icon" href="data:,">
+<title>Chapter numbers — demo</title>
+<!--
+  DOM demo + rig fixture for chapter-numbers. Four full-height chapters on warm
+  paper; the module pins its numeral rail to the right edge and marks whichever
+  chapter the viewport is in. Nothing on this page styles the rail — every rule
+  it needs travels inside the component, which is the thing being demonstrated.
+
+  In ?rig=1 the page drives chapters.go(0..3) on a timer and writes the probe to
+  document.title, so a --dump-dom run is a measurement of the component's state
+  rather than a screenshot impression. The steps are timers, not rAF: virtual
+  time advances timers only, and go() + sync() settle the state synchronously.
+-->
+<style>
+  :root{--paper:#f4f1ea;--ink:#112b2b;--muted:#5e716b;--accent:#1f7f7f;--rule:#d9d2c2}
+  *{box-sizing:border-box}
+  /* A rig cannot wait for a glide, and neither can an anchor jump on paper. */
+  html{scroll-behavior:auto}
+  html,body{margin:0;background:var(--paper);color:var(--ink)}
+  body{
+    font-family:ui-serif,Georgia,"Iowan Old Style","Times New Roman",serif;
+    font-size:clamp(16px,1.1vw,19px);line-height:1.62;
+    padding-right:clamp(0px,6vw,72px); /* keep the prose clear of the rail */
+  }
+  main{max-width:66ch;margin:0 auto;padding:0 clamp(22px,6vw,64px)}
+  section{
+    min-height:100vh;display:grid;align-content:center;
+    padding:14vh 0 12vh;border-bottom:1px solid var(--rule);
+  }
+  section:last-child{border-bottom:0}
+  .eyebrow{
+    margin:0 0 22px;font:11px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;
+    letter-spacing:.22em;text-transform:uppercase;color:var(--muted);
+  }
+  h2{
+    margin:0 0 8px;font-weight:400;letter-spacing:-.02em;line-height:.98;
+    font-size:clamp(2.5rem,5.8vw,5rem);
+  }
+  h2 em{font-style:italic;color:var(--accent)}
+  .rule{width:56px;height:2px;background:var(--accent);margin:26px 0 22px}
+  p{margin:0 0 16px;max-width:58ch}
+  p.note{color:var(--muted);font-size:.9rem;margin-bottom:0}
+  .readout{
+    position:fixed;left:24px;bottom:20px;margin:0;
+    font:11px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;
+    letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+  }
+  @media (max-width:560px){
+    /* Still leave the rail a lane of its own; it is fixed, not in flow. */
+    body{padding-right:48px}
+    .readout{left:16px;bottom:14px}
+    h2{font-size:clamp(2.1rem,9vw,3rem)}
+  }
+  /* The page's one h1 is for structure, not for the eye: the demo's subject is
+     the rail, and a visible banner heading would compete with the chapters. */
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+  <h1 class="sr-only">Chapter numbers — a scroll-tracked numeral rail</h1>
+  <section id="surface" data-chapter>
+    <p class="eyebrow">Chapter 01 · the plate</p>
+    <h2>01 — <em>Surface</em></h2>
+    <div class="rule"></div>
+    <p>A page that is mostly canvas has no furniture to say where you are. There is
+      no sidebar, no breadcrumb, no footer in sight — just one frame of light and,
+      somewhere past it, the rest of the document.</p>
+    <p>The rail on the right is the whole map: one numeral per chapter, dimmed
+      until its chapter reaches the reading line, then set solid. It is small on
+      purpose. It should be findable when you look for it and invisible when you
+      are reading.</p>
+    <p class="note">Scroll, or click a numeral. Both go through the same geometry.</p>
+  </section>
+
+  <section id="material" data-chapter>
+    <p class="eyebrow">Chapter 02 · the stock</p>
+    <h2>02 — <em>Material</em></h2>
+    <div class="rule"></div>
+    <p>Paper, not glass. The rail carries its own plate — dark, translucent, a
+      hairline of white at the edge — because light numerals over an unknown
+      background have no contrast budget. Blur is there to keep the plate from
+      reading as a hard rectangle pasted onto the page.</p>
+    <p>Everything is an inline style on the element that needs it. The kit ships no
+      stylesheet, so a host page's typography, resets and colour tokens cannot leak
+      in and quietly restyle the component.</p>
+    <p class="note">#f2f7f5 on rgba(8,11,10,.78): even the dimmed numerals clear 4.5:1.</p>
+  </section>
+
+  <section id="motion" data-chapter>
+    <p class="eyebrow">Chapter 03 · the line</p>
+    <h2>03 — <em>Motion</em></h2>
+    <div class="rule"></div>
+    <p>The active chapter is the last section whose top edge has crossed 45% of the
+      viewport — slightly above centre, because that is where the eye reads. The
+      check runs on scroll and resize, throttled to one measurement per animation
+      frame, and never once per render frame.</p>
+    <p>No transitions anywhere. A numeral that is dim and then solid is a state, not
+      an animation, and a CSS transition would keep moving for anyone who asked it
+      not to. Reduced motion changes one thing only: a jump replaces a glide.</p>
+    <p class="note">The rail is direct style writes; there is nothing to disable.</p>
+  </section>
+
+  <section id="close" data-chapter>
+    <p class="eyebrow">Chapter 04 · the exit</p>
+    <h2>04 — <em>Close</em></h2>
+    <div class="rule"></div>
+    <p>Four chapters is enough to prove the shape: the rail grows with the document,
+      the numerals are labels rather than decoration, and the current one is
+      announced with aria-current so a screen reader hears the same position the
+      eye sees.</p>
+    <p>Past the last section the rail stays where it is, on the last numeral. That
+      is the correct answer — there is nowhere further to be.</p>
+    <p class="note">Demo page · kit/src/ui/chapters.js · no dependencies.</p>
+  </section>
+  <p class="readout" id="readout">Chapter 01 · surface</p>
+</main>
+
+<script type="module">
+  import { createChapters } from '/kit/src/ui/chapters.js';
+
+  const chapters = createChapters({ size: 1, fade: 0.6, weight: 600, inset: 28 });
+  window.__chapters = chapters;
+
+  const readout = document.getElementById('readout');
+  const ids = ['surface', 'material', 'motion', 'close'];
+
+  // The public event is the demo's only wiring: the rail tells the page which
+  // chapter it landed on, and the page decides what that means.
+  document.addEventListener('fx:chapter', (e) => {
+    if (!readout) return;
+    const { index, id } = e.detail;
+    readout.textContent = 'Chapter ' + String(index + 1).padStart(2, '0') + ' · ' + id;
+  });
+
+  const rig = new URLSearchParams(location.search).has('rig');
+  if (rig) {
+    // Virtual time advances timers, not rAF, so every state write happens inside
+    // a timer, straight after go() + sync(). The extra scrollIntoView pins the
+    // geometry a smooth glide would otherwise reach over unknown frames: the rig
+    // measures the component's bookkeeping, not an animation's progress.
+    const seen = new Set();
+    const steps = [
+      [300, 0],
+      [900, 1],
+      [1500, 2],
+      [2100, 3],
+    ];
+    function dump() {
+      const p = chapters.probe();
+      if (p.active >= 0) seen.add(p.active);
+      document.title = 'FX ' + JSON.stringify({
+        count: p.count,
+        active: p.active,
+        id: p.id,
+        weight: p.weight,
+        fade: p.fade,
+        visible: p.visible,
+        seen: [...seen].sort((a, b) => a - b),
+      });
+    }
+    for (const [at, index] of steps) {
+      setTimeout(() => {
+        chapters.go(index);
+        const sec = document.getElementById(ids[index]);
+        if (sec) sec.scrollIntoView({ behavior: 'auto', block: 'start' });
+        chapters.sync();
+        dump();
+      }, at);
+    }
+  }
+  // Non-rig: nothing to drive. The rail follows the scroll on its own.
+</script>
+</body>
+</html>

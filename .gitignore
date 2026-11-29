@@ -1,0 +1,35 @@
+# Dependencies and local build output
+node_modules/
+/dist/
+
+# Generated deploy trees, docs site and studio scratch (built, not source)
+/deploy/
+/site/
+/studio-builds/
+
+# Internal study, proofs and one-off probes
+/research/
+/_probe/
+/_rig/
+/_studio-uploads/
+/_inspect/
+/_add-*/
+/analysis/
+/edge-*/
+/firefox-*/
+*.log
+
+# Vendor/third-party and the old study demo (not part of the product)
+/assets/
+/draco/
+/src/
+/start.cmd
+
+# Internal notes and study documents
+/CONTINUATION-*.md
+/PLAN-RECIPES*.md
+/ANALYSIS.md
+/TOOLKIT.md
+/EXPLAINER.html
+/immersive-relief.html
+/index.html

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shader loader — demo</title>
+<!--
+  DOM demo + rig fixture for loader-bar. Hand-authored because the component
+  has no scene: it is a 2D canvas, so a scaffolded WebGL page would prove
+  nothing. Served from the repo root, so /kit/ resolves.
+-->
+<style>
+  :root{--paper:#0f1110;--ink:#eef4f1}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);
+            font:14px/1.6 ui-serif,Georgia,serif}
+  body{display:grid;place-items:center;padding:32px}
+  .wrap{width:min(560px,100%);display:flex;flex-direction:column;gap:22px}
+  h1{font-size:19px;font-weight:500;margin:0;letter-spacing:.01em}
+  p{margin:0;color:#9fb3ad;font-size:13px;max-width:52ch}
+  .note{margin-top:58px;display:flex;justify-content:space-between;gap:16px;
+        font:11px/1.4 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:#7d918b}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Asset load, drawn on a 2D canvas</h1>
+  <p>One column per device pixel, three drifting sine harmonics standing in for
+     fbm, a bright leading edge at the fill front. No shader compile, no second
+     WebGL context.</p>
+  <div id="host"></div>
+  <div class="note"><span>autoplay · loop</span><span>reduce-motion → static full bar</span></div>
+</main>
+<script type="module">
+  import { createLoader } from '/kit/src/ui/loader.js';
+  // Rig mode drives setProgress on timers: --virtual-time-budget fast-forwards
+  // timers but not rAF timestamps, so an autoplayed bar reads 0% in a DOM dump.
+  // Autoplay stays the real demo path and is proven in the studio sweep.
+  const rig = new URLSearchParams(location.search).has('rig');
+  const load = createLoader({ host: document.getElementById('host'), label: 'Loading scene', autoplay: !rig, loop: !rig });
+  if (rig) {
+    setTimeout(() => load.setProgress(0.37), 500);
+    setTimeout(() => load.setProgress(0.81), 1400);
+  }
+  window.__fx = load;
+  // The rig reads the component's own DOM state with --dump-dom.
+</script>
+</body>
+</html>

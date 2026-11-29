@@ -1,0 +1,46 @@
+{
+  "id": "msdf-title",
+  "name": "Type that thickens",
+  "status": "built",
+  "tags": [
+    "type",
+    "intro"
+  ],
+  "cost": "medium",
+  "oneLiner": "MSDF glyphs swell from the centre outward through a noise-perturbed radial mask.",
+  "params": {
+    "thickness": {
+      "default": 1,
+      "min": 0,
+      "max": 2
+    },
+    "noise": {
+      "default": 10,
+      "min": 0,
+      "max": 30
+    },
+    "duration": {
+      "default": 6,
+      "min": 0.2,
+      "max": 20
+    }
+  },
+  "degrade": "reduced motion / no clock: the title renders at its final thickness; opacity only",
+  "verified": true,
+  "note": "Atlas generated with msdf-atlas-gen 1.4 from DM Serif Display (SIL OFL 1.1; the licence ships beside it): 95 glyphs, 404x404 MSDF, distanceRange 4, size 64. One quad per glyph; the shader moves the SDF threshold outward for thickness and multiplies alpha by a radial, hash-perturbed reveal from the line centre, so the type assembles outward instead of scaling up. A bitmap would blur; a distance field stays crisp at any size. Another OFL face is a drop-in: regenerate the atlas and point the module at the new pair.",
+  "order": 80,
+  "assets": [
+    {
+      "path": "assets/fonts/dmserif-msdf.png",
+      "why": "MSDF glyph atlas"
+    },
+    {
+      "path": "assets/fonts/dmserif-msdf.json",
+      "why": "glyph layout + metrics"
+    },
+    {
+      "path": "assets/fonts/OFL.txt",
+      "why": "font licence (SIL OFL 1.1)"
+    }
+  ]
+}

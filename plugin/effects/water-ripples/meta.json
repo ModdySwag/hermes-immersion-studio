@@ -1,0 +1,49 @@
+{
+  "id": "water-ripples",
+  "name": "Water surface",
+  "status": "built",
+  "tags": [
+    "water",
+    "pointer",
+    "surface"
+  ],
+  "cost": "medium",
+  "oneLiner": "A pond in front of the scene: a true mirrored-camera reflection, wave refraction, pointer rings and caustics at the shallow edge.",
+  "params": {
+    "level": {
+      "default": -1.35,
+      "min": -2.6,
+      "max": -0.4
+    },
+    "wave": {
+      "default": 1,
+      "min": 0,
+      "max": 2
+    },
+    "ripple": {
+      "default": 1,
+      "min": 0,
+      "max": 2
+    },
+    "opacity": {
+      "default": 0.9,
+      "min": 0.3,
+      "max": 1
+    },
+    "caustics": {
+      "default": 1,
+      "min": 0,
+      "max": 1.5
+    }
+  },
+  "degrade": "still water under reduced-motion: wave time frozen, rings off",
+  "verified": true,
+  "note": "Reference is a Refractor/Reflector pair around a sculpted pond. Here the reflection IS a second render: a camera mirrored across the water plane renders the world pass into a half-res target each frame; refraction samples the frame the world pass already produced, offset by wave normals; caustics are two counter-scrolling noise layers sharpened into a web at the shallow edge. Cost is +1 world render at half res \u2014 it is skipped on coarse pointers (phones fall back to the flipped-frame look) and rendered once under reduced motion. engine.stats resets before the passes, so the reflection does not appear in the measured draw calls.",
+  "order": 120,
+  "assets": [
+    {
+      "path": "assets/mask-noise.png",
+      "why": "wave normals and ripple texture"
+    }
+  ]
+}

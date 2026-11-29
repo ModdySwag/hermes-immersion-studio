@@ -1,0 +1,37 @@
+{
+  "id": "page-transition",
+  "name": "Noise-wipe page transition",
+  "status": "built",
+  "tags": [
+    "transition",
+    "routing"
+  ],
+  "cost": "medium",
+  "oneLiner": "Captures the live frame, swaps in-page route states at the wipe's midpoint, and reveals the new state through a torn ink front.",
+  "params": {
+    "noiseScale": {
+      "default": 0.63,
+      "min": 0.2,
+      "max": 2
+    },
+    "feather": {
+      "default": 0.15,
+      "min": 0.02,
+      "max": 0.5
+    },
+    "uiSmear": {
+      "default": 0.4,
+      "min": 0,
+      "max": 1.5
+    },
+    "angle": {
+      "default": 0,
+      "min": 0,
+      "max": 360
+    }
+  },
+  "degrade": "reduced motion snaps between route states with no wipe; without route states it plays a self-wipe",
+  "verified": true,
+  "order": 70,
+  "assets": []
+}

@@ -1,0 +1,50 @@
+{
+  "id": "foliage-wind",
+  "name": "Foliage wind",
+  "status": "built",
+  "tags": [
+    "material",
+    "nature"
+  ],
+  "cost": "medium",
+  "oneLiner": "Instanced alpha-cut foliage cards frame the page; each stem sways from the flow field, the pointer and a wind uniform.",
+  "params": {
+    "wind": {
+      "default": 1,
+      "min": 0,
+      "max": 2
+    },
+    "stiffness": {
+      "default": 0.4,
+      "min": 0,
+      "max": 1
+    },
+    "count": {
+      "default": 10,
+      "min": 4,
+      "max": 24
+    },
+    "scale": {
+      "default": 1,
+      "min": 0.5,
+      "max": 2
+    },
+    "opacity": {
+      "default": 0.92,
+      "min": 0.2,
+      "max": 1
+    }
+  },
+  "degrade": "static foliage under reduced motion; cards dissolve at the frame boundary",
+  "order": 160,
+  "assets": [
+    {
+      "path": "assets/foliage/atlas.png",
+      "why": "six painted sprigs packed 3x3, straight alpha"
+    },
+    {
+      "path": "assets/foliage/atlas.json",
+      "why": "sprite rects and seeds inside the atlas"
+    }
+  ]
+}

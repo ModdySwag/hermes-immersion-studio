@@ -1,0 +1,24 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  registry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Registry is in sync with the effect folders
+        run: node plugin/registry-build.mjs --check
+      - name: MCP server parses
+        run: node --check plugin/server.mjs
+      - name: Pack manifests are allow-listed
+        run: |
+          (cd kit && npm pack --dry-run --json > /tmp/kit.json)
+          (cd plugin && npm pack --dry-run --json > /tmp/plugin.json)
+          node -e "const k=require('/tmp/kit.json')[0].files.map(f=>f.path); if(k.some(p=>p.includes('node_modules')||p.startsWith('_probe')||p.startsWith('research')||p.includes('reliefs.glb'))) { console.error('kit tarball contains forbidden files'); process.exit(1) }"
+          node -e "const p=require('/tmp/plugin.json')[0].files.map(f=>f.path); if(p.some(x=>x.includes('node_modules')||x.startsWith('_probe')||x.startsWith('research')||x.includes('reliefs.glb'))) { console.error('plugin tarball contains forbidden files'); process.exit(1) }"

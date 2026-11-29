@@ -1,0 +1,39 @@
+{
+  "id": "fluid-ink",
+  "name": "Fluid / ink overlay",
+  "status": "built",
+  "tags": [
+    "fluid",
+    "colour",
+    "pointer"
+  ],
+  "cost": "high",
+  "oneLiner": "Advection ink: pointer motion splats velocity and colour into a 128² field, advected into a 256² dye layer.",
+  "params": {
+    "strength": {
+      "default": 1,
+      "min": 0,
+      "max": 3
+    },
+    "radius": {
+      "default": 0.07,
+      "min": 0.01,
+      "max": 0.2
+    },
+    "opacity": {
+      "default": 0.85,
+      "min": 0,
+      "max": 1.5
+    },
+    "inkLift": {
+      "default": 0.6,
+      "min": 0,
+      "max": 1.5
+    }
+  },
+  "degrade": "static gradient tint when reduced-motion",
+  "verified": true,
+  "note": "Velocity is stored centred (0.5 = zero) and must be decayed in signed space; advect/splat materials are split per field (advectVel/advectDye, splatVel/splatDye). Probe: _probe/fluid-probe.js — dye still max 17 after 60 still frames, velocity mean 128.2.",
+  "order": 100,
+  "assets": []
+}

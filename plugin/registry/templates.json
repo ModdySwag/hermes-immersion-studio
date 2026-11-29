@@ -1,0 +1,285 @@
+{
+  "version": 1,
+  "derivedFrom": "51 public project pages / 647 media blocks / 10 text-layout sequences",
+  "types": {
+    "Web Experience": 24,
+    "Corporate": 15,
+    "E-Shop": 5,
+    "Installation": 5,
+    "Film": 2
+  },
+  "blockVocabulary": [
+    {
+      "id": "full-bleed",
+      "name": "Full-bleed film",
+      "aspect": "16:9",
+      "count": 51,
+      "note": "every page opens with one"
+    },
+    {
+      "id": "portrait-pair",
+      "name": "Portrait pair (diptych)",
+      "aspect": "3:4",
+      "count": 49,
+      "note": "the studio's signature layout"
+    },
+    {
+      "id": "mobile-reel",
+      "name": "Vertical reel",
+      "aspect": "9:16",
+      "count": 43,
+      "note": "phone-shot inserts"
+    },
+    {
+      "id": "inset-4-3",
+      "name": "Inset 4:3",
+      "aspect": "4:3",
+      "count": 5,
+      "note": "rare, used for archival frames"
+    },
+    {
+      "id": "text-chapter",
+      "name": "Chapter text",
+      "aspect": null,
+      "count": 204,
+      "note": "left-right/medium is the default"
+    },
+    {
+      "id": "statement",
+      "name": "Centred statement",
+      "aspect": null,
+      "count": 51,
+      "note": "center/large, one per page"
+    },
+    {
+      "id": "quote",
+      "name": "Pull quote",
+      "aspect": null,
+      "count": 38,
+      "note": "with a narration chapter"
+    },
+    {
+      "id": "cta-close",
+      "name": "Closing CTA",
+      "aspect": null,
+      "count": 41,
+      "note": "external, to the live site"
+    }
+  ],
+  "templates": [
+    {
+      "id": "relief-hero",
+      "name": "Carved stone hero",
+      "kind": "hero",
+      "useWhen": "a single hero image should feel like material, not a picture",
+      "blocks": [
+        "statement"
+      ],
+      "effects": [
+        "relief-wall",
+        "flowmap",
+        "bloom-split"
+      ],
+      "needs": [
+        "art pack"
+      ],
+      "firstPass": "flat plate at rest, carving lifts under the pointer, no scroll"
+    },
+    {
+      "id": "dissolve-grid-hero",
+      "name": "Grid that dissolves into the wall",
+      "kind": "hero",
+      "useWhen": "a small set of images must read as one surface",
+      "blocks": [
+        "full-bleed",
+        "portrait-pair"
+      ],
+      "effects": [
+        "relief-wall",
+        "media-dissolve",
+        "flowmap"
+      ],
+      "needs": [
+        "art pack",
+        "2-6 images"
+      ],
+      "firstPass": "three cards over the wall, hover bleeds each into it"
+    },
+    {
+      "id": "type-thickness-hero",
+      "name": "Headline that thickens",
+      "kind": "hero",
+      "useWhen": "the type is the product; no imagery needed",
+      "blocks": [
+        "statement"
+      ],
+      "effects": [
+        "relief-wall",
+        "title-thickness",
+        "bloom-split"
+      ],
+      "needs": [
+        "variable font"
+      ],
+      "firstPass": "headline thickens as the pointer approaches, weight eases back with distance",
+      "note": "title-thickness built: variable-font weight driven by pointer proximity and scroll. No SDF atlas — an atlas bought nothing a CSS variable does not."
+    },
+    {
+      "id": "film-hero",
+      "name": "Full-bleed film page",
+      "kind": "page",
+      "useWhen": "one video carries the story",
+      "blocks": [
+        "full-bleed",
+        "statement",
+        "text-chapter",
+        "cta-close"
+      ],
+      "effects": [
+        "relief-wall",
+        "fluid-ink",
+        "bloom-split"
+      ],
+      "needs": [
+        "video"
+      ],
+      "firstPass": "autoplay muted loop, click to expand with the bulge",
+      "note": "video-bulge needs a specific film; the page shape works now with the wall, ink and bloom."
+    },
+    {
+      "id": "diptych-editorial",
+      "name": "Diptych editorial",
+      "kind": "page",
+      "useWhen": "pairs of portraits tell the story (the studio's default)",
+      "blocks": [
+        "portrait-pair",
+        "text-chapter",
+        "portrait-pair",
+        "quote",
+        "cta-close"
+      ],
+      "effects": [
+        "media-dissolve",
+        "flowmap"
+      ],
+      "needs": [
+        "4 images"
+      ],
+      "firstPass": "two rows of paired portraits with hover dissolve"
+    },
+    {
+      "id": "chaptered-case-study",
+      "name": "Chaptered case study",
+      "kind": "page",
+      "useWhen": "a project needs narration",
+      "blocks": [
+        "full-bleed",
+        "text-chapter",
+        "quote",
+        "mobile-reel",
+        "cta-close"
+      ],
+      "effects": [
+        "scroll-dolly",
+        "relief-wall",
+        "fast-scroll-extrude",
+        "media-dissolve",
+        "bloom-split"
+      ],
+      "needs": [
+        "media",
+        "audio + srt"
+      ],
+      "firstPass": "sections with a sticky chapter rail and audio chapters",
+      "note": "scroll-dolly built: scroll drives the camera; chapters are card groups."
+    },
+    {
+      "id": "product-grid",
+      "name": "E-shop grid",
+      "kind": "page",
+      "useWhen": "objects for sale, many of them",
+      "blocks": [
+        "full-bleed",
+        "portrait-pair",
+        "portrait-pair",
+        "cta-close"
+      ],
+      "effects": [
+        "media-dissolve",
+        "fireflies"
+      ],
+      "needs": [
+        "product images"
+      ],
+      "firstPass": "responsive grid, hover dissolve, quick-add"
+    },
+    {
+      "id": "installation-gallery",
+      "name": "Installation gallery",
+      "kind": "page",
+      "useWhen": "the work is physical / spatial",
+      "blocks": [
+        "full-bleed",
+        "inset-4-3",
+        "mobile-reel",
+        "text-chapter"
+      ],
+      "effects": [
+        "scroll-dolly",
+        "media-dissolve",
+        "fireflies"
+      ],
+      "needs": [
+        "photo set"
+      ],
+      "firstPass": "horizontal filmstrip with dust atmosphere",
+      "note": "scroll-dolly built: gallery rows are cards, the dolly carries you between them."
+    },
+    {
+      "id": "studio-about",
+      "name": "Studio about",
+      "kind": "page",
+      "useWhen": "credits, clients, contact",
+      "blocks": [
+        "statement",
+        "text-chapter",
+        "portrait-pair",
+        "cta-close"
+      ],
+      "effects": [
+        "media-dissolve",
+        "bloom-split"
+      ],
+      "needs": [],
+      "firstPass": "text-led page, no media above the fold"
+    },
+    {
+      "id": "showcase-page",
+      "name": "Showcase page",
+      "kind": "page",
+      "useWhen": "one page should introduce a stack: a route-swiped hero above chaptered sections",
+      "blocks": [
+        "statement",
+        "text-chapter"
+      ],
+      "effects": [
+        "relief-wall",
+        "page-transition",
+        "chapter-numbers",
+        "foliage-wind"
+      ],
+      "needs": [
+        "art pack"
+      ],
+      "firstPass": "hero copy wipes between routes, the numeral rail tracks three chapters, foliage cut by the frame"
+    }
+  ],
+  "counts": {
+    "pages": 51,
+    "mediaBlocks": 647,
+    "videos": 880,
+    "images": 4053,
+    "narrationChapters": 167,
+    "externalCtas": 41
+  }
+}

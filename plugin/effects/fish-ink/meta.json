@@ -1,0 +1,53 @@
+{
+  "id": "fish-ink",
+  "name": "Fish ink painting",
+  "status": "built",
+  "tags": [
+    "fluid",
+    "art",
+    "pointer"
+  ],
+  "cost": "high",
+  "oneLiner": "Fish swim through a fluid dye field and leave the painting behind; the pointer paints too, and a click fires a shockwave.",
+  "params": {
+    "strength": {
+      "default": 1,
+      "min": 0,
+      "max": 3
+    },
+    "radius": {
+      "default": 0.05,
+      "min": 0.01,
+      "max": 0.18
+    },
+    "opacity": {
+      "default": 0.9,
+      "min": 0,
+      "max": 1.5
+    },
+    "fish": {
+      "default": 4,
+      "min": 1,
+      "max": 8
+    },
+    "speed": {
+      "default": 1,
+      "min": 0.2,
+      "max": 2.5
+    }
+  },
+  "degrade": "static seeded painting when reduced-motion; fish freeze, the seed ink stays",
+  "verified": true,
+  "note": "Faithful core from the study: multi-paint fluid dye field (shared Fluid core, 128\u00b2/256\u00b2), pointer strokes, shockwave + palette shift on click. Simplified and declared: no fish.glb and no 3-joint bending chain \u2014 steering is wander/flee with separation, and the body is an SDF ellipse + tail drawn in the composite. The chain math is the upgrade path when a licensed fish mesh exists.",
+  "order": 145,
+  "assets": [
+    {
+      "path": "assets/card-c.webp",
+      "why": "default painting texture, the pale plaster panel: pure-white photographic skies in card-b trip the rig clip gate (override with PARAMS.painting)"
+    },
+    {
+      "path": "assets/mask-noise.png",
+      "why": "grain on the painting and the dye splat edges"
+    }
+  ]
+}

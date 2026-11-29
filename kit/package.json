@@ -1,0 +1,54 @@
+{
+  "name": "immersive-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Three-pass WebGL renderer with composable material-effect layers: bas-relief wall, media cards, fluid ink, fish ink, matcap rocks, GLB card, water, scroll dolly, fireflies, bloom.",
+  "license": "MIT",
+  "main": "dist/kit.esm.js",
+  "module": "dist/kit.esm.js",
+  "exports": {
+    ".": "./dist/kit.esm.js",
+    "./src/*": "./src/*",
+    "./dist/*": "./dist/*",
+    "./assets/*": "./assets/*"
+  },
+  "files": [
+    "src/",
+    "dist/",
+    "build.mjs",
+    "assets/card-a.webp",
+    "assets/card-b.webp",
+    "assets/card-c.webp",
+    "assets/plaster.jpg",
+    "assets/mask-noise.png",
+    "assets/models/",
+    "assets/foliage/",
+    "assets/packs/",
+    "README.md",
+    "assets/fonts/",
+    "assets/video/"
+  ],
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "peerDependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.5",
+    "three": "0.180.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "webgl",
+    "three",
+    "shader",
+    "relief",
+    "flowmap",
+    "effects",
+    "immersive"
+  ]
+}

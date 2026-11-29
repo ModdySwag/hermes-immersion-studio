@@ -1,0 +1,37 @@
+{
+  "id": "video-bulge",
+  "name": "Fullscreen video bulge",
+  "status": "built",
+  "tags": [
+    "video",
+    "transition"
+  ],
+  "cost": "low",
+  "oneLiner": "A media plane lerps to a screen quad while a quadratic cross-term bends it like glass.",
+  "params": {
+    "amount": {
+      "default": 4,
+      "min": 0,
+      "max": 12
+    },
+    "progress": {
+      "default": 1,
+      "min": 0,
+      "max": 1
+    }
+  },
+  "degrade": "poster scale-up: autoplay refused or reduced motion renders the still full-frame with no bend",
+  "verified": true,
+  "note": "The clip is generated in-house by _probe/make-video-loop.py: a seamless 4 s ink field (960x540, 130 KB) with a mid-cycle poster, so no stock licence applies. A muted looping VideoTexture plays the live path; progress lerps a media card to the full frame; the cross-term is (y^2 - x^2, 2xy) in UV space plus a pointer lens. The poster is the fallback when autoplay is refused; the rig and golden pass still:1 for deterministic frames. Reduced motion is the catalogue's plain scale-up.",
+  "order": 110,
+  "assets": [
+    {
+      "path": "assets/video/loop.mp4",
+      "why": "generated 4 s ink loop"
+    },
+    {
+      "path": "assets/video/loop-poster.jpg",
+      "why": "poster / still fallback"
+    }
+  ]
+}

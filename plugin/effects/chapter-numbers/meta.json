@@ -1,0 +1,32 @@
+{
+  "id": "chapter-numbers",
+  "name": "Chapter numbers",
+  "status": "built",
+  "tags": [
+    "type",
+    "navigation",
+    "scroll"
+  ],
+  "cost": "offline",
+  "oneLiner": "A fixed rail of zero-padded numerals marks the chapter the viewport is in, read from [data-chapter] sections and wired to real anchors — no MSDF atlas.",
+  "params": {
+    "size": {
+      "default": 1,
+      "min": 0.6,
+      "max": 2
+    },
+    "fade": {
+      "default": 0.6,
+      "min": 0,
+      "max": 1
+    },
+    "weight": {
+      "default": 600,
+      "min": 100,
+      "max": 900
+    }
+  },
+  "degrade": "instant jumps instead of a glide under reduced motion; a page with no [data-chapter] sections gets a no-op layer",
+  "order": 150,
+  "assets": []
+}

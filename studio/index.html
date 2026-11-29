@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hermes Web Design Immersion Studio</title>
+<style>
+  :root{--ink:#15140f;--line:rgba(21,20,15,.16);--panel:rgba(246,244,239,.9);--serif:"Times New Roman",Times,Georgia,serif;
+        --sans:"Helvetica Neue",Helvetica,Arial,sans-serif}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:#d9d6cf;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+  #stage{position:fixed;inset:0;width:100%;height:100%;display:block}
+  /* The canvas is the page's content: give it a main landmark so assistive
+     tech has a target, and keep the h1 as the product name in the bar. */
+  #stagehost{position:fixed;inset:0;z-index:0}
+  /* Preview mode: the canvas is already full-window, so hiding the chrome shows
+     the frame at exactly the deployed aspect — no re-layout, no re-measure. */
+  .bar{transition:transform .22s ease}
+  body.previewing .panel{display:none}
+  body.previewing .bar{transform:translateY(-100%)}
+  .row .rebuild{margin-left:6px;padding:0 5px;line-height:18px;font:12px var(--sans);border:1px solid var(--line);background:#fff;cursor:pointer}
+  #exitpreview{position:fixed;right:14px;bottom:14px;z-index:9;display:none;padding:7px 12px;
+               border:1px solid var(--ink);background:var(--panel);font:11px var(--sans);
+               letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+  body.previewing #exitpreview{display:block}
+  /* Desktop tool: below 720px the two 268px panels cover the whole preview. */
+  #narrow{display:none;position:fixed;left:10px;right:10px;top:54px;z-index:8;padding:10px 12px;
+          background:var(--panel);border:1px solid var(--line);font:12px/1.45 var(--sans)}
+  #narrow b{font-weight:600}
+  body.narrow #narrow{display:none}
+  /* Narrow screens: panels become full-width drawers so the canvas stays visible. */
+  #drawers{display:none;position:fixed;left:0;right:0;bottom:0;height:52px;z-index:7;gap:8px;padding:7px 10px;background:var(--panel);border-top:1px solid var(--line)}
+  #drawers button{flex:1;padding:9px 10px;border:1px solid var(--ink);background:transparent;color:var(--ink);font:11px var(--sans);letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+  #drawers button.on{background:var(--ink);color:#f6f4ef}
+  body.narrow .panel{display:none;top:46px;bottom:52px;width:100%;left:0;right:0;border-left:0;border-right:0}
+  body.narrow.show-palette #palette{display:block}
+  body.narrow.show-inspector #inspector{display:block}
+  body.narrow #drawers{display:flex}
+  /* The bar must fit 390px: drop the tagline, shrink the name field. */
+  body.narrow .bar{gap:8px;padding:0 10px}
+  body.narrow .bar b,body.narrow .bar h1{font-size:14px}
+  body.narrow .bar span[style]{display:none}
+  body.narrow .bar input{width:78px}
+  body.narrow .bar button{padding:7px 8px;letter-spacing:.06em}
+  body.narrow #toast,body.narrow .toast{bottom:64px}
+  body.narrow.previewing #drawers{display:none}
+  .bar{position:fixed;left:0;right:0;top:0;height:46px;display:flex;align-items:center;gap:14px;padding:0 16px;
+       background:var(--panel);border-bottom:1px solid var(--line);backdrop-filter:blur(12px);z-index:5}
+  .bar b,.bar h1{font-family:var(--serif);font-weight:400;font-size:17px;margin:0}
+  .bar .sp{flex:1}
+  .bar input{width:260px;padding:6px 8px;border:1px solid var(--line);background:#fff;font:12px var(--sans)}
+  .bar button{padding:7px 12px;border:1px solid var(--ink);background:var(--ink);color:#f6f4ef;font:11px var(--sans);
+              letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+  .bar button.ghost{background:transparent;color:var(--ink)}
+  .panel{position:fixed;top:46px;bottom:0;width:268px;background:var(--panel);backdrop-filter:blur(14px);
+         border-right:1px solid var(--line);overflow:auto;padding:14px;z-index:4}
+  #palette{left:0}
+  #inspector{right:0;left:auto;border-right:0;border-left:1px solid var(--line)}
+  #palette h2,#inspector h2,h3{font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.55;margin:2px 0 10px}
+  .fx{display:flex;align-items:center;gap:8px;padding:7px 8px;border:1px solid transparent;cursor:pointer;font-size:12px}
+  .fx:hover{border-color:var(--line);background:rgba(255,255,255,.5)}
+  .fx.on{background:#fff;border-color:var(--ink)}
+  .fx .dot{width:6px;height:6px;border-radius:50%;background:#2f7d4f}
+  .fx .dot.recipe{background:#b98a2a}
+  /* A look's real render, at chip size. Decorative: the name carries the meaning,
+     so alt is empty and a missing file simply collapses to the text row. */
+  .fx .thumb{width:54px;height:34px;flex:none;object-fit:cover;border:1px solid var(--line);background:#eee}
+  /* Looks are picked by eye, so they get a grid of bigger frames; the blurb
+     moves to the tooltip — nine two-line descriptions turned the panel into a
+     documentation page. */
+  #looklist{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  #looklist .fx{flex-direction:column;align-items:stretch;gap:5px;padding:6px}
+  #looklist .fx .dot{display:none}
+  #looklist .fx .thumb{width:100%;height:64px;object-fit:cover}
+  .fx small{display:block;opacity:.55;font-size:10px;margin-top:2px}
+  .slot{border:1px dashed var(--line);padding:12px;text-align:center;font-size:11px;opacity:.8;margin:8px 0;cursor:pointer}
+  .slot.hot{border-color:var(--ink);background:#fff}
+  .row{display:grid;grid-template-columns:74px 1fr 34px;gap:8px;align-items:center;margin:7px 0;font-size:11px}
+  .row output{font-size:10px;opacity:.55;text-align:right;font-variant-numeric:tabular-nums}
+  .row input{width:100%;accent-color:var(--ink)}
+  .note{font-size:10px;opacity:.5;line-height:1.5;margin-top:10px}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#f6f4ef;
+         padding:10px 16px;font-size:12px;z-index:9;opacity:0;transition:opacity .2s}
+  .toast.on{opacity:1}
+  /* Scene + page-shape controls: the studio's own units, not the catalogue's. */
+  .rowbtns{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+  .mini{padding:5px 8px;border:1px solid var(--line);background:#fff;font:10px var(--sans);letter-spacing:.08em;
+        text-transform:uppercase;cursor:pointer}
+  .mini:hover{border-color:var(--ink)}
+  .prow{display:grid;grid-template-columns:60px 1fr;gap:6px;align-items:start;margin:6px 0;font-size:10px}
+  .prow span{opacity:.6;padding-top:5px}
+  .prow input,.prow textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);background:#fff;
+        font:10px/1.4 var(--sans);padding:4px 6px;resize:vertical}
+  #fxsearch{width:100%;box-sizing:border-box;margin:0 0 8px;border:1px solid var(--line);background:#fff;
+        font:11px var(--sans);padding:4px 6px}
+  #fps{font:11px var(--sans);opacity:.55;min-width:92px;text-align:right}
+  .doclink{display:inline-block;margin-top:8px;font:10px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+  /* Help: one panel, reachable by button or ?, closes on Esc or a backdrop click. */
+  #helpdlg{position:fixed;inset:0;z-index:12;display:grid;place-items:center;padding:20px;background:rgba(10,14,13,.55)}
+  #helpdlg[hidden]{display:none}
+  .helpcard{max-width:min(580px,92vw);max-height:86vh;overflow:auto;background:var(--panel);border:1px solid var(--ink);padding:22px 24px;font:13px/1.55 var(--sans);box-shadow:0 24px 70px rgba(0,0,0,.35)}
+  .helpcard h2{margin:0 0 10px;font:600 22px/1.15 var(--serif);letter-spacing:-.01em}
+  .helpcard h3{margin:16px 0 4px;font:11px var(--sans);letter-spacing:.14em;text-transform:uppercase;opacity:.6}
+  .helpcard p,.helpcard li{margin:0 0 6px}
+  .helpcard ol{margin:0;padding-left:20px}
+  .helpcard code{font:11px ui-monospace,Consolas,monospace;background:#fff;border:1px solid var(--line);padding:1px 4px}
+  .helpcard kbd{font:11px var(--sans);border:1px solid var(--ink);padding:0 4px;background:#fff}
+  .helpcard a{color:var(--ink)}
+  .helpcard .mini{margin-top:14px}
+  body.gl-lost::before{content:'Graphics paused — reload to restart the 3D preview';position:fixed;left:50%;top:52px;transform:translateX(-50%);z-index:11;background:var(--ink);color:#f6f4ef;padding:8px 12px;font:11px var(--sans)}
+  body.gl-lost #stage{opacity:.35}
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f6f6f'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23dfe3df'/%3E%3C/svg%3E">
+</head>
+<body>
+<main id="stagehost" aria-label="Live scene preview">
+<canvas id="stage" aria-hidden="true" focusable="false"></canvas>
+</main>
+<button id="exitpreview" title="Back to the panels (Esc)">Exit preview · Esc</button>
+<nav id="drawers" aria-label="Panels"><button id="draw-looks" type="button">Looks</button><button id="draw-params" type="button">Parameters</button></nav>
+<div id="narrow" role="status"><b>Desktop tool.</b> On a screen this narrow the palette and inspector cover the preview. Tap <b>Preview</b> (or press P) to see the frame, then exit to change parameters. 1200px or wider gives the full layout.</div>
+
+<div class="bar" role="banner">
+  <h1>Hermes Web Design Immersion Studio</h1>
+  <span style="font-size:11px;opacity:.5">effect stack · live preview · build to project</span>
+  <span id="fps" title="Average frame interval over the last 15 frames">—</span>
+  <span class="sp"></span>
+  <input id="target" placeholder="build folder name" value="my-scene">
+  <input id="pagetitle" placeholder="page title" value="Studio scene">
+  <button id="previewmode" class="ghost" title="Hide the panels and judge the whole frame (P)">Preview</button>
+  <button id="help" class="ghost" title="Keyboard shortcuts, workflow and docs (?)" aria-haspopup="dialog">Help</button>
+  <button id="build">Build project</button>
+  <button id="open" class="ghost">Open</button>
+  <button id="zip" class="ghost" title="Download this build as a .zip — the deploy folder, ready to hand over or upload">Download .zip</button>
+</div>
+
+<aside class="panel" id="palette" role="complementary" aria-label="Looks, templates and effects" tabindex="0">
+  <h2>Scene</h2>
+  <div class="rowbtns">
+    <button class="mini" id="scene-save" type="button" title="Download the stack, parameters, palette and page shape as JSON">Save</button>
+    <button class="mini" id="scene-load" type="button" title="Load a saved scene JSON">Load</button>
+    <button class="mini" id="scene-link" type="button" title="Copy a link that reopens this scene">Copy link</button>
+    <button class="mini" id="scene-mcp" type="button" title="Copy a deploy_build call for this scene (title, palette, params, page shape)">Copy MCP</button>
+    <button class="mini" id="scene-look" type="button" title="Save the current stack, parameters and palette as a named look (needs the local API)">Save look</button>
+  </div>
+  <input type="file" id="scene-file" accept="application/json,.json" hidden>
+  <input type="file" id="model-file" accept=".glb,model/gltf-binary" hidden>
+  <h2>Templates</h2>
+  <div id="tpllist"></div>
+  <h2 style="margin-top:16px">Effects</h2>
+  <input id="fxsearch" type="search" placeholder="filter effects…" aria-label="Filter effects">
+  <div id="fxlist"></div>
+  <h2 style="margin-top:16px">Recipes <small style="font-weight:400;opacity:.5;text-transform:none;letter-spacing:0">(named, not built)</small></h2>
+  <div id="reclist"></div>
+  <h2 style="margin-top:16px">Art</h2>
+  <div class="slot" id="drop">drop an image here<br><small>→ runs the six-level bake</small></div>
+  <div id="packs" class="note"></div>
+  <h2 style="margin-top:16px">Page shape</h2>
+  <div id="pagepanel">
+    <label class="prow"><span>Contact</span><input id="p-contact" placeholder="mailto:hello@example.com"></label>
+    <label class="prow"><span>Nav</span><textarea id="p-nav" rows="2" placeholder="Label | /href"></textarea></label>
+    <label class="prow"><span>Routes</span><textarea id="p-routes" rows="3" placeholder="id | Title | Lede"></textarea></label>
+    <label class="prow"><span>Chapters</span><textarea id="p-chapters" rows="3" placeholder="id | Title | Lede"></textarea></label>
+  </div>
+  <div class="note">Routes need Page transition; chapters need Chapter numbers. Blank uses the generator’s demo copy.</div>
+</aside>
+
+<aside class="panel" id="inspector" role="complementary" aria-label="Parameters" tabindex="0">
+  <h2>Parameters</h2>
+  <div id="params"><div class="note">Select an effect in the stack.</div></div>
+</aside>
+
+<div id="helpdlg" role="dialog" aria-modal="true" aria-labelledby="helph" hidden>
+  <div class="helpcard">
+    <h2 id="helph">How this studio works</h2>
+    <ol>
+      <li><b>Pick a look</b> on the left — a stack, its parameters and its palette in one click.</li>
+      <li><b>Tune</b> — select an effect in the stack, then move its sliders. <i>rebuild</i> rows need the layer re-added; <i>hover</i> rows only read under the pointer.</li>
+      <li><b>Build</b> — writes the page, bundles it and opens it. Build needs the local API (<code>node plugin/server.mjs --http 8898</code>); the published copy runs static.</li>
+    </ol>
+    <h3>Keys</h3>
+    <p><kbd>P</kbd> preview · <kbd>Esc</kbd> leave preview or close this panel · <kbd>?</kbd> open this panel</p>
+    <h3>Saved work</h3>
+    <p>Every change autosaves in this browser. <b>Save</b> downloads a scene, <b>Load</b> restores one, <b>Copy link</b> reopens it, <b>Save look</b> adds the current stack to the palette (local API).</p>
+    <h3>Docs</h3>
+    <p><a href="../site/index.html" target="_blank" rel="noopener">Effect catalogue and live demos</a> · <a href="../site/looks.html" target="_blank" rel="noopener">All looks</a></p>
+    <button id="helpclose" class="mini" type="button">Close</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="importmap">
+{ "imports": { "three": "../node_modules/three/build/three.module.js", "three/addons/": "../node_modules/three/examples/jsm/" } }
+</script>
+<script type="module" src="./studio.js?v=24"></script>
+</body>
+</html>
