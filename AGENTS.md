@@ -1,0 +1,79 @@
+# Agent guide — design-effects MCP server
+
+This repository ships an MCP server (`plugin/server.mjs`, package `design-effects-mcp`) that
+gives an agent the effect catalogue, scaffolds, measured audits and deploy builds.
+
+## Run it
+
+Local checkout:
+
+```json
+{
+  "mcpServers": {
+    "design-effects": {
+      "command": "node",
+      "args": ["/absolute/path/to/plugin/server.mjs"]
+    }
+  }
+}
+```
+
+From npm, with no checkout:
+
+```json
+{
+  "mcpServers": {
+    "design-effects": {
+      "command": "npx",
+      "args": ["-y", "-p", "design-effects-mcp", "design-effects"]
+    }
+  }
+}
+```
+
+Hermes: add the same command under `mcp.servers` in the profile config, then run
+`hermes mcp test design-effects` — it should report 11 tools.
+
+## Tools
+
+| tool | use |
+|---|---|
+| `effects_list` | catalogue, filter by tag or status |
+| `effect_describe` | params, defaults, cost, degrade path, asset slots |
+| `templates_list` | page and hero templates |
+| `effect_scaffold` | a runnable project mounting one effect |
+| `compose_scene` | one scene module for a stack |
+| `template_apply` | scaffold a page template |
+| `pack_art` | six-level bake on an image |
+| `scene_audit` | static checks plus measured draw calls |
+| `preview` | serve a built project |
+| `docs_build` | regenerate the docs site |
+| `deploy_build` | a deploy-ready page + README |
+
+Resources: `design-effects://guide`, `://catalogue`, `://looks`, `://effect/<id>`.
+Prompts: `page-from-brief`, `pick-stack`.
+
+## Workflow
+
+1. `effects_list` (or read `design-effects://catalogue`) to choose primitives.
+2. `effect_describe` before promising parameters.
+3. Art: `pack_art` on the user's image; otherwise use the generated kit assets.
+4. `effect_scaffold` or `compose_scene`; build with `npm i && node build.mjs`; serve and look.
+5. `scene_audit` at `tier: mobile` and `desktop`; judge frames by pixels, not by a green score.
+6. `deploy_build` for the ship shape; report the artifact and stop — publishing is the owner's call.
+
+## Rules
+
+- Do not fake an effect: a non-`built` entry returns its technique, never a stub.
+- `deploy_build` writes only inside the project root; paths outside are refused.
+- Tool failures return `isError: true` with a text reason; unknown tool names are JSON-RPC
+  `-32602`.
+- A long-lived client may cache an older tool list (8 of 11). Judge the server with
+  `hermes mcp test`, or call it through a fresh process.
+
+## Copy-paste brief for a user
+
+> Use the design-effects MCP server. Pick the smallest stack that matches the brief, describe
+> it with `effect_describe`, build a page with `deploy_build`, audit it on desktop and mobile,
+> and show me the local URL. Do not deploy anywhere; give me the build folder and the list of
+> files to upload.

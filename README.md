@@ -35,6 +35,19 @@ The studio previews and tunes without a backend. Building, opening a build, down
 node plugin/server.mjs --http 8898
 ```
 
+## Connect your agent
+
+The server is a one-line install for any MCP client:
+
+```bash
+npx -y -p design-effects-mcp design-effects
+```
+
+Point your client at that command (Hermes: under `mcp.servers` as `design-effects`, then run
+`hermes mcp test design-effects` and expect 11 tools). `AGENTS.md` is the short brief an agent
+can read on its own; the server also ships two prompts (`page-from-brief`, `pick-stack`) and
+the `design-effects://guide` resource.
+
 ## What it does
 
 | unit | count | what it is |
