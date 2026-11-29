@@ -736,7 +736,7 @@ ${darkUi ? `
   })();
   const chromeHead = chrome ? `
 <meta name="theme-color" content="#0B0C0E">
-<script>(function(){var f='graphite';try{if(localStorage.getItem('moddys-theme')==='paper')f='paper';}catch(e){}document.documentElement.setAttribute('data-finish',f);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',f==='graphite'?'#0B0C0E':'#F2EEE3');})();</script>
+<script src="/surfaces/assets/finish-boot.js"></script>
 <link rel="stylesheet" href="/kit/src/ui/finish.css?v=dev">
 <link rel="stylesheet" href="/kit/src/ui/surfaces.css?v=dev">` : '';
   const chromeClass = chrome ? ` class="chrome-surfaces${darkUi ? ' chrome-dark' : ''}${opts.scroll ? ' chrome-scroll' : ''}"` : '';
@@ -761,7 +761,7 @@ ${darkUi ? `
   const chromeFoot = chrome ? `
 <footer class="surf-foot"><span class="surf-foot-full">Built with the MODDYS Immersion Studio</span><span class="surf-foot-mini">MODDYS Immersion Studio</span><a href="/studio/">Open the studio</a></footer>` : '';
   const chromeScript = chrome ? `
-<script type="module">import { initFinish } from '/kit/src/ui/finish.js';initFinish();</script>` : '';
+<script type="module" src="/surfaces/assets/finish-init.js"></script>` : '';
   const navHtml = navItems
     .map((i) => `<a href="${i.href}"${i.current ? ' aria-current="page"' : ''}>${i.label}</a>`)
     .join('');
