@@ -170,6 +170,12 @@
   #modepop b{font:600 14px var(--sans)}
   #modepop p{margin:5px 0 9px}
   #modepop code{font:10px var(--mono);background:var(--raise);border:1px solid var(--line);padding:1px 4px}
+  #modepop .mp-take{display:block;margin:10px 0 4px;font:500 9px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
+  #modepop .mp-note{font:9px/1.45 var(--mono);color:var(--ink3);margin:8px 0 6px}
+  #modepop .mp-note a{color:var(--ink);border-bottom:1px solid var(--amber);text-decoration:none}
+  #modepop .mp-prompt{margin:8px 0 6px;border:1px solid var(--line);background:var(--raise)}
+  #modepop .mp-prompt summary{cursor:pointer;padding:6px 8px;font:500 8px var(--mono);letter-spacing:.08em;text-transform:uppercase}
+  #modepop .mp-prompt pre{margin:0;padding:8px;border-top:1px solid var(--line);font:9px/1.5 var(--mono);white-space:pre-wrap;max-height:190px;overflow:auto;color:var(--ink2)}
   .mp-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
   .mp-actions a{border:1px solid var(--line2);padding:5px 8px;font:500 8px var(--mono);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--ink)}
   #helpdlg{position:fixed;inset:0;z-index:12;display:grid;place-items:center;padding:20px;background:rgba(10,14,13,.55)}
@@ -257,7 +263,7 @@
       <p>Preview any look or surface here. Building a page, baking art, loading a model or saving a look needs the local studio on your machine.</p>
       <div class="fr-actions">
         <a class="mini" href="http://127.0.0.1:8899/studio/" target="_blank" rel="noopener">Open local studio</a>
-        <a class="mini" href="https://github.com/ModdySwag/hermes-immersion-studio" target="_blank" rel="noopener">Install</a>
+        <button class="mini" id="frinstall" type="button" title="Copy a ready install prompt for your coding agent">Copy install prompt</button>
         <button class="mini" id="frdismiss" type="button">Got it</button>
       </div>
     </div>
@@ -265,7 +271,7 @@
     <section class="mods">
       <h2><span>01</span> Surfaces <em>5 built pages</em></h2>
       <div class="surf">
-        <a href="/surfaces/" target="_blank" rel="noopener"><img src="../plugin/registry/thumbs/look-carved-stone.webp" alt=""><b>01</b><span>Default</span></a>
+        <a href="/surfaces/default/" target="_blank" rel="noopener"><img src="../plugin/registry/thumbs/look-carved-stone.webp" alt=""><b>01</b><span>Default</span></a>
         <a href="/surfaces/ember/" target="_blank" rel="noopener"><img src="../plugin/registry/thumbs/look-ember.webp" alt=""><b>02</b><span>Ember</span></a>
         <a href="/surfaces/paper-cut/" target="_blank" rel="noopener"><img src="../plugin/registry/thumbs/look-paper-cut.webp" alt=""><b>03</b><span>Paper cut</span></a>
         <a href="/surfaces/tide/" target="_blank" rel="noopener"><img src="../plugin/registry/thumbs/look-tide-garden.webp" alt=""><b>04</b><span>Tide</span></a>
@@ -393,6 +399,7 @@
       <tr><td>Needs</td><td>A browser</td><td>Node 20 and this repo</td><td>A static host</td></tr>
     </table>
     <p>From the repo root: <code>python -m http.server 8899</code>, then <code>node plugin/server.mjs --http 8898</code> for Build. <a href="http://127.0.0.1:8899/studio/" target="_blank" rel="noopener">Open local studio</a> · <a href="https://github.com/ModdySwag/hermes-immersion-studio" target="_blank" rel="noopener">Install</a></p>
+    <p><b>No local studio yet?</b> Open <b>Live demo</b> in the top bar and copy the install prompt into your coding agent — it installs the repo, the Node packages and both servers, then checks them.</p>
     <ol>
       <li><b>Pick a look</b> — a stack, its parameters and its palette in one click.</li>
       <li><b>Tune</b> — select an effect in the stack, then move its sliders. <i>rebuild</i> rows need the layer re-added; <i>hover</i> rows only read under the pointer.</li>
@@ -401,9 +408,10 @@
     <h3>Keys</h3>
     <p><kbd>P</kbd> preview · <kbd>Esc</kbd> leave preview or close this panel · <kbd>?</kbd> open this panel</p>
     <h3>Saved work</h3>
-    <p>Every change autosaves in this browser. <b>Save</b> downloads a scene, <b>Load</b> restores one, <b>Copy link</b> reopens it, <b>Save look</b> adds the current stack to the palette (local API). The finish follows you across the site and is never written into a scene file.</p>
+    <p>Every change autosaves in this browser. <b>Save</b> downloads a scene, <b>Load</b> restores one, <b>Copy link</b> reopens it, <b>Save look</b> adds the current stack to the palette (local API).</p>
+    <p><b>What survives a reload:</b> the scene, the last build, the first-run state and the finish. The finish is chrome only — it follows you across the site but never enters a scene file or a built page. <b>A built project is your art</b>: it keeps its own look palette.</p>
     <h3>Docs</h3>
-    <p><a href="../site/index.html" target="_blank" rel="noopener">Effect catalogue and live demos</a> · <a href="../site/looks.html" target="_blank" rel="noopener">All looks</a></p>
+    <p><a href="https://github.com/ModdySwag/hermes-immersion-studio#readme" target="_blank" rel="noopener">README</a> · <a href="https://github.com/ModdySwag/hermes-immersion-studio/tree/main/docs" target="_blank" rel="noopener">Design notes</a></p>
     <button id="helpclose" class="mini" type="button">Close</button>
   </div>
 </div>

@@ -5,6 +5,10 @@
 (not a git repo — backups and this record are the history). Deployed with
 `python3 upload-site.py --only …`, 12 files in one pass.
 
+> **Follow-up, same day:** S2/S3 (one paper, flat + grain) changed the paper palette and the rack
+> material after this first deploy. The unit 09 / Graphite rename record below stands; the current
+> live hashes for every carrier are in `docs/DECISIONS-2026-11-30.md`.
+
 ## What changed
 
 1. **Rack unit 09 — Surfaces.** New row after SSH-it, `→ https://moddys.net/surfaces/`,

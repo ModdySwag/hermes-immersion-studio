@@ -72,6 +72,10 @@ the `design-effects://guide` resource.
 
 Keys: `P` preview, `Esc` leave preview or close help, `?` help. The studio is a desktop tool; below 720px the panels become drawers.
 
+**Finish.** The paper/graphite finish is chrome only: a viewer preference kept in `localStorage` (`moddys-theme`), shared with the rest of moddys.net, and never written into a scene file or a built page. A built project is your art — it keeps its own look palette.
+
+**Take it local in one paste.** The live demo's **Live demo** chip carries a copyable install prompt for any coding agent — repo, Node check, the three installs, both servers and the verification steps. The first-run card has the same copy in one click. Nothing installs until you paste it.
+
 Details: [docs/STUDIO.md](docs/STUDIO.md).
 
 ## MCP server and Hermes
@@ -141,7 +145,7 @@ Output is a folder with `index.html`, a bundled `dist/scene.js` carrying a conte
 | [docs/FAQ.md](docs/FAQ.md) | scope, licence boundary, browser support, mobile |
 | [docs/DEPLOY.md](docs/DEPLOY.md) | upload set, cache-busting, the five-surface nav, verification |
 
-The catalogue is generated from the effect folders: `docs_build` writes `site/index.html`, one page per effect under `site/effect/`, a live demo per demoable effect under `site/demos/`, and `site/looks.html`. Open it through the same static server: <http://127.0.0.1:8899/site/>.
+The catalogue is generated from the effect folders: `docs_build` writes `site/index.html`, one page per effect under `site/effect/`, a live demo per demoable effect under `site/demos/`, and `site/looks.html`. Open it through the same static server: <http://127.0.0.1:8899/site/>. The catalogue stays local-only; the published studio's Help links to this README and `docs/`.
 
 ## Licence
 

@@ -1692,6 +1692,46 @@ const modeChip = document.getElementById('modechip');
 const modePop = document.getElementById('modepop');
 const firstRun = document.getElementById('firstrun');
 const FR_KEY = 'immersive-studio-firstrun';
+// One click from the published demo to a working local install: the prompt is
+// self-contained, names the repo, the three installs, both servers and the checks.
+const INSTALL_PROMPT = [
+  'Install the MODDYS Immersion Studio locally so I can build pages from it.',
+  '',
+  'Repo: https://github.com/ModdySwag/hermes-immersion-studio',
+  '1. Clone it (or download the ZIP and unzip it), then cd into the folder.',
+  '2. Check Node is 20 or newer (node --version). Then run:',
+  '     npm install',
+  '     npm install --prefix kit',
+  '     npm install --prefix plugin',
+  '3. Start the static server from the project root: python3 -m http.server 8899',
+  '   (Windows: python -m http.server 8899). In a second shell start the API:',
+  '     node plugin/server.mjs --http 8898',
+  '4. Verify: open http://127.0.0.1:8899/studio/ — the mode chip must read Local studio.',
+  '   curl http://127.0.0.1:8898/health must answer ok.',
+  '5. Read AGENTS.md for the full notes. Do not change the site default finish.',
+  '',
+  'Report the commands you ran, the two URLs and any failure. Do not claim success without the checks.',
+].join('\n');
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+}
 function hideMode() {
   if (!modePop) return;
   modePop.hidden = true;
@@ -1705,8 +1745,21 @@ function renderMode() {
     ? 'Live demo: preview only — build, art and Save look need the local studio'
     : 'Local studio: builds write to studio-builds/ on this machine';
   modePop.innerHTML = staticMode
-    ? `<b>Live demo</b><p>Preview, looks and scene files work here. <strong>Build</strong>, <strong>Open build</strong>, <strong>.zip</strong>, art baking, model upload and Save look need the local studio on this machine.</p><p class="mp-actions"><a href="http://127.0.0.1:8899/studio/" target="_blank" rel="noopener">Open local studio</a><a href="https://github.com/ModdySwag/hermes-immersion-studio" target="_blank" rel="noopener">Install</a></p><button class="mini" type="button" data-help>What is this?</button>`
+    ? `<b>Live demo</b><p>Preview, looks and scene files work here. <strong>Build</strong>, <strong>Open build</strong>, <strong>.zip</strong>, art baking, model upload and Save look need the local studio on this machine.</p><p class="mp-take">Take it local</p><p>Copy this prompt into Claude Code, Codex, Hermes — any agent that can run commands. It clones the repo, installs the Node packages, starts both servers, then checks them.</p><p class="mp-actions"><button class="mini" type="button" data-copy-install>Copy install prompt</button><a href="https://github.com/ModdySwag/hermes-immersion-studio" target="_blank" rel="noopener">Manual install</a></p><details class="mp-prompt"><summary>Show the prompt</summary><pre data-install-text></pre></details><p class="mp-note">Needs Node 20+, a terminal and permission to run commands. Nothing runs until you paste it. Already installed? <a href="http://127.0.0.1:8899/studio/" target="_blank" rel="noopener">Open local studio</a>.</p><button class="mini" type="button" data-help>What is this?</button>`
     : `<b>Local studio</b><p>Builds write to <code>studio-builds/</code> on this machine. Use <strong>Build project</strong>, then <strong>Open build</strong> to review or <strong>Download .zip</strong> to hand over.</p><p class="mp-actions"><button class="mini" type="button" data-help>What is this?</button></p>`;
+  const promptPre = modePop.querySelector('[data-install-text]');
+  if (promptPre) promptPre.textContent = INSTALL_PROMPT;
+  modePop.querySelector('[data-copy-install]')?.addEventListener('click', async () => {
+    const ok = await copyText(INSTALL_PROMPT);
+    if (ok) {
+      toast('Install prompt copied — paste it into your agent');
+      hideMode();
+    } else {
+      toast('Copy failed — open “Show the prompt” and copy it by hand');
+      const d = modePop.querySelector('.mp-prompt');
+      if (d) d.open = true;
+    }
+  });
   modePop.querySelector('[data-help]').onclick = () => {
     hideMode();
     setHelp(true);
@@ -1728,6 +1781,19 @@ document.addEventListener('pointerdown', (e) => {
   if (!modePop || modePop.hidden) return;
   if (modePop.contains(e.target) || modeChip?.contains(e.target)) return;
   hideMode();
+});
+document.getElementById('frinstall')?.addEventListener('click', async () => {
+  const ok = await copyText(INSTALL_PROMPT);
+  if (ok) {
+    toast('Install prompt copied — paste it into your agent');
+    return;
+  }
+  toast('Copy failed — open “Show the prompt” and copy it by hand');
+  renderMode();
+  if (modePop) modePop.hidden = false;
+  modeChip?.setAttribute('aria-expanded', 'true');
+  const d = modePop?.querySelector('.mp-prompt');
+  if (d) d.open = true;
 });
 document.getElementById('frdismiss')?.addEventListener('click', () => {
   if (firstRun) firstRun.hidden = true;

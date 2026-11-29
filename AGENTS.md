@@ -93,6 +93,9 @@ Prompts: `page-from-brief`, `pick-stack`.
   `-32602`.
 - A long-lived client may cache an older tool list (8 of 11). Judge the server with
   `hermes mcp test`, or call it through a fresh process.
+- The finish (paper/graphite) is viewer chrome, not content: it lives in `localStorage`
+  `moddys-theme` and must never be written into a scene, a template or a built page. Built
+  pages keep their own look palette.
 
 ## Copy-paste brief for a user
 
