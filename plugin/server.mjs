@@ -781,7 +781,7 @@ ${darkUi ? `
     ? `<main class="page${showcase ? ' showcase-page' : chapters ? ' chapters-page' : ''}">
   <header class="top"><span>Moddys</span><nav${navLabel}>${navBlock}</nav>${secondNav}</header>
   ${body}
-  <footer class="foot"><span>Built with Hermes Web Design Immersion Studio</span><a href="${esc(opts.contact || '#contact')}">Start a project</a></footer>
+  <footer class="foot"><span>Built with Hermes Web Design Immersion Studio</span><span><a href="/studio/">Open the studio</a> &middot; <a href="${esc(opts.contact || '#contact')}">Start a project</a></span></footer>
 </main>`
     : '';
   const scrollCss = hero && opts.scroll ? `
