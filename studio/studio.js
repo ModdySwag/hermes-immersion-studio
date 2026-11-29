@@ -1081,61 +1081,153 @@ async function loadPacks() {
 }
 
 // ---- build ----------------------------------------------------------------
+// The top row is a workflow: name → Build → Open/Download. Open and .zip are
+// disabled until a build exists, and the last successful build is restored on
+// reload so the pair still works after a refresh.
+const BUILD_KEY = 'immersive-studio-build';
+const sanitizeTarget = (raw) =>
+  String(raw || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 64);
+let lastBuild = null;
+
+function syncBuildButtons() {
+  const o = document.getElementById('open');
+  const z = document.getElementById('zip');
+  if (!o || !z) return;
+  const ready = !staticMode && !!(lastBuild && lastBuild.target);
+  o.disabled = !ready;
+  z.disabled = !ready;
+  o.title = staticMode
+    ? 'Build locally to enable Open build'
+    : ready
+      ? 'Open “' + lastBuild.name + '” in a new tab'
+      : 'Build a project first';
+  z.title = staticMode
+    ? 'Build locally to enable Download .zip'
+    : ready
+      ? 'Download “' + lastBuild.name + '” as a .zip'
+      : 'Build a project first';
+  o.dataset.target = ready ? lastBuild.target : '';
+  z.dataset.target = ready ? lastBuild.target : '';
+}
+
+function rememberBuild(out, name) {
+  lastBuild = { target: out.target, name };
+  try {
+    localStorage.setItem(BUILD_KEY, JSON.stringify(lastBuild));
+  } catch {
+    /* a private window still builds; it just forgets across reloads */
+  }
+  syncBuildButtons();
+}
+
+async function restoreLastBuild() {
+  if (staticMode || lastBuild) return;
+  let saved = null;
+  try {
+    saved = JSON.parse(localStorage.getItem(BUILD_KEY) || 'null');
+  } catch {
+    return;
+  }
+  if (!saved || !saved.name) return;
+  try {
+    // The folder may have been deleted since; only enable the pair if the
+    // static server still has it, and rebuild the target from this machine's
+    // root so a scene saved on another checkout cannot point the zip elsewhere.
+    if (!(await fetch('/studio-builds/' + encodeURIComponent(saved.name) + '/', { method: 'HEAD', cache: 'no-store' })).ok) return;
+    const health = await api('/health');
+    if (!health || !health.root) return;
+    saved.target = String(health.root).replace(/\\/g, '/') + '/studio-builds/' + saved.name;
+  } catch {
+    return;
+  }
+  lastBuild = saved;
+  syncBuildButtons();
+}
+
+const targetEl = document.getElementById('target');
+targetEl.addEventListener('blur', () => {
+  if (targetEl.disabled) return;
+  targetEl.value = sanitizeTarget(targetEl.value) || 'my-scene';
+});
+targetEl.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') document.getElementById('build').click();
+});
+document.getElementById('pagetitle')?.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') document.getElementById('build').click();
+});
+
 document.getElementById('build').onclick = async () => {
-  const name = (document.getElementById('target').value || 'my-scene').replace(/[^a-z0-9-]+/gi, '-');
-  const title = (document.getElementById('pagetitle')?.value || 'Studio scene').trim() || 'Studio scene';
-  const root = (await api('/health')).root;
-  const target = root.replace(/\\/g, '/') + '/studio-builds/' + name;
-  // Namespaced per effect: `strength` exists on both the wall and the ink, and
-  // flattening every panel into one bag silently gave both the same number.
-  const opts = { pack: state.pack.replace(/^\//, ''), hero: true, mobileGuard: true };
-  // The look palette lives as CSS custom properties on :root. A build that did
-  // not carry them exported the default teal while the preview showed Ember —
-  // the page and the studio disagreed about the product.
-  const cs = getComputedStyle(document.documentElement);
-  opts.tokens = {};
-  for (const k of ['--fx-ink', '--fx-accent', '--fx-cool', '--fx-surface']) {
-    const v = cs.getPropertyValue(k).trim();
-    if (v) opts.tokens[k] = v;
+  if (staticMode) return;
+  const name = sanitizeTarget(targetEl.value) || 'my-scene';
+  targetEl.value = name;
+  const title = (document.getElementById('pagetitle')?.value || 'Studio scene').trim().slice(0, 80) || 'Studio scene';
+  const buildBtn = document.getElementById('build');
+  const label = buildBtn.textContent;
+  buildBtn.disabled = true;
+  buildBtn.textContent = 'Building…';
+  try {
+    const root = (await api('/health')).root;
+    const target = root.replace(/\\/g, '/') + '/studio-builds/' + name;
+    // Namespaced per effect: `strength` exists on both the wall and the ink, and
+    // flattening every panel into one bag silently gave both the same number.
+    const opts = { pack: state.pack.replace(/^\//, ''), hero: true, mobileGuard: true };
+    // The look palette lives as CSS custom properties on :root. A build that did
+    // not carry them exported the default teal while the preview showed Ember —
+    // the page and the studio disagreed about the product.
+    const cs = getComputedStyle(document.documentElement);
+    opts.tokens = {};
+    for (const k of ['--fx-ink', '--fx-accent', '--fx-cool', '--fx-surface']) {
+      const v = cs.getPropertyValue(k).trim();
+      if (v) opts.tokens[k] = v;
+    }
+    // Hero copy must describe the stack that shipped: the template's default lede
+    // names ink and bloom, which a foliage or chaptered page has neither of.
+    const needsOwnLede = [...state.active].some((id) =>
+      ['foliage-wind', 'chapter-numbers', 'page-transition', 'fish-ink', 'water-ripples'].includes(id)
+    );
+    if (needsOwnLede) {
+      opts.lede =
+        'Built in the studio: ' +
+        [...state.active].map((id) => (effects.find((e) => e.id === id) || {}).name || id).join(', ') +
+        '.';
+    }
+    for (const id of state.active) {
+      for (const [k, v] of Object.entries(state.params[id] || {})) opts[id + '.' + k] = v;
+    }
+    // A dropped model is a project asset: the build copies it into the page's
+    // assets/models and the scene asks for the same relative path. An unset model
+    // leaves the template's shipped gem in place.
+    if (state.model && state.active.has('glb-card')) opts.model = state.model.replace(/^\//, '');
+    // Page shape (optional): see pageNav() / pageSections().
+    const nav = pageNav();
+    const routes = pageSections('p-routes');
+    const chapters = pageSections('p-chapters');
+    if (nav.length) opts.nav = nav;
+    const contact = (document.getElementById('p-contact')?.value || '').trim();
+    if (contact) opts.contact = contact;
+    if (routes.length) {
+      if (state.active.has('page-transition')) opts.routes = routes;
+      else toast('Routes ignored — add Page transition first');
+    }
+    if (chapters.length) {
+      if (state.active.has('chapter-numbers')) opts.chapters = chapters;
+      else toast('Chapters ignored — add Chapter numbers first');
+    }
+    const out = await api('/compose', { effects: [...state.active], options: opts, target, title });
+    if (out.error) return toast('build failed: ' + out.error.slice(0, 90));
+    rememberBuild(out, name);
+    toast('built → ' + name + (out.bundle ? ' · ' + Math.round(out.bundle.bytes / 1024) + ' kB' : ''));
+  } catch (e) {
+    toast('build failed: ' + String(e.message || e).slice(0, 90));
+  } finally {
+    buildBtn.textContent = label;
+    buildBtn.disabled = false;
   }
-  // Hero copy must describe the stack that shipped: the template's default lede
-  // names ink and bloom, which a foliage or chaptered page has neither of.
-  const needsOwnLede = [...state.active].some((id) =>
-    ['foliage-wind', 'chapter-numbers', 'page-transition', 'fish-ink', 'water-ripples'].includes(id)
-  );
-  if (needsOwnLede) {
-    opts.lede =
-      'Built in the studio: ' +
-      [...state.active].map((id) => (effects.find((e) => e.id === id) || {}).name || id).join(', ') +
-      '.';
-  }
-  for (const id of state.active) {
-    for (const [k, v] of Object.entries(state.params[id] || {})) opts[id + '.' + k] = v;
-  }
-  // A dropped model is a project asset: the build copies it into the page's
-  // assets/models and the scene asks for the same relative path. An unset model
-  // leaves the template's shipped gem in place.
-  if (state.model && state.active.has('glb-card')) opts.model = state.model.replace(/^\//, '');
-  // Page shape (optional): see pageNav() / pageSections().
-  const nav = pageNav();
-  const routes = pageSections('p-routes');
-  const chapters = pageSections('p-chapters');
-  if (nav.length) opts.nav = nav;
-  const contact = (document.getElementById('p-contact')?.value || '').trim();
-  if (contact) opts.contact = contact;
-  if (routes.length) {
-    if (state.active.has('page-transition')) opts.routes = routes;
-    else toast('Routes ignored — add Page transition first');
-  }
-  if (chapters.length) {
-    if (state.active.has('chapter-numbers')) opts.chapters = chapters;
-    else toast('Chapters ignored — add Chapter numbers first');
-  }
-  const out = await api('/compose', { effects: [...state.active], options: opts, target, title });
-  if (out.error) return toast('build failed: ' + out.error.slice(0, 90));
-  toast('built → ' + name + (out.bundle ? ' · ' + Math.round(out.bundle.bytes / 1024) + ' kB' : ''));
-  document.getElementById('open').dataset.target = out.target;
-  document.getElementById('zip').dataset.target = out.target;
 };
 // A top-level navigation to Content-Disposition: attachment downloads the file;
 // fetch() would hold the whole archive in memory for no reason, and the API's
@@ -1151,7 +1243,7 @@ document.getElementById('open').onclick = (e) => {
   // The built folder sits under the served root, so OPEN is a real navigation.
   const rel = String(t).split(/studio-builds[\\/]/)[1];
   if (!rel) return toast('open: ' + t);
-  window.open('/studio-builds/' + rel + '/', '_blank');
+  window.open('/studio-builds/' + rel + '/', '_blank', 'noopener');
 };
 
 // ---- preview mode ----------------------------------------------------------
@@ -1186,6 +1278,17 @@ function syncFoliageSafe() {
 
 function setPreview(on) {
   document.body.classList.toggle('previewing', on);
+  // The chrome is only translated away; without inert, Tab still reaches the
+  // buttons nobody can see.
+  for (const el of [
+    document.querySelector('.bar'),
+    document.getElementById('palette'),
+    document.getElementById('inspector'),
+    document.getElementById('drawers'),
+    document.getElementById('narrow'),
+  ]) {
+    if (el) el.inert = !!on;
+  }
   syncFoliageSafe();
 }
 // The palette and inspector are fixed 268px columns; below 720px they cover the
@@ -1376,22 +1479,33 @@ for (const id of ['pagetitle', 'p-contact', 'p-nav', 'p-routes', 'p-chapters']) 
 // Static copy: the catalogue and previews work, Build does not. Say it on the
 // button rather than letting the click fail with a toast.
 if (staticMode) {
+  document.body.classList.add('static');
   const b = document.getElementById('build');
   b.disabled = true;
   b.textContent = 'Build (needs local API)';
   b.title = 'Building needs the local studio API: node plugin/server.mjs --http 8898';
   const o = document.getElementById('open');
   o.disabled = true;
-  o.title = 'Opening a built folder needs the local studio API';
+  o.title = 'Build locally to enable Open build';
   const z = document.getElementById('zip');
   z.disabled = true;
-  z.title = 'Zipping a build needs the local studio API';
+  z.title = 'Build locally to enable Download .zip';
+  try {
+    const t = document.getElementById('target');
+    t.disabled = true;
+    t.title = 'Build folder name — only used by a local build';
+    const p = document.getElementById('pagetitle');
+    p.disabled = true;
+    p.title = 'Page title — only used by a local build';
+  } catch {}
   const lk = document.getElementById('scene-look');
   if (lk) {
     lk.disabled = true;
     lk.title = 'Saving a look needs the local studio API';
   }
 }
+syncBuildButtons();
+if (!staticMode) restoreLastBuild();
 window.__studio = { engine, state, addEffect, removeEffect, applyParam, applyLook, lookRegistry, selectEffect };
 
 // A lost GPU context must say so; a frozen frame reads as a broken tool.

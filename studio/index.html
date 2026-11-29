@@ -61,6 +61,16 @@
   .bar button{padding:7px 12px;border:1px solid var(--ink);background:var(--ink);color:#f6f4ef;font:11px var(--sans);
               letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
   .bar button.ghost{background:transparent;color:var(--ink)}
+  /* A disabled control must look disabled: the live copy ships Build/Open/.zip
+     switched off, and three buttons that look live but do nothing read as bugs. */
+  .bar button:disabled{opacity:.42;cursor:not-allowed}
+  .bar button.ghost:disabled{background:transparent;color:var(--ink)}
+  .bar input:disabled{opacity:.45;background:#f4f2ec;cursor:not-allowed}
+  #staticnote{display:none;font:10px var(--sans);letter-spacing:.04em;opacity:.6;white-space:nowrap}
+  body.static #staticnote{display:inline-flex;align-items:center;gap:5px}
+  #staticnote a{color:var(--ink)}
+  body.previewing #staticnote,body.narrow #staticnote{display:none}
+  body.narrow .lbl{display:none}
   .panel{position:fixed;top:46px;bottom:0;width:268px;background:var(--panel);backdrop-filter:blur(14px);
          border-right:1px solid var(--line);overflow:auto;padding:14px;z-index:4}
   #palette{left:0}
@@ -140,13 +150,14 @@
   <span style="font-size:11px;opacity:.5">effect stack · live preview · build to project</span>
   <span id="fps" title="Average frame interval over the last 15 frames">—</span>
   <span class="sp"></span>
-  <input id="target" placeholder="build folder name" value="my-scene">
-  <input id="pagetitle" placeholder="page title" value="Studio scene">
+  <span id="staticnote">Live demo · <a href="https://github.com/ModdySwag/hermes-immersion-studio" target="_blank" rel="noopener">build locally</a></span>
+  <input id="target" placeholder="build folder name" aria-label="Build folder name" maxlength="64" title="Folder under studio-builds — letters, numbers and dashes" value="my-scene">
+  <input id="pagetitle" placeholder="page title" aria-label="Page title" maxlength="80" value="Studio scene">
   <button id="previewmode" class="ghost" title="Hide the panels and judge the whole frame (P)">Preview</button>
   <button id="help" class="ghost" title="Keyboard shortcuts, workflow and docs (?)" aria-haspopup="dialog">Help</button>
-  <button id="build">Build project</button>
-  <button id="open" class="ghost">Open</button>
-  <button id="zip" class="ghost" title="Download this build as a .zip — the deploy folder, ready to hand over or upload">Download .zip</button>
+  <button id="build" title="Write the project to studio-builds, bundle it, then open it">Build project</button>
+  <button id="open" class="ghost" title="Open the last build in a new tab (build one first)" disabled>Open<span class="lbl"> build</span></button>
+  <button id="zip" class="ghost" title="Download the last build as a .zip (build one first)" disabled>Download .zip</button>
 </div>
 
 <aside class="panel" id="palette" role="complementary" aria-label="Looks, templates and effects" tabindex="0">
