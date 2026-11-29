@@ -42,15 +42,18 @@
   body.narrow .bar span[style]{display:none}
   body.narrow .bar input{width:78px}
   body.narrow .bar button{padding:7px 8px;letter-spacing:.06em}
-  /* Site links: a way out of a full-screen tool. Fixed chips rather than bar
-     items so the bar keeps fitting 390px; lifted above the phone drawers. */
-  .toolnav{position:fixed;left:12px;bottom:12px;z-index:9;display:flex;gap:6px}
-  .toolnav a{padding:6px 10px;border:1px solid var(--line);background:var(--panel);
-             font:10px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;
-             color:var(--ink);text-decoration:none}
-  .toolnav a:hover{border-color:var(--ink);background:#fff}
-  body.narrow .toolnav{bottom:60px}
-  body.previewing .toolnav{display:none}
+  /* Package nav: the studio and the example surfaces are one product. This sits
+     in the panel flow, unlike the old floating chips that covered the list. */
+  .pkg{display:flex;align-items:center;gap:6px;font:10px var(--sans);letter-spacing:.14em;
+       text-transform:uppercase;margin:-2px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+  .pkg a{color:var(--ink);text-decoration:none}
+  .pkg a:hover{border-bottom:1px solid var(--ink)}
+  .pkg [aria-current]{opacity:.55}
+  .surf{margin:0 0 16px}
+  .surf h2 small{font-weight:400;opacity:.5;text-transform:none;letter-spacing:0}
+  .surfpills{display:flex;flex-wrap:wrap;gap:4px}
+  .surfpills .mini{padding:4px 6px;letter-spacing:.04em}
+  .slot.off{opacity:.55;cursor:not-allowed}
   body.narrow #toast,body.narrow .toast{bottom:64px}
   body.narrow.previewing #drawers{display:none}
   .bar{position:fixed;left:0;right:0;top:0;height:46px;display:flex;align-items:center;gap:14px;padding:0 16px;
@@ -141,7 +144,6 @@
 <canvas id="stage" aria-hidden="true" focusable="false"></canvas>
 </main>
 <button id="exitpreview" title="Back to the panels (Esc)">Exit preview · Esc</button>
-<nav class="toolnav" aria-label="Site"><a href="/">MODDYS</a><a href="/surfaces/">Surfaces</a></nav>
 <nav id="drawers" aria-label="Panels"><button id="draw-looks" type="button">Looks</button><button id="draw-params" type="button">Parameters</button></nav>
 <div id="narrow" role="status"><b>Desktop tool.</b> On a screen this narrow the palette and inspector cover the preview. Tap <b>Preview</b> (or press P) to see the frame, then exit to change parameters. 1200px or wider gives the full layout.</div>
 
@@ -160,17 +162,33 @@
   <button id="zip" class="ghost" title="Download the last build as a .zip (build one first)" disabled>Download .zip</button>
 </div>
 
-<aside class="panel" id="palette" role="complementary" aria-label="Looks, templates and effects" tabindex="0">
+<aside class="panel" id="palette" role="complementary" aria-label="Package, surfaces, looks, templates and effects" tabindex="0">
+  <nav class="pkg" id="pkg" aria-label="Moddys package">
+    <a href="/">MODDYS</a><span aria-hidden="true">/</span><span aria-current="page">STUDIO</span><a href="/surfaces/" target="_blank" rel="noopener">SURFACES ↗</a>
+  </nav>
+  <section class="surf" aria-labelledby="surfh">
+    <h2 id="surfh">Surfaces <small>5 built pages</small></h2>
+    <div class="surfpills">
+      <a class="mini" href="/surfaces/" target="_blank" rel="noopener">Default</a>
+      <a class="mini" href="/surfaces/ember/" target="_blank" rel="noopener">Ember</a>
+      <a class="mini" href="/surfaces/paper-cut/" target="_blank" rel="noopener">Paper cut</a>
+      <a class="mini" href="/surfaces/tide/" target="_blank" rel="noopener">Tide</a>
+      <a class="mini" href="/surfaces/film/" target="_blank" rel="noopener">Film</a>
+    </div>
+    <div class="note" style="margin-top:6px">Reference pages built with this studio and its effects.</div>
+  </section>
+  <div id="looks-anchor"></div>
   <h2>Scene</h2>
   <div class="rowbtns">
-    <button class="mini" id="scene-save" type="button" title="Download the stack, parameters, palette and page shape as JSON">Save</button>
-    <button class="mini" id="scene-load" type="button" title="Load a saved scene JSON">Load</button>
+    <button class="mini" id="scene-save" type="button" title="Download the stack, parameters, palette and page shape as JSON">Save file</button>
+    <button class="mini" id="scene-load" type="button" title="Load a saved scene JSON">Load file</button>
     <button class="mini" id="scene-link" type="button" title="Copy a link that reopens this scene">Copy link</button>
     <button class="mini" id="scene-mcp" type="button" title="Copy a deploy_build call for this scene (title, palette, params, page shape)">Copy MCP</button>
     <button class="mini" id="scene-look" type="button" title="Save the current stack, parameters and palette as a named look (needs the local API)">Save look</button>
   </div>
   <input type="file" id="scene-file" accept="application/json,.json" hidden>
   <input type="file" id="model-file" accept=".glb,model/gltf-binary" hidden>
+  <input type="file" id="art-file" accept="image/*" hidden>
   <h2>Templates</h2>
   <div id="tpllist"></div>
   <h2 style="margin-top:16px">Effects</h2>
@@ -179,7 +197,7 @@
   <h2 style="margin-top:16px">Recipes <small style="font-weight:400;opacity:.5;text-transform:none;letter-spacing:0">(named, not built)</small></h2>
   <div id="reclist"></div>
   <h2 style="margin-top:16px">Art</h2>
-  <div class="slot" id="drop">drop an image here<br><small>→ runs the six-level bake</small></div>
+  <div class="slot" id="drop" role="button" tabindex="0">drop an image here<br><small>→ runs the six-level bake</small></div>
   <div id="packs" class="note"></div>
   <h2 style="margin-top:16px">Page shape</h2>
   <div id="pagepanel">

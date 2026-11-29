@@ -89,6 +89,7 @@ const state = {
   layers: {},
   params: {},
   selected: null,
+  look: null,
 };
 let registry;
 let staticMode = false;
@@ -284,6 +285,8 @@ async function applyScene(s, { quiet = false } = {}) {
     for (const [k, v] of Object.entries(kv)) applyParam(id, k, v);
   }
   state.selected = mounted.find((x) => x !== 'bloom-split') || null;
+  state.look = null;
+  renderLooks();
   renderPalette();
   renderInspector();
   dropLabel();
@@ -542,6 +545,8 @@ async function applyTemplate(t) {
   const hadBase = [...state.active].some((id) => BASE_IDS.includes(id));
   if (!hadBase) await addEffect('relief-wall');
   state.selected = [...state.active].find((x) => x !== 'bloom-split') || null;
+  state.look = null;
+  renderLooks();
   renderPalette();
   renderInspector();
   toast(t.name + ' loaded' + (skipped.length ? ' · recipe: ' + skipped.join(', ') : '') + (hadBase ? '' : ' · wall kept as base'));
@@ -585,6 +590,8 @@ async function applyLook(p) {
     for (const [k, v] of Object.entries(kv)) applyParam(id, k, v);
   }
   state.selected = p.effects.find((x) => x !== 'bloom-split') || null;
+  state.look = p.id;
+  renderLooks();
   renderPalette();
   renderInspector();
   document.body.classList.remove('show-palette');
@@ -617,13 +624,13 @@ function renderLooks() {
     wrap = document.createElement('div');
     wrap.id = 'lookswrap';
     wrap.innerHTML = '<h2>Looks</h2><div id="looklist"></div>';
-    pal.insertBefore(wrap, pal.firstChild);
+    pal.insertBefore(wrap, document.getElementById('looks-anchor') || pal.firstChild);
   }
   const list = wrap.querySelector('#looklist');
   list.innerHTML = '';
   for (const p of lookRegistry.looks) {
     const row = document.createElement('div');
-    row.className = 'fx';
+    row.className = 'fx' + (state.look === p.id ? ' on' : '');
     row.innerHTML = `<span>${p.name}</span>`;
     row.title = p.blurb || '';
     const th = thumbFor('look-', p.id);
@@ -658,13 +665,28 @@ function renderPalette() {
     row.className = 'fx' + (state.active.has(e.id) ? ' on' : '');
     row.innerHTML = `<span class="dot ${e.status}"></span><span>${e.name}<small>${e.cost} cost · ${e.tags.join(' · ')}</small></span>`;
     row.onclick = async () => {
-      if (state.active.has(e.id)) removeEffect(e.id);
-      else if (!(await addEffect(e.id))) return;
-      state.selected = e.id;
+      // Removing the selected layer must not leave its sliders in the inspector
+      // pointed at a layer that no longer exists.
+      if (state.active.has(e.id)) {
+        removeEffect(e.id);
+        state.selected = [...state.active].find((x) => x !== 'bloom-split') || null;
+      } else {
+        if (!(await addEffect(e.id))) return;
+        state.selected = e.id;
+      }
+      state.look = null;
+      renderLooks();
       renderPalette();
       renderInspector();
+      scheduleSave();
     };
     listEl.appendChild(row);
+  }
+  if (!listEl.children.length) {
+    const d = document.createElement('div');
+    d.className = 'note';
+    d.textContent = q ? 'No effects match “' + q + '”.' : 'No effects.';
+    listEl.appendChild(d);
   }
 }
 
@@ -1021,17 +1043,30 @@ async function rebuildCards() {
   dropLabel();
 }
 
-['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('hot'); }));
-['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('hot'); }));
+async function packArt(file) {
+  if (staticMode) return toast('art packing needs the local API');
+  if (!file) return;
+  const name = (file.name || 'art').replace(/\.[^.]+$/, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase();
+  toast('packing ' + file.name + '…');
+  try {
+    const dataUrl = await readAsDataUrl(file);
+    const out = await api('/pack', { name, dataUrl, relief: 2.6, contrast: 1.6 });
+    if (out.error) return toast('pack failed: ' + out.error.slice(0, 90));
+    state.pack = '/' + out.pack;
+    if (state.layers['relief-wall']) removeEffect('relief-wall');
+    await addEffect('relief-wall');
+    state.selected = 'relief-wall';
+    renderPalette();
+    renderInspector();
+    toast('packed → ' + out.pack);
+  } catch (e) {
+    toast('pack failed: ' + String(e.message || e).slice(0, 90));
+  }
+}
 
-drop.addEventListener('drop', async (e) => {
-  const files = [...(e.dataTransfer.files || [])];
-  if (!files.length) return;
-
-  // A model and an image take different roads: one is written as-is and becomes
-  // the card's asset slot, the other is baked into a relief pack.
+async function handleArtFiles(files) {
+  if (!files || !files.length) return;
   if (/\.(glb|gltf)$/i.test(files[0].name || '')) return loadModelFile(files[0]);
-
   if (state.selected === 'media-dissolve') {
     const urls = await Promise.all(files.slice(0, 6).map(readAsDataUrl));
     state.cards = urls;
@@ -1040,20 +1075,32 @@ drop.addEventListener('drop', async (e) => {
     toast(urls.length + ' card(s) loaded');
     return;
   }
+  return packArt(files[0]);
+}
 
-  const file = files[0];
-  const name = (file.name || 'art').replace(/\.[^.]+$/, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase();
-  toast('packing ' + file.name + '…');
-  const dataUrl = await readAsDataUrl(file);
-  const out = await api('/pack', { name, dataUrl, relief: 2.6, contrast: 1.6 });
-  if (out.error) return toast('pack failed: ' + out.error.slice(0, 90));
-  state.pack = '/' + out.pack;
-  if (state.layers['relief-wall']) removeEffect('relief-wall');
-  await addEffect('relief-wall');
-  state.selected = 'relief-wall';
-  renderPalette();
-  renderInspector();
-  toast('packed → ' + out.pack);
+['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('hot'); }));
+['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('hot'); }));
+
+drop.addEventListener('drop', async (e) => {
+  handleArtFiles([...(e.dataTransfer.files || [])]);
+});
+
+// The slot says "drop an image here"; make a click or Enter do the same thing.
+const artFile = document.getElementById('art-file');
+drop.addEventListener('click', () => {
+  if (staticMode) return toast('art packing needs the local API');
+  artFile.click();
+});
+drop.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    drop.click();
+  }
+});
+artFile.addEventListener('change', () => {
+  const f = artFile.files && artFile.files[0];
+  handleArtFiles(f ? [f] : []);
+  artFile.value = '';
 });
 
 async function loadPacks() {
