@@ -1,7 +1,7 @@
 {
   "name": "design-effects-mcp",
   "version": "0.1.0",
-  "private": true,
+  "private": false,
   "type": "module",
   "description": "MCP server for the Hermes Web Design Immersion Studio: effect catalogue, scaffolds, measured audits, preview, docs and deploy builds over the immersive-kit library.",
   "license": "MIT",
