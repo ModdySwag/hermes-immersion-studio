@@ -219,6 +219,47 @@ function pageSections(id) {
     .filter(Boolean);
 }
 
+/** Explain the page shape: parsed counts, and the module a shape needs. */
+function renderPageShape() {
+  const nav = pageNav();
+  const routes = pageSections('p-routes');
+  const chapters = pageSections('p-chapters');
+  const contact = (document.getElementById('p-contact')?.value || '').trim();
+  const nh = document.getElementById('nav-hint');
+  if (nh) {
+    nh.innerHTML = nav.length
+      ? `<b>${nav.length}</b> link${nav.length === 1 ? '' : 's'} parsed.`
+      : 'One link per line: Label | /href | current';
+  }
+  const ch = document.getElementById('contact-hint');
+  if (ch) {
+    ch.innerHTML = !contact
+      ? 'Footer link. A mailto: address or a URL.'
+      : /^(mailto:|https?:\/\/|\/)/i.test(contact)
+        ? `<b>${contact.replace(/</g, '&lt;').slice(0, 44)}</b>`
+        : '<span class="miss">● Not a mailto: or URL — the footer link may not work.</span>';
+  }
+  const dep = (elId, on, label, fx, count, noun) => {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    if (on) {
+      el.innerHTML = `<span class="ok">● ${label} is in the stack${count ? ` — ${count} ${noun}${count === 1 ? '' : 's'} parsed` : ''}.</span>`;
+      return;
+    }
+    el.innerHTML = `<span class="miss">● ${label} is not in the stack — ${noun}s will be ignored.</span><button class="mini" type="button" data-add="${fx}">Add ${label}</button>`;
+    el.querySelector('[data-add]').onclick = async () => {
+      if (!(await addEffect(fx))) return;
+      state.selected = fx;
+      state.look = null;
+      renderLooks();
+      renderPalette();
+      renderInspector();
+    };
+  };
+  dep('routes-dep', state.active.has('page-transition'), 'Page transition', 'page-transition', routes.length, 'route');
+  dep('chapters-dep', state.active.has('chapter-numbers'), 'Chapter numbers', 'chapter-numbers', chapters.length, 'chapter');
+}
+
 function sceneState({ cards = true } = {}) {
   const totalCards = (state.cards || []).join('').length;
   const out = {
@@ -645,6 +686,13 @@ const listEl = document.getElementById('fxlist');
 function renderRecipes() {
   const el = document.getElementById('reclist');
   if (!el) return;
+  const h = document.getElementById('rech');
+  if (!recipes.length) {
+    if (h) h.hidden = true;
+    el.innerHTML = '';
+    return;
+  }
+  if (h) h.hidden = false;
   el.innerHTML = '';
   for (const r of recipes) {
     const row = document.createElement('div');
@@ -688,6 +736,7 @@ function renderPalette() {
     d.textContent = q ? 'No effects match “' + q + '”.' : 'No effects.';
     listEl.appendChild(d);
   }
+  renderPageShape();
 }
 
 // ---- inspector ------------------------------------------------------------
@@ -995,10 +1044,15 @@ const readAsDataUrl = (file) =>
   });
 
 function dropLabel() {
+  const pn = document.getElementById('packnow');
+  if (pn) pn.textContent = 'Current pack: ' + (String(state.pack || '').split('/').filter(Boolean).pop() || 'demo');
   if (staticMode) {
-    drop.innerHTML = 'drop needs the local API<br><small>node plugin/server.mjs --http 8898</small>';
+    const al = document.getElementById('artlocal');
+    if (al) al.hidden = false;
+    drop.hidden = true;
     return;
   }
+  drop.hidden = false;
   if (state.selected === 'glb-card') {
     drop.innerHTML =
       'drop a .glb here<br><small>→ replace the model (' + (state.model ? state.model.split('/').pop() : 'gem.glb') + ')</small>';
@@ -1007,7 +1061,7 @@ function dropLabel() {
   drop.innerHTML =
     state.selected === 'media-dissolve'
       ? 'drop images here<br><small>→ replace the card set (' + state.cards.length + ')</small>'
-      : 'drop an image here<br><small>→ runs the six-level bake</small>';
+      : 'Drop a photo, or click to choose<br><small>→ bakes a carved-wall pack</small>';
 }
 
 // A model is picked by file, not by slider. Same path whether it arrives by drag
@@ -1522,6 +1576,9 @@ function fpsLoop(t) {
 requestAnimationFrame(fpsLoop);
 for (const id of ['pagetitle', 'p-contact', 'p-nav', 'p-routes', 'p-chapters']) {
   document.getElementById(id)?.addEventListener('input', scheduleSave);
+}
+for (const id of ['p-contact', 'p-nav', 'p-routes', 'p-chapters']) {
+  document.getElementById(id)?.addEventListener('input', renderPageShape);
 }
 // Static copy: the catalogue and previews work, Build does not. Say it on the
 // button rather than letting the click fail with a toast.

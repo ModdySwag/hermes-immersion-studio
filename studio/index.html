@@ -118,6 +118,19 @@
   .prow span{opacity:.6;padding-top:5px}
   .prow input,.prow textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);background:#fff;
         font:10px/1.4 var(--sans);padding:4px 6px;resize:vertical}
+  /* Page shape: labelled fields, a syntax example under each, and a live
+     dependency row that can add the module the field needs. */
+  .pshape{margin-top:2px}
+  .prow2{display:grid;grid-template-columns:60px 1fr;gap:3px 6px;align-items:start;margin:9px 0}
+  .prow2 > label{font-size:10px;opacity:.6;padding-top:5px}
+  .prow2 input,.prow2 textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);background:#fff;
+        font:10px/1.4 var(--sans);padding:4px 6px;resize:vertical}
+  .prow2 small{grid-column:2;font-size:9px;line-height:1.35;opacity:.5}
+  .prow2 small b{font-weight:600;opacity:.85}
+  .pdep{grid-column:2;display:flex;align-items:center;gap:6px;font-size:9px;line-height:1.4}
+  .pdep .ok{color:#2f7d4f}
+  .pdep .miss{color:#8a5a1f}
+  .pdep .mini{padding:2px 6px;font-size:9px;letter-spacing:.04em}
   #fxsearch{width:100%;box-sizing:border-box;margin:0 0 8px;border:1px solid var(--line);background:#fff;
         font:11px var(--sans);padding:4px 6px}
   #fps{font:11px var(--sans);opacity:.55;min-width:92px;text-align:right}
@@ -194,19 +207,39 @@
   <h2 style="margin-top:16px">Effects</h2>
   <input id="fxsearch" type="search" placeholder="filter effects…" aria-label="Filter effects">
   <div id="fxlist"></div>
-  <h2 style="margin-top:16px">Recipes <small style="font-weight:400;opacity:.5;text-transform:none;letter-spacing:0">(named, not built)</small></h2>
+  <h2 id="rech" style="margin-top:16px">Recipes <small>named, not built</small></h2>
   <div id="reclist"></div>
   <h2 style="margin-top:16px">Art</h2>
-  <div class="slot" id="drop" role="button" tabindex="0">drop an image here<br><small>→ runs the six-level bake</small></div>
+  <div class="slot" id="drop" role="button" tabindex="0">Drop a photo, or click to choose<br><small>→ bakes a carved-wall pack</small></div>
+  <div class="note" id="artlocal" hidden>Art baking runs in the local studio. <a href="http://127.0.0.1:8899/studio/" target="_blank" rel="noopener">Open local studio</a> · <a href="https://github.com/ModdySwag/hermes-immersion-studio" target="_blank" rel="noopener">install</a></div>
+  <div id="packnow" class="note"></div>
   <div id="packs" class="note"></div>
-  <h2 style="margin-top:16px">Page shape</h2>
-  <div id="pagepanel">
-    <label class="prow"><span>Contact</span><input id="p-contact" placeholder="mailto:hello@example.com"></label>
-    <label class="prow"><span>Nav</span><textarea id="p-nav" rows="2" placeholder="Label | /href"></textarea></label>
-    <label class="prow"><span>Routes</span><textarea id="p-routes" rows="3" placeholder="id | Title | Lede"></textarea></label>
-    <label class="prow"><span>Chapters</span><textarea id="p-chapters" rows="3" placeholder="id | Title | Lede"></textarea></label>
+  <h2 style="margin-top:16px">Page shape <small>optional</small></h2>
+  <div id="pagepanel" class="pshape">
+    <div class="prow2">
+      <label for="p-contact">Contact</label>
+      <input id="p-contact" placeholder="mailto:hello@example.com">
+      <small id="contact-hint">Footer link. A mailto: address or a URL.</small>
+    </div>
+    <div class="prow2">
+      <label for="p-nav">Nav</label>
+      <textarea id="p-nav" rows="2" placeholder="Home | /"></textarea>
+      <small id="nav-hint">One link per line: Label | /href | current</small>
+    </div>
+    <div class="prow2">
+      <label for="p-routes">Routes</label>
+      <textarea id="p-routes" rows="3" placeholder="home | Home | The first page"></textarea>
+      <small id="routes-hint">One hero per line: id | Title | Lede | Eyebrow</small>
+      <div class="pdep" id="routes-dep"></div>
+    </div>
+    <div class="prow2">
+      <label for="p-chapters">Chapters</label>
+      <textarea id="p-chapters" rows="3" placeholder="story | Story | How it works"></textarea>
+      <small id="chapters-hint">One section per line: id | Title | Lede | Eyebrow</small>
+      <div class="pdep" id="chapters-dep"></div>
+    </div>
   </div>
-  <div class="note">Routes need Page transition; chapters need Chapter numbers. Blank uses the generator’s demo copy.</div>
+  <div class="note">Blank fields use the build’s demo nav and hero copy. The buttons above add the module a shape needs.</div>
 </aside>
 
 <aside class="panel" id="inspector" role="complementary" aria-label="Parameters" tabindex="0">
