@@ -253,10 +253,19 @@
         },
         "foliage-wind": {
           "count": 10,
-          "wind": 1,
-          "stiffness": 0.4,
+          "wind": 0.65,
+          "stiffness": 0.35,
+          "speed": 0.85,
+          "smooth": 0.7,
+          "reach": 0.42,
+          "offsetX": 0,
+          "offsetY": 0,
           "scale": 1,
-          "opacity": 0.92
+          "seed": 7,
+          "opacity": 0.94,
+          "tint": "#3f5c50",
+          "grade": 0.5,
+          "shade": 0.5
         },
         "bloom-split": {
           "threshold": 0.8,

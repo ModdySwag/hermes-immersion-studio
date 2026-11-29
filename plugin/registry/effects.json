@@ -783,35 +783,95 @@
         "nature"
       ],
       "cost": "medium",
-      "oneLiner": "Instanced alpha-cut foliage cards frame the page; each stem sways from the flow field, the pointer and a wind uniform.",
+      "oneLiner": "Foliage cards frame the page from its edges; each card sways from the edge it grows out of, grades into the page palette and casts a soft leaf shadow.",
       "params": {
         "wind": {
-          "default": 1,
+          "default": 0.65,
           "min": 0,
-          "max": 2
+          "max": 2,
+          "step": 0.01
         },
         "stiffness": {
-          "default": 0.4,
+          "default": 0.35,
           "min": 0,
-          "max": 1
+          "max": 1,
+          "step": 0.01
         },
-        "count": {
-          "default": 10,
-          "min": 4,
-          "max": 24
+        "speed": {
+          "default": 0.85,
+          "min": 0,
+          "max": 3,
+          "step": 0.01
+        },
+        "smooth": {
+          "default": 0.7,
+          "min": 0,
+          "max": 1,
+          "step": 0.01
+        },
+        "reach": {
+          "default": 0.42,
+          "min": 0.1,
+          "max": 0.8,
+          "step": 0.01
+        },
+        "offsetX": {
+          "default": 0,
+          "min": -1,
+          "max": 1,
+          "step": 0.01
+        },
+        "offsetY": {
+          "default": 0,
+          "min": -1,
+          "max": 1,
+          "step": 0.01
         },
         "scale": {
           "default": 1,
           "min": 0.5,
-          "max": 2
+          "max": 2,
+          "step": 0.01
+        },
+        "count": {
+          "default": 10,
+          "min": 4,
+          "max": 24,
+          "step": 1
+        },
+        "seed": {
+          "default": 7,
+          "min": 1,
+          "max": 9999,
+          "step": 1
         },
         "opacity": {
-          "default": 0.92,
-          "min": 0.2,
-          "max": 1
+          "default": 0.94,
+          "min": 0.05,
+          "max": 1,
+          "step": 0.01
+        },
+        "tint": {
+          "type": "color",
+          "default": "#3f5c50"
+        },
+        "grade": {
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.01
+        },
+        "shade": {
+          "default": 0.5,
+          "min": 0,
+          "max": 1,
+          "step": 0.01
+        },
+        "layout": {
+          "type": "layout"
         }
       },
-      "degrade": "static foliage under reduced motion; cards dissolve at the frame boundary",
+      "degrade": "static foliage under reduced motion; cards dissolve at the frame boundary; drag a plant in the studio to reposition it",
       "order": 160,
       "assets": [
         {

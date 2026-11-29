@@ -45,6 +45,8 @@ The right panel is generated from the selected effect's parameter schema: one sl
 
 - A label ending `· rebuild` means the parameter is read when the layer is constructed. The slider is disabled and a small **rebuild** button re-adds the layer with the new value.
 - A label ending `· hover` means the parameter only reads while the pointer is over the media cards. Move the pointer over the canvas to judge it.
+- A colour parameter is a swatch, not a slider; its value is written into the scene and the built page.
+- Foliage cards can be dragged in the frame. The per-card offsets are saved in the scene as the layer's `layout` parameter, so a build or a reload keeps them. The layer also anchors to the open panels while editing and returns to the true frame edges in **Preview**; a built page always uses the true edges.
 - Selecting another chip swaps the panel. Nothing is global: `strength` exists on both the wall and the ink, and each keeps its own value.
 
 ## Save, load, share
