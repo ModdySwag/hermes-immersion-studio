@@ -48,7 +48,7 @@ node plugin/server.mjs --http 8898
 
 ```bash
 # terminal 2 — the static server
-python -m http.server 8899
+python3 -m http.server 8899   # Windows: python -m http.server 8899
 ```
 
 Open <http://127.0.0.1:8899/studio/>.
@@ -67,7 +67,7 @@ If the API is not running the studio still works: the catalogue loads from `plug
 To bind the static server to localhost only:
 
 ```bash
-python -m http.server 8899 --bind 127.0.0.1
+python3 -m http.server 8899   # Windows: python -m http.server 8899 --bind 127.0.0.1
 ```
 
 ## Run the MCP server

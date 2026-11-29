@@ -1,5 +1,28 @@
 # Agent guide — design-effects MCP server
 
+## Install the studio (Linux, macOS, Windows)
+
+Node 20 or newer, no native modules. From a clone of this repo:
+
+```bash
+node --version                     # must be v20 or newer
+npm install                        # three + esbuild (the studio's import map)
+npm install --prefix kit           # the library build
+npm install --prefix plugin        # the MCP server's bundler
+python3 -m http.server 8899 &      # static server (Windows: python -m http.server 8899)
+node plugin/server.mjs --http 8898 # optional API: Build / Open / zip / art need it
+curl -fsS http://127.0.0.1:8898/health   # expect: ok
+```
+
+Open <http://127.0.0.1:8899/studio/> — the canvas renders a bas-relief scene, the left panel
+lists 9 looks and 22 effects. Serve the **project root**, not `studio/`: the page loads
+`/kit/assets/…`, `../plugin/registry/*.json` and `../node_modules/three/…` by relative path.
+
+The kit and the MCP server are also on npm (`immersive-kit`, `design-effects-mcp`) and need no
+checkout. Linux notes: no native addons; imports are case-exact (verified); headless browsers
+need a GL stack (Chromium with `--use-angle=swiftshader`).
+
+
 This repository ships an MCP server (`plugin/server.mjs`, package `design-effects-mcp`) that
 gives an agent the effect catalogue, scaffolds, measured audits and deploy builds.
 
