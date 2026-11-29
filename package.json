@@ -26,5 +26,11 @@
   "dependencies": {
     "esbuild": "^0.25.5",
     "three": "0.180.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "bugs": {
+    "url": "https://github.com/ModdySwag/hermes-immersion-studio/issues"
   }
 }

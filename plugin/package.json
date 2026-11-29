@@ -35,5 +35,14 @@
     "hermes",
     "design",
     "effects"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ModdySwag/hermes-immersion-studio.git",
+    "directory": "plugin"
+  },
+  "homepage": "https://moddys.net/studio/",
+  "bugs": {
+    "url": "https://github.com/ModdySwag/hermes-immersion-studio/issues"
+  }
 }
