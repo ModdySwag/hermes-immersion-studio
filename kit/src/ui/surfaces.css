@@ -4,7 +4,7 @@
    paper/graphite tokens, fonts and grain are already defined. */
 
 body.chrome-surfaces{
-  --surf-strip-h:30px;
+  --surf-strip-h:34px;
   --surf-foot-h:28px;
   --surf-pad:clamp(10px,1.6vw,18px);
 }
@@ -42,7 +42,7 @@ body.chrome-surfaces .surf-crumb b{
 body.chrome-surfaces .surf-crumb-sep{color:var(--line2)}
 body.chrome-surfaces .surf-spacer{flex:1 1 auto;min-width:0}
 
-/* The shared chip is 28px tall for the studio mast; the strip is 30px. */
+/* The shared chip is 28px tall for the studio mast; the strip is 34px. */
 body.chrome-surfaces .surf-strip .finish{position:relative;display:flex;align-items:center;flex:0 0 auto}
 body.chrome-surfaces .surf-strip .finish summary{
   height:22px;padding:0 7px 0 6px;box-sizing:border-box;
