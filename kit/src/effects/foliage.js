@@ -478,13 +478,16 @@ export function createFoliage(
     for (const a of [aCentre, aSize, aRot, aSeed, aPhase, aAnchor, aSpan, aRect]) a.needsUpdate = true;
   }
 
-  function frame(camera) {
+  function frame(camera, w, h) {
     const cam = camera || engine.camera;
     view.tan = Math.tan((cam.fov * Math.PI) / 360);
     view.aspect = cam.aspect || 1;
     view.camZ = cam.position.z;
-    view.w = typeof innerWidth === 'number' ? innerWidth : 1440;
-    view.h = typeof innerHeight === 'number' ? innerHeight : 900;
+    // The canvas, not the window: in the studio shell the canvas is a grid cell.
+    const cw = w || (engine.canvas ? engine.canvas.clientWidth : 0) || (typeof innerWidth === 'number' ? innerWidth : 1440);
+    const ch = h || (engine.canvas ? engine.canvas.clientHeight : 0) || (typeof innerHeight === 'number' ? innerHeight : 900);
+    view.w = cw;
+    view.h = ch;
     layout();
   }
 
@@ -533,7 +536,7 @@ export function createFoliage(
       shadowUniforms.uPointer.value.copy(pointerNow);
     },
     setSize(w, h, camera) {
-      frame(camera);
+      frame(camera, w, h);
     },
     /** The studio's chrome, in CSS pixels. Zero on a built page. */
     setSafeArea(rect) {

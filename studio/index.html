@@ -1,279 +1,383 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-finish="graphite">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hermes Web Design Immersion Studio</title>
+<title>MODDYS Immersion Studio</title>
+<meta name="theme-color" content="#0B0C0E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f6f6f'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23dfe3df'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../kit/src/ui/finish.css?v=dev">
+<script>
+/* finish before first paint — the site's key, the studio's default. */
+(function(){
+  var f=null;try{f=localStorage.getItem('moddys-theme')}catch(e){}
+  f=(f==='paper')?'paper':'graphite';
+  document.documentElement.setAttribute('data-finish',f);
+  var m=document.querySelector('meta[name="theme-color"]');
+  if(m)m.setAttribute('content',f==='graphite'?'#0B0C0E':'#F2EEE3');
+})();
+</script>
 <style>
-  :root{--ink:#15140f;--line:rgba(21,20,15,.16);--panel:rgba(246,244,239,.9);--serif:"Times New Roman",Times,Georgia,serif;
-        --sans:"Helvetica Neue",Helvetica,Arial,sans-serif}
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%;overflow:hidden;background:#d9d6cf;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
-  #stage{position:fixed;inset:0;width:100%;height:100%;display:block}
-  /* The canvas is the page's content: give it a main landmark so assistive
-     tech has a target, and keep the h1 as the product name in the bar. */
-  #stagehost{position:fixed;inset:0;z-index:0}
-  /* Preview mode: the canvas is already full-window, so hiding the chrome shows
-     the frame at exactly the deployed aspect — no re-layout, no re-measure. */
-  .bar{transition:transform .22s ease}
-  body.previewing .panel{display:none}
-  body.previewing .bar{transform:translateY(-100%)}
-  .row .rebuild{margin-left:6px;padding:0 5px;line-height:18px;font:12px var(--sans);border:1px solid var(--line);background:#fff;cursor:pointer}
-  #exitpreview{position:fixed;right:14px;bottom:14px;z-index:9;display:none;padding:7px 12px;
-               border:1px solid var(--ink);background:var(--panel);font:11px var(--sans);
-               letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
-  body.previewing #exitpreview{display:block}
-  /* Desktop tool: below 720px the two 268px panels cover the whole preview. */
-  #narrow{display:none;position:fixed;left:10px;right:10px;top:54px;z-index:8;padding:10px 12px;
-          background:var(--panel);border:1px solid var(--line);font:12px/1.45 var(--sans)}
-  #narrow b{font-weight:600}
-  body.narrow #narrow{display:none}
-  /* Narrow screens: panels become full-width drawers so the canvas stays visible. */
-  #drawers{display:none;position:fixed;left:0;right:0;bottom:0;height:52px;z-index:7;gap:8px;padding:7px 10px;background:var(--panel);border-top:1px solid var(--line)}
-  #drawers button{flex:1;padding:9px 10px;border:1px solid var(--ink);background:transparent;color:var(--ink);font:11px var(--sans);letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
-  #drawers button.on{background:var(--ink);color:#f6f4ef}
-  body.narrow .panel{display:none;top:46px;bottom:52px;width:100%;left:0;right:0;border-left:0;border-right:0}
-  body.narrow.show-palette #palette{display:block}
-  body.narrow.show-inspector #inspector{display:block}
-  body.narrow #drawers{display:flex}
-  /* The bar must fit 390px: drop the tagline, shrink the name field. */
-  body.narrow .bar{gap:8px;padding:0 10px}
-  body.narrow .bar b,body.narrow .bar h1{font-size:14px}
-  body.narrow .bar span[style]{display:none}
-  body.narrow .bar input{width:78px}
-  body.narrow .bar button{padding:7px 8px;letter-spacing:.06em}
-  /* Package nav: the studio and the example surfaces are one product. This sits
-     in the panel flow, unlike the old floating chips that covered the list. */
-  .pkg{display:flex;align-items:center;gap:6px;font:10px var(--sans);letter-spacing:.14em;
-       text-transform:uppercase;margin:-2px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--ground);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+  button{border-radius:2px}
+  button:disabled{opacity:.42;cursor:not-allowed}
+  .shell{position:relative;z-index:1;height:100vh;display:grid;grid-template-columns:var(--rail) minmax(0,1fr) var(--insp);grid-template-rows:var(--mast) minmax(0,1fr) var(--status)}
+
+  /* ---------- mast ---------- */
+  .mast{grid-column:1/-1;display:flex;align-items:center;gap:16px;padding:0 16px;background-color:var(--panel);border-bottom:1px solid var(--line2)}
+  .brand{display:flex;align-items:center;gap:10px;min-width:196px}
+  .brand .mark{width:26px;height:26px;background:var(--ink);color:var(--ground);font:800 14px/26px var(--sans);text-align:center}
+  .brand b{display:block;font:800 13px/1 var(--sans);letter-spacing:.18em}
+  .brand em{display:block;font:8.5px/1.2 var(--mono);letter-spacing:.18em;color:var(--ink3);font-style:normal;margin-top:5px}
+  .crumb{display:flex;align-items:center;gap:8px;font:9px var(--mono);letter-spacing:.14em;color:var(--ink3);white-space:nowrap;min-width:0}
+  .crumb b{color:var(--ink);font-weight:500;text-transform:uppercase;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+  .crumb i{font-style:normal;color:var(--line2)}
+  .acts{margin-left:auto;display:flex;align-items:center;gap:7px}
+  #modechip{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 10px;background:var(--amber);border:1px solid var(--amber);color:var(--amber-ink);font:500 9px var(--mono);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+  #modechip::before{content:"";width:5px;height:5px;background:var(--amber-ink)}
+  #modechip:not(.live){background:transparent;border-color:var(--line2);color:var(--ink)}
+  #modechip:not(.live)::before{background:var(--ok)}
+  .acts > button{height:28px}
+
+  /* ---------- rail ---------- */
+  .rail{background-color:var(--panel);border-right:1px solid var(--line2);overflow:auto;padding:14px 16px 16px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+  .pkg{display:flex;align-items:center;gap:7px;font:9px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
   .pkg a{color:var(--ink);text-decoration:none}
   .pkg a:hover{border-bottom:1px solid var(--ink)}
-  .pkg [aria-current]{opacity:.55}
-  .surf{margin:0 0 16px}
-  .surf h2 small{font-weight:400;opacity:.5;text-transform:none;letter-spacing:0}
-  .surfpills{display:flex;flex-wrap:wrap;gap:4px}
-  .surfpills .mini{padding:4px 6px;letter-spacing:.04em}
-  .slot.off{opacity:.55;cursor:not-allowed}
-  body.narrow #toast,body.narrow .toast{bottom:64px}
-  body.narrow.previewing #drawers{display:none}
-  .bar{position:fixed;left:0;right:0;top:0;height:46px;display:flex;align-items:center;gap:14px;padding:0 16px;
-       background:var(--panel);border-bottom:1px solid var(--line);backdrop-filter:blur(12px);z-index:5}
-  .bar b,.bar h1{font-family:var(--serif);font-weight:400;font-size:17px;margin:0}
-  .bar .sp{flex:1}
-  .bar input{width:260px;padding:6px 8px;border:1px solid var(--line);background:#fff;font:12px var(--sans)}
-  .bar button{padding:7px 12px;border:1px solid var(--ink);background:var(--ink);color:#f6f4ef;font:11px var(--sans);
-              letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
-  .bar button.ghost{background:transparent;color:var(--ink)}
-  /* A disabled control must look disabled: the live copy ships Build/Open/.zip
-     switched off, and three buttons that look live but do nothing read as bugs. */
-  .bar button:disabled{opacity:.42;cursor:not-allowed}
-  .bar button.ghost:disabled{background:transparent;color:var(--ink)}
-  .bar input:disabled{opacity:.45;background:#f4f2ec;cursor:not-allowed}
-  #modechip{font:10px var(--sans);letter-spacing:.1em}
-  #modechip::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:1px;background:#b98a2a}
-  #modechip:not(.live)::before{background:#2f7d4f}
-  body.narrow #modechip{display:none}
-  #modepop{position:fixed;top:54px;right:14px;width:320px;max-width:92vw;z-index:11;background:var(--panel);
-           border:1px solid var(--ink);padding:14px 16px;font:11px/1.5 var(--sans);box-shadow:0 18px 50px rgba(0,0,0,.22)}
-  #modepop[hidden]{display:none}
-  #modepop b{font:600 14px var(--serif)}
-  #modepop p{margin:5px 0 9px}
-  #modepop code{font:10px ui-monospace,Consolas,monospace;background:#fff;border:1px solid var(--line);padding:1px 4px}
-  .mp-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  .mp-actions a{border:1px solid var(--ink);padding:5px 8px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--ink)}
-  #firstrun{margin:0 0 14px;padding:10px 12px;border:1px solid var(--ink);background:#fff}
-  #firstrun[hidden]{display:none}
-  #firstrun b{font:600 12px var(--serif)}
-  #firstrun p{margin:4px 0 8px;font-size:10px;line-height:1.45;opacity:.72}
-  .fr-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-  .mode-table{width:100%;border-collapse:collapse;font-size:10px;line-height:1.4;margin:2px 0 10px}
-  .mode-table th,.mode-table td{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
-  .mode-table th{background:#fff;font-weight:600}
-  .mode-table td:first-child{opacity:.65}
-  body.narrow .lbl{display:none}
-  .panel{position:fixed;top:46px;bottom:0;width:268px;background:var(--panel);backdrop-filter:blur(14px);
-         border-right:1px solid var(--line);overflow:auto;padding:14px;z-index:4}
-  #palette{left:0}
-  #inspector{right:0;left:auto;border-right:0;border-left:1px solid var(--line)}
-  #palette h2,#inspector h2,h3{font-size:10px;letter-spacing:.18em;text-transform:uppercase;opacity:.55;margin:2px 0 10px}
-  .fx{display:flex;align-items:center;gap:8px;padding:7px 8px;border:1px solid transparent;cursor:pointer;font-size:12px}
-  .fx:hover{border-color:var(--line);background:rgba(255,255,255,.5)}
-  .fx.on{background:#fff;border-color:var(--ink)}
-  .fx .dot{width:6px;height:6px;border-radius:50%;background:#2f7d4f}
-  .fx .dot.recipe{background:#b98a2a}
-  /* A look's real render, at chip size. Decorative: the name carries the meaning,
-     so alt is empty and a missing file simply collapses to the text row. */
-  .fx .thumb{width:54px;height:34px;flex:none;object-fit:cover;border:1px solid var(--line);background:#eee}
-  /* Looks are picked by eye, so they get a grid of bigger frames; the blurb
-     moves to the tooltip — nine two-line descriptions turned the panel into a
-     documentation page. */
-  #looklist{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-  #looklist .fx{flex-direction:column;align-items:stretch;gap:5px;padding:6px}
-  #looklist .fx .dot{display:none}
-  #looklist .fx .thumb{width:100%;height:64px;object-fit:cover}
-  .fx small{display:block;opacity:.55;font-size:10px;margin-top:2px}
-  .slot{border:1px dashed var(--line);padding:12px;text-align:center;font-size:11px;opacity:.8;margin:8px 0;cursor:pointer}
-  .slot.hot{border-color:var(--ink);background:#fff}
-  .row{display:grid;grid-template-columns:74px 1fr 34px;gap:8px;align-items:center;margin:7px 0;font-size:11px}
-  .row output{font-size:10px;opacity:.55;text-align:right;font-variant-numeric:tabular-nums}
-  .row input{width:100%;accent-color:var(--ink)}
-  /* A colour parameter is a swatch, not a slider: the value is a word, so the
-     readout column gets a little more room. */
-  .row.color input[type=color]{width:100%;height:22px;padding:0;border:1px solid var(--line);background:#fff;cursor:pointer}
-  .row.color{grid-template-columns:74px 1fr 52px}
-  .row.color output{font-size:9px;letter-spacing:-.01em}
-  .note{font-size:10px;opacity:.5;line-height:1.5;margin-top:10px}
-  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#f6f4ef;
-         padding:10px 16px;font-size:12px;z-index:9;opacity:0;transition:opacity .2s}
-  .toast.on{opacity:1}
-  /* Scene + page-shape controls: the studio's own units, not the catalogue's. */
-  .rowbtns{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
-  .mini{padding:5px 8px;border:1px solid var(--line);background:#fff;font:10px var(--sans);letter-spacing:.08em;
-        text-transform:uppercase;cursor:pointer}
-  .mini:hover{border-color:var(--ink)}
-  .prow{display:grid;grid-template-columns:60px 1fr;gap:6px;align-items:start;margin:6px 0;font-size:10px}
-  .prow span{opacity:.6;padding-top:5px}
-  .prow input,.prow textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);background:#fff;
-        font:10px/1.4 var(--sans);padding:4px 6px;resize:vertical}
-  /* Page shape: labelled fields, a syntax example under each, and a live
-     dependency row that can add the module the field needs. */
+  .pkg [aria-current]{color:var(--ink);opacity:.55}
+  .pkg i{font-style:normal;color:var(--line2)}
+  .rule{height:1px;background:var(--line);margin:12px 0 14px}
+  section.mods{margin:0 0 16px}
+  .mods h2{display:flex;align-items:baseline;gap:7px;margin:0 0 8px;font:500 9px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}
+  .mods h2 span{color:var(--teal)}
+  .mods h2 em{margin-left:auto;font:9px var(--mono);letter-spacing:.02em;text-transform:none;color:var(--ink3);font-style:normal}
+  /* surfaces strip */
+  .surf{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .surf a{display:block;text-decoration:none;color:var(--ink);min-width:0}
+  .surf img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border:1px solid var(--line2)}
+  .surf a:hover img{border-color:var(--amber)}
+  .surf b{display:block;font:500 8px var(--mono);letter-spacing:.1em;color:var(--ink3);margin:5px 0 1px}
+  .surf span{display:block;font:10px/1.15 var(--sans);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* looks */
+  .looks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .look{display:block;min-width:0;text-align:left;height:auto;padding:0;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;text-transform:none;letter-spacing:0}
+  .look img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-bottom:1px solid var(--line)}
+  .lc{display:block;padding:5px 6px 6px;min-width:0}
+  .lc b{display:flex;align-items:center;gap:6px;font:500 10.5px/1.15 var(--sans);letter-spacing:-.01em;white-space:nowrap}
+  .lc em{display:block;margin-top:4px;font:8.5px/1.2 var(--mono);letter-spacing:.05em;color:var(--ink3);font-style:normal;white-space:nowrap}
+  .lc .ap{margin-left:auto;background:var(--amber);color:var(--amber-ink);font:500 8px/1 var(--mono);letter-spacing:.06em;padding:3px 4px;flex:0 0 auto}
+  .look:hover{border-color:var(--line2)}
+  .look.on{border-color:var(--ink);box-shadow:inset 0 2px 0 var(--amber)}
+  /* list rows (templates, effects, recipes) */
+  .fx{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font:11px/1.2 var(--sans);letter-spacing:-.01em;cursor:pointer;text-align:left;color:var(--ink);background:none;border-left:0;border-right:0;border-top:0}
+  .fx:hover{color:var(--ink)}
+  .fx .dot{display:inline-block;width:5px;height:5px;background:var(--ok);margin-right:5px;vertical-align:1px}
+  .fx .dot.recipe{background:var(--amber)}
+  .fx small{display:block;font:8px var(--mono);letter-spacing:.06em;color:var(--ink3);margin-top:3px}
+  .fx.on{box-shadow:inset 2px 0 0 var(--amber);background:var(--raise)}
+  .fx .tag{font:8px var(--mono);letter-spacing:.1em;color:var(--ink3)}
+  /* art */
+  .slot{border:1px dashed var(--line2);padding:12px;text-align:center;font:11px/1.35 var(--sans);color:var(--ink2);margin:8px 0;cursor:pointer}
+  .slot small{display:block;font:8.5px var(--mono);color:var(--ink3);margin-top:3px}
+  .slot.hot{border-color:var(--ink);background:var(--raise)}
+  .note{font:8.5px/1.5 var(--mono);letter-spacing:.03em;color:var(--ink2);margin-top:8px}
+  .note a{color:var(--ink);border-bottom:1px solid var(--amber);text-decoration:none}
+  /* page shape */
   .pshape{margin-top:2px}
-  .prow2{display:grid;grid-template-columns:60px 1fr;gap:3px 6px;align-items:start;margin:9px 0}
-  .prow2 > label{font-size:10px;opacity:.6;padding-top:5px}
-  .prow2 input,.prow2 textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);background:#fff;
-        font:10px/1.4 var(--sans);padding:4px 6px;resize:vertical}
-  .prow2 small{grid-column:2;font-size:9px;line-height:1.35;opacity:.5}
-  .prow2 small b{font-weight:600;opacity:.85}
-  .pdep{grid-column:2;display:flex;align-items:center;gap:6px;font-size:9px;line-height:1.4}
-  .pdep .ok{color:#2f7d4f}
-  .pdep .miss{color:#8a5a1f}
-  .pdep .mini{padding:2px 6px;font-size:9px;letter-spacing:.04em}
-  #fxsearch{width:100%;box-sizing:border-box;margin:0 0 8px;border:1px solid var(--line);background:#fff;
-        font:11px var(--sans);padding:4px 6px}
-  #fps{font:11px var(--sans);opacity:.55;min-width:92px;text-align:right}
-  .doclink{display:inline-block;margin-top:8px;font:10px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
-  /* Help: one panel, reachable by button or ?, closes on Esc or a backdrop click. */
+  .prow2{display:grid;grid-template-columns:58px minmax(0,1fr);gap:3px 6px;align-items:start;margin:9px 0}
+  .prow2 > label{font:8.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);padding-top:6px}
+  .prow2 input,.prow2 textarea{width:100%;border:1px solid var(--line2);background:transparent;color:var(--ink);font:10px/1.4 var(--sans);padding:5px 6px;resize:vertical;border-radius:2px}
+  .prow2 small{grid-column:2;font:8px/1.35 var(--mono);letter-spacing:.03em;color:var(--ink3)}
+  .prow2 small b{font-weight:500;color:var(--ink2)}
+  .pdep{grid-column:2;display:flex;align-items:center;gap:6px;font:8.5px/1.4 var(--mono);color:var(--ink3)}
+  .pdep .ok{color:var(--ok)}
+  .pdep .miss{color:var(--ink2)}
+  .mini{padding:4px 6px;border:1px solid var(--line2);background:transparent;color:var(--ink);font:500 8px var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;height:auto}
+  .mini:hover{border-color:var(--ink)}
+  .rowbtns{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px}
+  .railfoot{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:12px}
+  /* project fields */
+  .fields{display:grid;gap:6px;margin:0 0 10px}
+  .fld{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center}
+  .fld span{font:8.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+  .fld input{width:100%;border:1px solid var(--line2);background:transparent;color:var(--ink);font:10px var(--mono);padding:5px 6px;border-radius:2px}
+
+  /* ---------- stage ---------- */
+  .stage{position:relative;overflow:hidden;background:var(--ground);border-right:1px solid var(--line2)}
+  #stage{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .plate{position:absolute;top:14px;left:14px;background-color:var(--panel);border:1px solid var(--line2);border-left:2px solid var(--amber);padding:6px 8px;font:8.5px/1.2 var(--mono);letter-spacing:.1em;color:var(--ink2);pointer-events:none}
+  .plate b{display:block;font:800 11.5px/1.1 var(--sans);letter-spacing:.02em;color:var(--ink);margin-top:3px;text-transform:uppercase}
+  .plate em{display:block;font-style:normal;margin-top:4px;color:var(--ink2)}
+  .cm{position:absolute;width:14px;height:14px;border:1px solid rgba(23,21,15,.5);pointer-events:none}
+  .c1{top:12px;right:12px;border-left:0;border-bottom:0}
+  .c3{bottom:44px;left:12px;border-right:0;border-top:0}
+  .c4{bottom:44px;right:12px;border-left:0;border-top:0}
+  .stagebar{position:absolute;left:0;right:0;bottom:0;height:28px;display:flex;align-items:center;gap:12px;padding:0 12px;background-color:var(--panel);border-top:1px solid var(--line2);font:8.5px var(--mono);letter-spacing:.08em;color:var(--ink2);pointer-events:none}
+  .stagebar b{color:var(--ink);font-weight:500}
+  .stagebar .r{margin-left:auto;display:flex;gap:12px;align-items:center}
+  #exitpreview{position:fixed;right:14px;bottom:14px;z-index:9;display:none;height:28px;border:1px solid var(--ink);background:var(--panel);color:var(--ink);font:500 9px var(--mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+  body.previewing #exitpreview{display:block}
+
+  /* ---------- inspector ---------- */
+  .insp{background-color:var(--panel);border-left:1px solid var(--line2);overflow:auto;padding:14px 16px 16px;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+  .eyebrow{font:9px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+  .insp h1{margin:6px 0 3px;font:600 24px/1.05 var(--sans);letter-spacing:-.03em}
+  .insp .meta{font:8.5px/1.3 var(--mono);letter-spacing:.08em;color:var(--ink2);margin:0}
+  .insp section.mods{margin-bottom:14px}
+  .insp h3{display:flex;align-items:center;gap:8px;margin:0 0 4px;font:500 9px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}
+  .insp h3::after{content:"";height:1px;flex:1;background:var(--line)}
+  .slider{display:grid;grid-template-columns:1fr auto;gap:4px 8px;margin:8px 0}
+  .slider .l{font:8.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink2)}
+  .slider output{font:8.5px var(--mono);color:var(--ink)}
+  .slider input{grid-column:1/-1;width:100%;margin:0}
+  input[type=range]{appearance:none;-webkit-appearance:none;height:14px;background:transparent;cursor:ew-resize}
+  input[type=range]::-webkit-slider-runnable-track{height:1px;background:var(--line2)}
+  input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:9px;height:15px;margin-top:-7px;background:var(--ink);border:0;box-shadow:inset 0 1px 0 var(--amber)}
+  .slider.color input[type=color]{grid-column:1/-1;width:100%;height:22px;padding:0;border:1px solid var(--line2);background:transparent;cursor:pointer}
+  .rebuild{font:7.5px var(--mono);letter-spacing:.1em;color:var(--ink3);border:1px solid var(--line);padding:1px 3px;margin-left:5px;text-transform:uppercase;font-style:normal;background:transparent;cursor:pointer;line-height:1.2}
+  .modelrow{display:flex;align-items:center;gap:8px;margin:9px 0;font:8.5px var(--mono);letter-spacing:.06em;color:var(--ink2)}
+  .modelrow b{margin-left:auto;color:var(--ink);font:500 8.5px var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .adv{border-top:1px solid var(--line2);margin:14px 0 0}
+  .adv summary{display:flex;align-items:center;gap:8px;height:34px;cursor:pointer;list-style:none;font:500 9px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+  .adv summary::-webkit-details-marker{display:none}
+  .adv summary em{margin-left:auto;font:8.5px var(--mono);letter-spacing:.03em;text-transform:none;color:var(--ink3);font-style:normal}
+  .adv summary .car{width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid var(--ink3);transition:transform .12s}
+  .adv[open] summary .car{transform:rotate(180deg)}
+  .adv h4{margin:10px 0 0;font:500 8.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+  .shuffle{width:100%;height:26px;margin-top:10px;background:transparent;border:1px solid var(--line2);font:500 8px var(--mono);letter-spacing:.12em}
+  .inspfoot{margin-top:14px;padding-top:9px;border-top:1px solid var(--line2);font:8.5px/1.55 var(--mono);letter-spacing:.04em;color:var(--ink2)}
+  .inspfoot a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--amber)}
+
+  /* ---------- status: the ink bar in both finishes ---------- */
+  .status{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:0 12px;background:var(--strip);color:var(--strip-ink);font:8.5px var(--mono);letter-spacing:.09em;white-space:nowrap}
+  .status b{color:var(--amber);font-weight:500}
+  .status .c{color:var(--strip-dim)}
+  .status .r{margin-left:auto;display:flex;gap:10px;align-items:center}
+  .status a{color:var(--amber);text-decoration:none}
+  .status a:hover{border-bottom:1px solid var(--amber)}
+
+  /* ---------- first run, drawers, popovers ---------- */
+  #firstrun{margin:0 0 12px;padding:9px 10px;border:1px solid var(--line2);background:var(--raise)}
+  #firstrun[hidden]{display:none}
+  #firstrun b{display:block;font:600 12px/1.2 var(--sans)}
+  #firstrun p{margin:4px 0 8px;font:10px/1.45 var(--sans);color:var(--ink2)}
+  .fr-actions{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+  #drawers{display:none}
+  #narrow{display:none}
+  #modepop{position:fixed;top:70px;right:14px;width:320px;max-width:92vw;z-index:11;background-color:var(--panel);border:1px solid var(--ink);padding:12px 14px;font:11px/1.5 var(--sans);box-shadow:var(--shadow)}
+  #modepop[hidden]{display:none}
+  #modepop b{font:600 14px var(--sans)}
+  #modepop p{margin:5px 0 9px}
+  #modepop code{font:10px var(--mono);background:var(--raise);border:1px solid var(--line);padding:1px 4px}
+  .mp-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .mp-actions a{border:1px solid var(--line2);padding:5px 8px;font:500 8px var(--mono);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--ink)}
   #helpdlg{position:fixed;inset:0;z-index:12;display:grid;place-items:center;padding:20px;background:rgba(10,14,13,.55)}
   #helpdlg[hidden]{display:none}
-  .helpcard{max-width:min(580px,92vw);max-height:86vh;overflow:auto;background:var(--panel);border:1px solid var(--ink);padding:22px 24px;font:13px/1.55 var(--sans);box-shadow:0 24px 70px rgba(0,0,0,.35)}
-  .helpcard h2{margin:0 0 10px;font:600 22px/1.15 var(--serif);letter-spacing:-.01em}
-  .helpcard h3{margin:16px 0 4px;font:11px var(--sans);letter-spacing:.14em;text-transform:uppercase;opacity:.6}
-  .helpcard p,.helpcard li{margin:0 0 6px}
+  .helpcard{max-width:min(600px,92vw);max-height:86vh;overflow:auto;background-color:var(--panel);border:1px solid var(--ink);padding:22px 24px;font:13px/1.55 var(--sans);box-shadow:var(--shadow)}
+  .helpcard h2{margin:0 0 10px;font:600 22px/1.15 var(--sans);letter-spacing:-.02em}
+  .helpcard h3{margin:16px 0 4px;font:500 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+  .helpcard p,.helpcard li{margin:0 0 6px;color:var(--ink2)}
   .helpcard ol{margin:0;padding-left:20px}
-  .helpcard code{font:11px ui-monospace,Consolas,monospace;background:#fff;border:1px solid var(--line);padding:1px 4px}
-  .helpcard kbd{font:11px var(--sans);border:1px solid var(--ink);padding:0 4px;background:#fff}
-  .helpcard a{color:var(--ink)}
-  .helpcard .mini{margin-top:14px}
-  body.gl-lost::before{content:'Graphics paused — reload to restart the 3D preview';position:fixed;left:50%;top:52px;transform:translateX(-50%);z-index:11;background:var(--ink);color:#f6f4ef;padding:8px 12px;font:11px var(--sans)}
+  .helpcard code{font:11px var(--mono);background:var(--raise);border:1px solid var(--line);padding:1px 4px;color:var(--ink)}
+  .helpcard kbd{font:11px var(--mono);border:1px solid var(--ink);padding:0 4px;background:var(--raise);color:var(--ink)}
+  .helpcard a{color:var(--ink);border-bottom:1px solid var(--amber);text-decoration:none}
+  .mode-table{width:100%;border-collapse:collapse;font-size:10px;line-height:1.4;margin:2px 0 10px}
+  .mode-table th,.mode-table td{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+  .mode-table th{background:var(--raise);font-weight:600;color:var(--ink)}
+  .mode-table td:first-child{color:var(--ink2)}
+  .toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:var(--ink);color:var(--ground);padding:9px 14px;font:500 9px var(--mono);letter-spacing:.08em;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.on{opacity:1}
+  body.gl-lost::before{content:'Graphics paused — reload to restart the 3D preview';position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:11;background:var(--ink);color:var(--ground);padding:8px 12px;font:9px var(--mono)}
   body.gl-lost #stage{opacity:.35}
+
+  @media (max-width:1240px){.crumb{display:none}.brand{min-width:0}}
+  @media (max-width:1180px){:root{--rail:288px;--insp:288px}.acts > button{font-size:8.5px;padding:0 8px}}
+  /* the studio is a canvas tool: panels become drawers before they eat the stage */
+  @media (max-width:1023px){
+    .shell{grid-template-columns:1fr;grid-template-rows:48px minmax(0,1fr) 30px}
+    :root{--mast:48px;--status:30px}
+    .mast{gap:8px;padding:0 10px}
+    .brand em{display:none}
+    .brand .mark{width:22px;height:22px;font:800 12px/22px var(--sans)}
+    .rail,.insp{display:none}
+    body.narrow.show-palette #palette,body.narrow.show-inspector #inspector{
+      display:block;position:fixed;top:48px;bottom:76px;left:0;right:0;width:auto;z-index:7;border:0;border-top:1px solid var(--line2)
+    }
+    #drawers{display:flex;position:fixed;left:0;right:0;bottom:30px;height:46px;z-index:8;gap:6px;padding:6px 8px;background-color:var(--panel);border-top:1px solid var(--line2)}
+    #drawers button{flex:1;height:auto;border:1px solid var(--ink);background:transparent;color:var(--ink);font:500 9px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+    #drawers button.on{background:var(--ink);color:var(--ground)}
+    body.previewing #drawers{display:none}
+    .plate{top:10px;left:10px;padding:5px 7px}
+    .cm{display:none}
+    .status{gap:10px;padding:0 10px;font-size:8px}
+    .status .mid,.status .inst{display:none}
+    #modepop{top:54px;right:10px}
+    .toast{bottom:92px}
+  }
+  @media (max-width:760px){
+    .acts > button:not(.primary){display:none}
+    .acts .finish{display:inline-block}
+    #modechip{display:none}
+    .brand b{font-size:12px}
+  }
+  body.previewing .mast,body.previewing .rail,body.previewing .insp,body.previewing .status,body.previewing #drawers{display:none}
+  body.previewing .shell{grid-template-columns:1fr;grid-template-rows:1fr}
+  body.previewing .stage{border:0}
 </style>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f6f6f'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23dfe3df'/%3E%3C/svg%3E">
 </head>
 <body>
-<main id="stagehost" aria-label="Live scene preview">
-<canvas id="stage" aria-hidden="true" focusable="false"></canvas>
-</main>
-<button id="exitpreview" title="Back to the panels (Esc)">Exit preview · Esc</button>
-<nav id="drawers" aria-label="Panels"><button id="draw-looks" type="button">Looks</button><button id="draw-params" type="button">Parameters</button></nav>
-<div id="narrow" role="status"><b>Desktop tool.</b> On a screen this narrow the palette and inspector cover the preview. Tap <b>Preview</b> (or press P) to see the frame, then exit to change parameters. 1200px or wider gives the full layout.</div>
+<div class="shell">
+  <header class="mast" role="banner">
+    <div class="brand"><span class="mark">M</span><div><b>MODDYS</b><em>IMMERSION STUDIO</em></div></div>
+    <div class="crumb"><span>STUDIO</span><i>/</i><b id="crumbname">MY SCENE</b><i>·</i><span id="crumbfx">0 EFFECTS</span></div>
+    <div class="acts">
+      <button id="modechip" type="button" aria-haspopup="dialog" aria-expanded="false" title="What runs here, and what needs the local studio">Live demo</button>
+      <details class="finish" id="finish">
+        <summary aria-label="Finish"><i class="fsw" aria-hidden="true"></i><span data-finish-name>GRAPHITE</span><i class="fcar" aria-hidden="true"></i></summary>
+        <div class="fpanel" role="group" aria-label="Finish">
+          <button type="button" data-set="paper" aria-pressed="false"><i class="fsw" aria-hidden="true"></i><span class="ft"><b>Paper</b><em>PLASTER · INK · AMBER</em></span><i class="fcheck" aria-hidden="true"></i></button>
+          <button type="button" data-set="graphite" aria-pressed="true"><i class="fsw" aria-hidden="true"></i><span class="ft"><b>Graphite</b><em>MACHINED · PHOSPHOR</em></span><i class="fcheck" aria-hidden="true"></i></button>
+        </div>
+      </details>
+      <button id="previewmode" type="button" title="Hide the panels and judge the whole frame (P)">Preview</button>
+      <button id="help" type="button" aria-haspopup="dialog" title="Keyboard shortcuts, workflow and docs (?)">Help</button>
+      <button id="build" class="primary" type="button" title="Write the project to studio-builds, bundle it, then open it">Build project</button>
+      <button id="open" type="button" title="Open the last build in a new tab (build one first)" disabled>Open build</button>
+      <button id="zip" type="button" title="Download the last build as a .zip (build one first)" disabled>Download .zip</button>
+    </div>
+  </header>
 
-<div id="modepop" hidden role="dialog" aria-label="Live demo or local studio"></div>
+  <aside class="rail" id="palette" role="complementary" aria-label="Package, surfaces, looks, templates and effects" tabindex="0">
+    <nav class="pkg" id="pkg" aria-label="Moddys package">
+      <a href="/">MODDYS</a><i>/</i><span aria-current="page">STUDIO</span><i>/</i><a href="/surfaces/" target="_blank" rel="noopener">SURFACES ↗</a>
+    </nav>
+    <div id="firstrun" hidden>
+      <b>This is the live demo.</b>
+      <p>Preview any look or surface here. Building a page, baking art, loading a model or saving a look needs the local studio on your machine.</p>
+      <div class="fr-actions">
+        <a class="mini" href="http://127.0.0.1:8899/studio/" target="_blank" rel="noopener">Open local studio</a>
+        <a class="mini" href="https://github.com/ModdySwag/hermes-immersion-studio" target="_blank" rel="noopener">Install</a>
+        <button class="mini" id="frdismiss" type="button">Got it</button>
+      </div>
+    </div>
 
-<div class="bar" role="banner">
-  <h1>Hermes Web Design Immersion Studio</h1>
-  <span style="font-size:11px;opacity:.5">effect stack · live preview · build to project</span>
-  <span id="fps" title="Average frame interval over the last 15 frames">—</span>
-  <span class="sp"></span>
-  <button id="modechip" class="ghost" type="button" aria-haspopup="dialog" aria-expanded="false" title="What runs here, and what needs the local studio">Live demo</button>
-  <input id="target" placeholder="build folder name" aria-label="Build folder name" maxlength="64" title="Folder under studio-builds — letters, numbers and dashes" value="my-scene">
-  <input id="pagetitle" placeholder="page title" aria-label="Page title" maxlength="80" value="Studio scene">
-  <button id="previewmode" class="ghost" title="Hide the panels and judge the whole frame (P)">Preview</button>
-  <button id="help" class="ghost" title="Keyboard shortcuts, workflow and docs (?)" aria-haspopup="dialog">Help</button>
-  <button id="build" title="Write the project to studio-builds, bundle it, then open it">Build project</button>
-  <button id="open" class="ghost" title="Open the last build in a new tab (build one first)" disabled>Open<span class="lbl"> build</span></button>
-  <button id="zip" class="ghost" title="Download the last build as a .zip (build one first)" disabled>Download .zip</button>
+    <section class="mods">
+      <h2><span>01</span> Surfaces <em>5 built pages</em></h2>
+      <div class="surf">
+        <a href="/surfaces/" target="_blank" rel="noopener"><img src="../plugin/registry/thumbs/look-carved-stone.webp" alt=""><b>01</b><span>Default</span></a>
+        <a href="/surfaces/ember/" target="_blank" rel="noopener"><img src="../plugin/registry/thumbs/look-ember.webp" alt=""><b>02</b><span>Ember</span></a>
+        <a href="/surfaces/paper-cut/" target="_blank" rel="noopener"><img src="../plugin/registry/thumbs/look-paper-cut.webp" alt=""><b>03</b><span>Paper cut</span></a>
+        <a href="/surfaces/tide/" target="_blank" rel="noopener"><img src="../plugin/registry/thumbs/look-tide-garden.webp" alt=""><b>04</b><span>Tide</span></a>
+        <a href="/surfaces/film/" target="_blank" rel="noopener"><img src="../plugin/registry/thumbs/look-gallery-scroll.webp" alt=""><b>05</b><span>Film</span></a>
+      </div>
+    </section>
+
+    <section class="mods">
+      <h2><span>02</span> Looks <em id="lookcount">—</em></h2>
+      <div id="looks-anchor"></div>
+      <div id="looklist" class="looks"></div>
+    </section>
+
+    <section class="mods">
+      <h2><span>03</span> Starting points</h2>
+      <div id="tpllist"></div>
+    </section>
+
+    <section class="mods">
+      <h2><span>04</span> Effects <em id="fxcount"></em></h2>
+      <input id="fxsearch" type="search" placeholder="filter effects…" aria-label="Filter effects">
+      <div id="fxlist"></div>
+    </section>
+
+    <section class="mods">
+      <h2 id="rech">Recipes <em>named, not built</em></h2>
+      <div id="reclist"></div>
+    </section>
+
+    <section class="mods">
+      <h2>Art</h2>
+      <div class="slot" id="drop" role="button" tabindex="0">Drop a photo, or click to choose<small>→ bakes a carved-wall pack</small></div>
+      <div class="note" id="artlocal" hidden>Art baking runs in the local studio. <a href="http://127.0.0.1:8899/studio/" target="_blank" rel="noopener">Open local studio</a> · <a href="https://github.com/ModdySwag/hermes-immersion-studio" target="_blank" rel="noopener">install</a></div>
+      <div id="packnow" class="note"></div>
+      <div id="packs" class="note"></div>
+    </section>
+
+    <section class="mods">
+      <h2>Page shape <em>optional</em></h2>
+      <div id="pagepanel" class="pshape">
+        <div class="prow2">
+          <label for="p-contact">Contact</label>
+          <input id="p-contact" placeholder="mailto:hello@example.com">
+          <small id="contact-hint">Footer link. A mailto: address or a URL.</small>
+        </div>
+        <div class="prow2">
+          <label for="p-nav">Nav</label>
+          <textarea id="p-nav" rows="2" placeholder="Home | /"></textarea>
+          <small id="nav-hint">One link per line: Label | /href | current</small>
+        </div>
+        <div class="prow2">
+          <label for="p-routes">Routes</label>
+          <textarea id="p-routes" rows="3" placeholder="home | Home | The first page"></textarea>
+          <small id="routes-hint">One hero per line: id | Title | Lede | Eyebrow</small>
+          <div class="pdep" id="routes-dep"></div>
+        </div>
+        <div class="prow2">
+          <label for="p-chapters">Chapters</label>
+          <textarea id="p-chapters" rows="3" placeholder="story | Story | How it works"></textarea>
+          <small id="chapters-hint">One section per line: id | Title | Lede | Eyebrow</small>
+          <div class="pdep" id="chapters-dep"></div>
+        </div>
+      </div>
+      <div class="note">Blank fields use the build’s demo nav and hero copy. The dependency rows add the module a shape needs.</div>
+    </section>
+
+    <section class="mods">
+      <h2>Project</h2>
+      <div class="fields">
+        <label class="fld"><span>Folder</span><input id="target" placeholder="build folder" aria-label="Build folder name" maxlength="64" title="Folder under studio-builds — letters, numbers and dashes" value="my-scene"></label>
+        <label class="fld"><span>Title</span><input id="pagetitle" placeholder="page title" aria-label="Page title" maxlength="80" value="Studio scene"></label>
+      </div>
+      <div class="railfoot">
+        <button class="mini" id="scene-save" type="button" title="Download the stack, parameters, palette and page shape as JSON">Save file</button>
+        <button class="mini" id="scene-load" type="button" title="Load a saved scene JSON">Load file</button>
+        <button class="mini" id="scene-link" type="button" title="Copy a link that reopens this scene">Copy link</button>
+        <button class="mini" id="scene-mcp" type="button" title="Copy a deploy_build call for this scene">Copy MCP</button>
+        <button class="mini" id="scene-look" type="button" title="Save the current stack as a named look (needs the local API)">Save look</button>
+      </div>
+      <input type="file" id="scene-file" accept="application/json,.json" hidden>
+      <input type="file" id="model-file" accept=".glb,model/gltf-binary" hidden>
+      <input type="file" id="art-file" accept="image/*" hidden>
+    </section>
+  </aside>
+
+  <main class="stage" id="stagehost" aria-label="Live scene preview">
+    <canvas id="stage" aria-hidden="true" focusable="false"></canvas>
+    <div class="plate"><span>PLATE 01</span><b id="platename">Studio scene</b><em id="platemeta">0 EFFECTS</em></div>
+    <i class="cm c1"></i><i class="cm c3"></i><i class="cm c4"></i>
+    <div class="stagebar"><b id="stagehint">DRAG PLANTS TO MOVE</b><span class="r"><span id="stagefmt">1920 × 1080</span><span id="fps">—</span></span></div>
+  </main>
+
+  <aside class="insp" id="inspector" role="complementary" aria-label="Parameters" tabindex="0">
+    <div class="eyebrow" id="insp-eyebrow">PARAMETERS</div>
+    <h1 id="insp-name">Nothing selected</h1>
+    <p class="meta" id="insp-meta">PICK AN EFFECT IN THE STACK</p>
+    <div class="rule"></div>
+    <div id="params"><div class="note">Select an effect in the stack.</div></div>
+    <div class="inspfoot">BUILD WRITES TO STUDIO-BUILDS/ · LOCAL ONLY<br><a href="http://127.0.0.1:8899/studio/" target="_blank" rel="noopener">OPEN LOCAL STUDIO</a> · <a href="https://github.com/ModdySwag/hermes-immersion-studio" target="_blank" rel="noopener">INSTALL</a></div>
+  </aside>
+
+  <footer class="status" id="statusbar">
+    <span><b>●</b> <span id="status-ready">READY</span> · AUTOSAVED <span id="status-saved">—</span> · <span id="status-fx">0</span> EFFECTS</span>
+    <span class="c mid" id="status-build">NO BUILD YET</span>
+    <span class="r"><span class="c mid" id="status-mode">LIVE DEMO — BUILD NEEDS THE LOCAL STUDIO</span><a id="status-local" href="http://127.0.0.1:8899/studio/" target="_blank" rel="noopener">OPEN LOCAL STUDIO</a><a class="inst" id="status-install" href="https://github.com/ModdySwag/hermes-immersion-studio" target="_blank" rel="noopener">INSTALL</a></span>
+  </footer>
 </div>
 
-<aside class="panel" id="palette" role="complementary" aria-label="Package, surfaces, looks, templates and effects" tabindex="0">
-  <nav class="pkg" id="pkg" aria-label="Moddys package">
-    <a href="/">MODDYS</a><span aria-hidden="true">/</span><span aria-current="page">STUDIO</span><a href="/surfaces/" target="_blank" rel="noopener">SURFACES ↗</a>
-  </nav>
-  <div id="firstrun" hidden>
-    <b>This is the live demo.</b>
-    <p>Preview any look or surface here. Building a page, baking art, loading a model or saving a look needs the local studio on your machine.</p>
-    <div class="fr-actions">
-      <a class="mini" href="http://127.0.0.1:8899/studio/" target="_blank" rel="noopener">Open local studio</a>
-      <a class="mini" href="https://github.com/ModdySwag/hermes-immersion-studio" target="_blank" rel="noopener">Install</a>
-      <button class="mini" id="frdismiss" type="button">Got it</button>
-    </div>
-  </div>
-  <section class="surf" aria-labelledby="surfh">
-    <h2 id="surfh">Surfaces <small>5 built pages</small></h2>
-    <div class="surfpills">
-      <a class="mini" href="/surfaces/" target="_blank" rel="noopener">Default</a>
-      <a class="mini" href="/surfaces/ember/" target="_blank" rel="noopener">Ember</a>
-      <a class="mini" href="/surfaces/paper-cut/" target="_blank" rel="noopener">Paper cut</a>
-      <a class="mini" href="/surfaces/tide/" target="_blank" rel="noopener">Tide</a>
-      <a class="mini" href="/surfaces/film/" target="_blank" rel="noopener">Film</a>
-    </div>
-    <div class="note" style="margin-top:6px">Reference pages built with this studio and its effects.</div>
-  </section>
-  <div id="looks-anchor"></div>
-  <h2>Scene</h2>
-  <div class="rowbtns">
-    <button class="mini" id="scene-save" type="button" title="Download the stack, parameters, palette and page shape as JSON">Save file</button>
-    <button class="mini" id="scene-load" type="button" title="Load a saved scene JSON">Load file</button>
-    <button class="mini" id="scene-link" type="button" title="Copy a link that reopens this scene">Copy link</button>
-    <button class="mini" id="scene-mcp" type="button" title="Copy a deploy_build call for this scene (title, palette, params, page shape)">Copy MCP</button>
-    <button class="mini" id="scene-look" type="button" title="Save the current stack, parameters and palette as a named look (needs the local API)">Save look</button>
-  </div>
-  <input type="file" id="scene-file" accept="application/json,.json" hidden>
-  <input type="file" id="model-file" accept=".glb,model/gltf-binary" hidden>
-  <input type="file" id="art-file" accept="image/*" hidden>
-  <h2>Templates</h2>
-  <div id="tpllist"></div>
-  <h2 style="margin-top:16px">Effects</h2>
-  <input id="fxsearch" type="search" placeholder="filter effects…" aria-label="Filter effects">
-  <div id="fxlist"></div>
-  <h2 id="rech" style="margin-top:16px">Recipes <small>named, not built</small></h2>
-  <div id="reclist"></div>
-  <h2 style="margin-top:16px">Art</h2>
-  <div class="slot" id="drop" role="button" tabindex="0">Drop a photo, or click to choose<br><small>→ bakes a carved-wall pack</small></div>
-  <div class="note" id="artlocal" hidden>Art baking runs in the local studio. <a href="http://127.0.0.1:8899/studio/" target="_blank" rel="noopener">Open local studio</a> · <a href="https://github.com/ModdySwag/hermes-immersion-studio" target="_blank" rel="noopener">install</a></div>
-  <div id="packnow" class="note"></div>
-  <div id="packs" class="note"></div>
-  <h2 style="margin-top:16px">Page shape <small>optional</small></h2>
-  <div id="pagepanel" class="pshape">
-    <div class="prow2">
-      <label for="p-contact">Contact</label>
-      <input id="p-contact" placeholder="mailto:hello@example.com">
-      <small id="contact-hint">Footer link. A mailto: address or a URL.</small>
-    </div>
-    <div class="prow2">
-      <label for="p-nav">Nav</label>
-      <textarea id="p-nav" rows="2" placeholder="Home | /"></textarea>
-      <small id="nav-hint">One link per line: Label | /href | current</small>
-    </div>
-    <div class="prow2">
-      <label for="p-routes">Routes</label>
-      <textarea id="p-routes" rows="3" placeholder="home | Home | The first page"></textarea>
-      <small id="routes-hint">One hero per line: id | Title | Lede | Eyebrow</small>
-      <div class="pdep" id="routes-dep"></div>
-    </div>
-    <div class="prow2">
-      <label for="p-chapters">Chapters</label>
-      <textarea id="p-chapters" rows="3" placeholder="story | Story | How it works"></textarea>
-      <small id="chapters-hint">One section per line: id | Title | Lede | Eyebrow</small>
-      <div class="pdep" id="chapters-dep"></div>
-    </div>
-  </div>
-  <div class="note">Blank fields use the build’s demo nav and hero copy. The buttons above add the module a shape needs.</div>
-</aside>
-
-<aside class="panel" id="inspector" role="complementary" aria-label="Parameters" tabindex="0">
-  <h2>Parameters</h2>
-  <div id="params"><div class="note">Select an effect in the stack.</div></div>
-</aside>
+<button id="exitpreview" type="button" title="Back to the panels (Esc)">Exit preview · Esc</button>
+<nav id="drawers" aria-label="Panels"><button id="draw-looks" type="button">Library</button><button id="draw-params" type="button">Parameters</button></nav>
+<div id="narrow" role="status"><b>Desktop tool.</b> Panels open as drawers here. Preview (P) shows the whole frame.</div>
+<div id="modepop" hidden role="dialog" aria-label="Live demo or local studio"></div>
 
 <div id="helpdlg" role="dialog" aria-modal="true" aria-labelledby="helph" hidden>
   <div class="helpcard">
@@ -285,18 +389,19 @@
       <tr><td>Build a project</td><td>—</td><td>Writes <code>studio-builds/</code></td><td>—</td></tr>
       <tr><td>Art bake, model, Save look</td><td>—</td><td>Yes</td><td>—</td></tr>
       <tr><td>Scene file, link, Copy MCP</td><td>Yes</td><td>Yes</td><td>—</td></tr>
+      <tr><td>Finish (paper/graphite)</td><td>Yes</td><td>Yes</td><td>Its look palette, not the finish</td></tr>
       <tr><td>Needs</td><td>A browser</td><td>Node 20 and this repo</td><td>A static host</td></tr>
     </table>
     <p>From the repo root: <code>python -m http.server 8899</code>, then <code>node plugin/server.mjs --http 8898</code> for Build. <a href="http://127.0.0.1:8899/studio/" target="_blank" rel="noopener">Open local studio</a> · <a href="https://github.com/ModdySwag/hermes-immersion-studio" target="_blank" rel="noopener">Install</a></p>
     <ol>
-      <li><b>Pick a look</b> on the left — a stack, its parameters and its palette in one click.</li>
+      <li><b>Pick a look</b> — a stack, its parameters and its palette in one click.</li>
       <li><b>Tune</b> — select an effect in the stack, then move its sliders. <i>rebuild</i> rows need the layer re-added; <i>hover</i> rows only read under the pointer.</li>
-      <li><b>Build</b> — writes the page, bundles it and opens it. Build needs the local API (<code>node plugin/server.mjs --http 8898</code>); the published copy runs static.</li>
+      <li><b>Build</b> — writes the page, bundles it and opens it. Build needs the local API; the published copy runs static.</li>
     </ol>
     <h3>Keys</h3>
     <p><kbd>P</kbd> preview · <kbd>Esc</kbd> leave preview or close this panel · <kbd>?</kbd> open this panel</p>
     <h3>Saved work</h3>
-    <p>Every change autosaves in this browser. <b>Save</b> downloads a scene, <b>Load</b> restores one, <b>Copy link</b> reopens it, <b>Save look</b> adds the current stack to the palette (local API).</p>
+    <p>Every change autosaves in this browser. <b>Save</b> downloads a scene, <b>Load</b> restores one, <b>Copy link</b> reopens it, <b>Save look</b> adds the current stack to the palette (local API). The finish follows you across the site and is never written into a scene file.</p>
     <h3>Docs</h3>
     <p><a href="../site/index.html" target="_blank" rel="noopener">Effect catalogue and live demos</a> · <a href="../site/looks.html" target="_blank" rel="noopener">All looks</a></p>
     <button id="helpclose" class="mini" type="button">Close</button>

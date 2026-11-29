@@ -71,6 +71,12 @@ export class Engine {
   /** layer: { name, label, update(dt, t), setEnabled(bool), setSize(w, h) } */
   add(layer) {
     this.layers.push(layer);
+    // Mount at the canvas size, not the window size: in the studio shell the
+    // canvas is a grid cell, and a layer that reads innerWidth on mount would
+    // lay out for the window.
+    const w = this.canvas.clientWidth || window.innerWidth;
+    const h = this.canvas.clientHeight || window.innerHeight;
+    if (layer.setSize) layer.setSize(w, h, this.camera);
     return layer;
   }
 
@@ -79,8 +85,10 @@ export class Engine {
   }
 
   resize() {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
+    // The canvas is a grid cell in the studio and full-window on a built page:
+    // always measure the element, not the window.
+    const w = this.canvas.clientWidth || window.innerWidth;
+    const h = this.canvas.clientHeight || window.innerHeight;
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();

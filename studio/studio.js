@@ -21,6 +21,7 @@ import { createFoliage } from '../kit/src/effects/foliage.js';
 import { createLoader } from '../kit/src/ui/loader.js';
 import { createTitle } from '../kit/src/ui/title.js';
 import { createChapters } from '../kit/src/ui/chapters.js';
+import { initFinish } from '../kit/src/ui/finish.js';
 
 const API = 'http://127.0.0.1:8898';
 const canvas = document.getElementById('stage');
@@ -287,6 +288,8 @@ function scheduleSave() {
   saveTimer = setTimeout(() => {
     try {
       localStorage.setItem(SCENE_KEY, JSON.stringify(sceneState()));
+      const el = document.getElementById('status-saved');
+      if (el) el.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
     } catch {
       // Private mode or a full quota: autosave is a convenience, not the product.
     }
@@ -658,27 +661,24 @@ function thumbFor(prefix, id) {
 }
 
 function renderLooks() {
-  const pal = document.getElementById('palette');
-  if (!pal || !(lookRegistry.looks || []).length) return;
-  let wrap = document.getElementById('lookswrap');
-  if (!wrap) {
-    wrap = document.createElement('div');
-    wrap.id = 'lookswrap';
-    wrap.innerHTML = '<h2>Looks</h2><div id="looklist"></div>';
-    pal.insertBefore(wrap, document.getElementById('looks-anchor') || pal.firstChild);
-  }
-  const list = wrap.querySelector('#looklist');
+  const list = document.getElementById('looklist');
+  if (!list || !(lookRegistry.looks || []).length) return;
+  const count = document.getElementById('lookcount');
+  if (count) count.textContent = lookRegistry.looks.length + ' finishes';
   list.innerHTML = '';
   for (const p of lookRegistry.looks) {
-    const row = document.createElement('div');
-    row.className = 'fx' + (state.look === p.id ? ' on' : '');
-    row.innerHTML = `<span>${p.name}</span>`;
-    row.title = p.blurb || '';
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'look' + (state.look === p.id ? ' on' : '');
+    card.setAttribute('aria-pressed', String(state.look === p.id));
+    card.title = p.blurb || '';
+    card.innerHTML = `<span class="lc"><b>${p.name}${state.look === p.id ? '<i class="ap">APPLIED</i>' : ''}</b><em>${p.effects.length} FX</em></span>`;
     const th = thumbFor('look-', p.id);
-    if (th) row.prepend(th);
-    row.onclick = () => applyLook(p);
-    list.appendChild(row);
+    if (th) card.prepend(th);
+    card.onclick = () => applyLook(p);
+    list.appendChild(card);
   }
+  syncChrome();
 }
 
 // ---- palette --------------------------------------------------------------
@@ -704,6 +704,31 @@ function renderRecipes() {
     el.appendChild(row);
   }
 }
+function syncChrome() {
+  const n = state.active.size;
+  const title = (document.getElementById('pagetitle')?.value || '').trim() || 'Studio scene';
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  const plural = n === 1 ? ' EFFECT' : ' EFFECTS';
+  set('crumbname', title);
+  set('platename', title);
+  set('platemeta', n + plural);
+  set('crumbfx', n + plural);
+  set('status-fx', String(n));
+  set('stagehint', state.active.has('foliage-wind') ? 'DRAG PLANTS TO MOVE' : 'P PREVIEW');
+  const c = document.getElementById('stage');
+  const fmt = document.getElementById('stagefmt');
+  if (c && fmt) fmt.textContent = c.width + ' × ' + c.height;
+  set('status-build', state.lastBuildName ? 'BUILT ' + String(state.lastBuildName).toUpperCase() : 'NO BUILD YET');
+  set('lookcount', (lookRegistry.looks || []).length + ' finishes');
+  set('fxcount', effects.length + ' modules');
+  const mode = document.getElementById('status-mode');
+  if (mode) mode.textContent = staticMode ? 'LIVE DEMO — BUILD NEEDS THE LOCAL STUDIO' : 'LOCAL STUDIO — BUILDS WRITE TO STUDIO-BUILDS/';
+  for (const id of ['status-local', 'status-install']) {
+    const el = document.getElementById(id);
+    if (el) el.style.display = staticMode ? '' : 'none';
+  }
+}
+
 function renderPalette() {
   listEl.innerHTML = '';
   const q = (document.getElementById('fxsearch')?.value || '').trim().toLowerCase();
@@ -737,6 +762,7 @@ function renderPalette() {
     listEl.appendChild(d);
   }
   renderPageShape();
+  syncChrome();
 }
 
 // ---- inspector ------------------------------------------------------------
@@ -748,83 +774,181 @@ function selectEffect(id) {
   renderPalette();
   renderInspector();
 }
+// ---- inspector: grouped, daily controls open, placement/assembly behind one row ----
+// Group names come from the effect meta when it carries one; otherwise from this
+// key map. Unknown keys fall through to "More" (never hidden inside a category),
+// so an effect without metadata still gets an honest inspector.
+const GROUP_OF = {
+  wind: 'Motion', stiffness: 'Motion', speed: 'Motion', smooth: 'Motion', drift: 'Motion',
+  spin: 'Motion', wave: 'Motion', ripple: 'Motion', ease: 'Motion', duration: 'Motion',
+  progress: 'Motion', idle: 'Motion', explode: 'Motion',
+  tint: 'Material', grade: 'Material', shade: 'Material', opacity: 'Material', contrast: 'Material',
+  bloom: 'Material', threshold: 'Material', split: 'Material', hue: 'Material', desaturate: 'Material',
+  warmCool: 'Material', inkLift: 'Material', caustics: 'Material', night: 'Material', gain: 'Material',
+  amount: 'Material', strength: 'Material', depth: 'Material', relief: 'Material', thickness: 'Material',
+  weight: 'Material', minWght: 'Material', maxWght: 'Material', feather: 'Material', noiseScale: 'Material',
+  noise: 'Material', dissipation: 'Material', range: 'Material', level: 'Material', falloff: 'Material',
+  uiSmear: 'Material', fish: 'Material',
+  reach: 'Placement', offsetX: 'Placement', offsetY: 'Placement', scale: 'Placement', spread: 'Placement',
+  radius: 'Placement', size: 'Placement', tilt: 'Placement', angle: 'Placement', fit: 'Placement',
+  count: 'Assembly', seed: 'Assembly', layout: 'Assembly', rocks: 'Assembly',
+};
+const ADV_GROUPS = new Set(['Placement', 'Assembly']);
+
+function inspectorNumberRow(e, key, spec) {
+  const min = spec.min ?? 0;
+  const max = spec.max ?? 1;
+  const step = spec.step ?? 0.001;
+  const digits = step >= 1 ? 0 : step >= 0.1 ? 1 : 2;
+  const val = state.params[e.id][key] ?? spec.default;
+  const live = (LIVE_PARAMS[e.id] || []).includes(key);
+  const hoverOnly = (HOVER_PARAMS[e.id] || []).includes(key);
+  const row = document.createElement('label');
+  row.className = 'slider';
+  row.innerHTML = `<span class="l">${key}${hoverOnly ? ' <i class="rebuild">Hover</i>' : ''}</span><output>${Number(val).toFixed(digits)}</output><input type="range" min="${min}" max="${max}" step="${step}" value="${val}"${live ? '' : ' disabled'}>`;
+  const input = row.querySelector('input');
+  const out = row.querySelector('output');
+  if (!live) {
+    // A slider that moves a number with no setter behind it is a lie: rebuild is
+    // the only way this value reaches the layer, so the tag is the action.
+    const rb = document.createElement('button');
+    rb.type = 'button';
+    rb.className = 'rebuild';
+    rb.textContent = 'Rebuild';
+    rb.title = 'Rebuild this layer with the new value';
+    rb.onclick = async (ev) => {
+      ev.preventDefault();
+      const v = parseFloat(input.value);
+      state.params[e.id][key] = v;
+      const kept = { ...(state.params[e.id] || {}) };
+      removeEffect(e.id);
+      await addEffect(e.id);
+      for (const [k2, v2] of Object.entries(kept)) applyParam(e.id, k2, v2);
+      renderInspector();
+      toast(e.id + ' rebuilt · ' + key + ' ' + v);
+      scheduleSave();
+    };
+    row.querySelector('.l').appendChild(rb);
+  }
+  input.oninput = () => {
+    const v = parseFloat(input.value);
+    out.textContent = v.toFixed(digits);
+    state.params[e.id][key] = v;
+    applyParam(e.id, key, v);
+    scheduleSave();
+  };
+  return row;
+}
+
+function inspectorColorRow(e, key, spec) {
+  const val = state.params[e.id][key] ?? spec.default ?? '#ffffff';
+  const row = document.createElement('label');
+  row.className = 'slider color';
+  row.innerHTML = `<span class="l">${key}</span><output>${val}</output><input type="color" value="${val}">`;
+  const input = row.querySelector('input');
+  const out = row.querySelector('output');
+  input.oninput = () => {
+    out.textContent = input.value;
+    state.params[e.id][key] = input.value;
+    applyParam(e.id, key, input.value);
+    scheduleSave();
+  };
+  return row;
+}
+
+function inspectorSection(e, label, entries, sub) {
+  const sec = document.createElement('section');
+  sec.className = 'mods';
+  const h = document.createElement(sub ? 'h4' : 'h3');
+  h.textContent = label;
+  sec.appendChild(h);
+  for (const [k, spec] of entries) {
+    sec.appendChild(spec.type === 'color' ? inspectorColorRow(e, k, spec) : inspectorNumberRow(e, k, spec));
+  }
+  return sec;
+}
+
 function renderInspector() {
   const e = effects.find((x) => x.id === state.selected);
+  const nameEl = document.getElementById('insp-name');
+  const metaEl = document.getElementById('insp-meta');
+  const eyeEl = document.getElementById('insp-eyebrow');
   if (!e) {
+    if (nameEl) nameEl.textContent = 'Nothing selected';
+    if (metaEl) metaEl.textContent = 'PICK AN EFFECT IN THE STACK';
+    if (eyeEl) eyeEl.textContent = 'PARAMETERS';
     paramsEl.innerHTML = '<div class="note">Select an effect in the stack.</div>';
     return;
   }
   if (!state.params[e.id]) state.params[e.id] = {};
-  paramsEl.innerHTML = `<div style="font-size:12px;margin-bottom:8px">${e.name}</div>`;
-  for (const [key, spec] of Object.entries(e.params || {})) {
-    if (spec.type === 'layout') continue; // painted on the canvas, not a slider
-    if (spec.type === 'color') {
-      const val = state.params[e.id][key] ?? spec.default ?? '#ffffff';
-      const row = document.createElement('label');
-      row.className = 'row color';
-      row.innerHTML = `<span>${key}</span><input type="color" value="${val}"><output>${val}</output>`;
-      const input = row.querySelector('input');
-      const out = row.querySelector('output');
-      input.oninput = () => {
-        out.textContent = input.value;
-        state.params[e.id][key] = input.value;
-        applyParam(e.id, key, input.value);
-        scheduleSave();
-      };
-      paramsEl.appendChild(row);
-      continue;
+  if (nameEl) nameEl.textContent = e.name;
+  if (eyeEl) eyeEl.textContent = ((e.tags && e.tags.length ? e.tags.slice(0, 2).join(' · ') : 'EFFECT')).toUpperCase();
+  const entries = Object.entries(e.params || {}).filter(([, s]) => s.type !== 'layout');
+  if (metaEl) metaEl.textContent = entries.length + ' PARAMETERS · ' + e.id.toUpperCase();
+  paramsEl.innerHTML = '';
+
+  const groups = new Map();
+  for (const [k, s] of entries) {
+    const g = s.group || GROUP_OF[k] || 'Other';
+    if (!groups.has(g)) groups.set(g, []);
+    groups.get(g).push([k, s]);
+  }
+  const known = [...groups.keys()].filter((g) => g !== 'Other');
+  const advanced = [...groups.keys()].filter((g) => ADV_GROUPS.has(g));
+  const body = document.createElement('div');
+
+  // Daily controls: Motion and Material stay open. If an effect has no recognised
+  // groups at all, its parameters stay a single open "Parameters" section.
+  const openGroups = known.length ? known.filter((g) => !ADV_GROUPS.has(g)) : ['Other'];
+  for (const g of openGroups) {
+    body.appendChild(inspectorSection(e, !known.length ? 'Parameters' : g, groups.get(g), false));
+  }
+
+  if (advanced.length) {
+    const d = document.createElement('details');
+    d.className = 'adv';
+    const count = advanced.reduce((n, g) => n + groups.get(g).length, 0) + (e.id === 'foliage-wind' ? 1 : 0);
+    const sum = document.createElement('summary');
+    sum.innerHTML = `<span>Placement + Assembly</span><em>${count} control${count === 1 ? '' : 's'}</em><i class="car"></i>`;
+    d.appendChild(sum);
+    const inner = document.createElement('div');
+    for (const g of ['Placement', 'Assembly']) {
+      if (groups.has(g)) inner.appendChild(inspectorSection(e, g, groups.get(g), true));
     }
-    if (typeof spec.default !== 'number') continue;
-    const min = spec.min ?? 0;
-    const max = spec.max ?? 1;
-    const step = spec.step ?? 0.001;
-    const digits = step >= 1 ? 0 : step >= 0.1 ? 1 : 2;
-    const val = state.params[e.id][key] ?? spec.default;
-    // A slider that moves a number with no setter behind it is a lie. Params
-    // that only apply when the layer is rebuilt (instance counts, spreads) are
-    // shown as such instead of pretending to be live.
-    const live = (LIVE_PARAMS[e.id] || []).includes(key);
-    const hoverOnly = (HOVER_PARAMS[e.id] || []).includes(key);
-    const row = document.createElement('label');
-    row.className = 'row';
-    row.innerHTML = `<span>${key}${live ? '' : ' · rebuild'}${hoverOnly ? ' · hover' : ''}</span><input type="range" min="${min}" max="${max}" step="${step}" value="${val}"${live ? '' : ' disabled'}><output>${Number(val).toFixed(digits)}</output>`;
-    const input = row.querySelector('input');
-    const out = row.querySelector('output');
-    if (!live) {
-      const rb = document.createElement('button');
-      rb.textContent = '↻';
-      rb.className = 'rebuild';
-      rb.title = 'Rebuild this layer with the new value';
-      rb.onclick = async (ev) => {
-        ev.preventDefault();
-        const v = parseFloat(input.value);
-        state.params[e.id][key] = v;
-        const kept = { ...(state.params[e.id] || {}) };
+    if (e.id === 'foliage-wind') {
+      const shuffle = document.createElement('button');
+      shuffle.type = 'button';
+      shuffle.className = 'shuffle';
+      shuffle.textContent = 'Shuffle plants';
+      shuffle.title = 'A new arrangement from the same atlas (clears dragged positions)';
+      shuffle.onclick = async () => {
+        state.params[e.id].seed = 1 + Math.floor(Math.random() * 9998);
+        state.params[e.id].layout = [];
+        const kept = { ...state.params[e.id] };
         removeEffect(e.id);
         await addEffect(e.id);
-        for (const [k2, v2] of Object.entries(kept)) applyParam(e.id, k2, v2);
+        for (const [k, v] of Object.entries(kept)) applyParam(e.id, k, v);
         renderInspector();
-        toast(e.id + ' rebuilt · ' + key + ' ' + v);
+        toast('foliage reshuffled · seed ' + kept.seed);
         scheduleSave();
       };
-      row.appendChild(rb);
+      inner.appendChild(shuffle);
     }
-    input.oninput = () => {
-      const v = parseFloat(input.value);
-      out.textContent = v.toFixed(digits);
-      state.params[e.id][key] = v;
-      applyParam(e.id, key, v);
-      scheduleSave();
-    };
-    paramsEl.appendChild(row);
+    d.appendChild(inner);
+    body.appendChild(d);
   }
+
+  if (known.length && groups.has('Other')) {
+    body.appendChild(inspectorSection(e, 'More', groups.get('Other'), false));
+  }
+  paramsEl.appendChild(body);
+
   if (e.id === 'glb-card') {
-    // The model is an asset slot, not a number: no slider can pick a file. Same
-    // route as the drop zone, reachable from the panel the user is already in.
-    const row = document.createElement('label');
-    row.className = 'row';
+    // The model is an asset slot, not a number: no slider can pick a file.
+    const row = document.createElement('div');
+    row.className = 'modelrow';
     const shown = state.model ? state.model.split('/').pop() : 'gem.glb · shipped';
-    row.innerHTML = `<span>model</span><b style="font:11px var(--sans);font-weight:400;opacity:.7">${shown}</b>`;
+    row.innerHTML = `<span>Model</span><b>${shown}</b>`;
     const pick = document.createElement('button');
     pick.type = 'button';
     pick.className = 'mini';
@@ -836,49 +960,7 @@ function renderInspector() {
     row.appendChild(pick);
     paramsEl.appendChild(row);
   }
-  if (e.id === 'foliage-wind') {
-    // A shuffle is a rebuild, not a slider: new positions from the same atlas,
-    // and any hand-dragged layout is cleared so the new row reads cleanly.
-    const row = document.createElement('div');
-    row.className = 'rowbtns';
-    const b = document.createElement('button');
-    b.className = 'mini';
-    b.type = 'button';
-    b.textContent = 'Shuffle plants';
-    b.title = 'A new arrangement from the same atlas (clears dragged positions)';
-    b.onclick = async () => {
-      state.params[e.id].seed = 1 + Math.floor(Math.random() * 9998);
-      state.params[e.id].layout = [];
-      const kept = { ...state.params[e.id] };
-      removeEffect(e.id);
-      await addEffect(e.id);
-      for (const [k, v] of Object.entries(kept)) applyParam(e.id, k, v);
-      renderInspector();
-      toast('foliage reshuffled · seed ' + kept.seed);
-      scheduleSave();
-    };
-    row.appendChild(b);
-    paramsEl.appendChild(row);
-  }
-  const note = document.createElement('div');
-  note.className = 'note';
-  note.textContent = e.id === 'foliage-wind' ? e.oneLiner + ' Drag a plant in the frame to move it.' : e.oneLiner;
-  paramsEl.appendChild(note);
-  // The generated docs site is local-only (docs_build writes site/, which is
-  // not published), so a deployed studio must not link at a 404. Keep the link
-  // where the docs actually exist: the author's machine.
-  if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) {
-    const doc = document.createElement('a');
-    doc.className = 'doclink';
-    doc.href = '../site/effect/' + e.id + '.html';
-    doc.target = '_blank';
-    doc.rel = 'noopener';
-    doc.textContent = 'Open the docs ↗';
-    paramsEl.appendChild(doc);
-  }
-  dropLabel();
 }
-
 function applyParam(id, key, v) {
   if (id === 'relief-wall') {
     const l = state.layers['relief-wall'];
@@ -1218,6 +1300,7 @@ function syncBuildButtons() {
 
 function rememberBuild(out, name) {
   lastBuild = { target: out.target, name };
+  state.lastBuildName = name;
   try {
     localStorage.setItem(BUILD_KEY, JSON.stringify(lastBuild));
   } catch {
@@ -1354,23 +1437,9 @@ document.getElementById('open').onclick = (e) => {
 // frame edges read a safe area instead: they keep their composition beside the
 // open panels while editing, and snap back to the true frame in preview.
 function foliageSafeRect() {
-  const bar = document.querySelector('.bar');
-  const top = bar && !document.body.classList.contains('previewing')
-    ? Math.max(0, bar.getBoundingClientRect().bottom)
-    : 0;
-  if (document.body.classList.contains('previewing') || document.body.classList.contains('narrow')) {
-    return { left: 0, right: 0, top, bottom: 0 };
-  }
-  const pal = document.getElementById('palette');
-  const insp = document.getElementById('inspector');
-  const pl = pal ? pal.getBoundingClientRect() : null;
-  const pr = insp ? insp.getBoundingClientRect() : null;
-  return {
-    left: pl ? Math.max(0, pl.right) : 0,
-    right: pr ? Math.max(0, innerWidth - pr.left) : 0,
-    top,
-    bottom: 0,
-  };
+  // In the shell the canvas already sits between the rails, and a drawer covers
+  // the frame by design: the effect never insets itself for chrome.
+  return { left: 0, right: 0, top: 0, bottom: 0 };
 }
 function syncFoliageSafe() {
   const l = state.layers['foliage-wind'];
@@ -1379,24 +1448,31 @@ function syncFoliageSafe() {
 
 function setPreview(on) {
   document.body.classList.toggle('previewing', on);
-  // The chrome is only translated away; without inert, Tab still reaches the
-  // buttons nobody can see.
+  // The chrome is only hidden; without inert, Tab still reaches the buttons
+  // nobody can see.
   for (const el of [
-    document.querySelector('.bar'),
+    document.querySelector('.mast'),
     document.getElementById('palette'),
     document.getElementById('inspector'),
     document.getElementById('drawers'),
-    document.getElementById('narrow'),
+    document.getElementById('statusbar'),
   ]) {
     if (el) el.inert = !!on;
   }
   syncFoliageSafe();
+  engine.resize();
+  syncChrome();
+  // The body class change settles one frame later; resize again so the layer's
+  // view size matches the canvas the user actually sees.
+  requestAnimationFrame(() => { engine.resize(); syncFoliageSafe(); syncChrome(); });
 }
-// The palette and inspector are fixed 268px columns; below 720px they cover the
-// whole frame. Say so, and point at Preview, instead of showing an empty canvas.
+// The studio is a canvas tool: below 1024px the panels become drawers instead of
+// squeezing the stage. Say so in the status strip, not a modal.
 function markNarrow() {
-  document.body.classList.toggle('narrow', window.innerWidth < 720);
+  document.body.classList.toggle('narrow', window.innerWidth < 1024);
   syncFoliageSafe();
+  engine.resize();
+  syncChrome();
 }
 addEventListener('resize', markNarrow);
 markNarrow();
@@ -1662,6 +1738,13 @@ document.getElementById('frdismiss')?.addEventListener('click', () => {
 renderMode();
 syncBuildButtons();
 if (!staticMode) restoreLastBuild();
+initFinish();
+syncChrome();
+document.getElementById('pagetitle')?.addEventListener('input', syncChrome);
+document.getElementById('target')?.addEventListener('input', syncChrome);
+if (typeof ResizeObserver !== 'undefined') {
+  new ResizeObserver(() => { engine.resize(); syncChrome(); }).observe(document.getElementById('stagehost'));
+}
 window.__studio = { engine, state, addEffect, removeEffect, applyParam, applyLook, lookRegistry, selectEffect };
 
 // A lost GPU context must say so; a frozen frame reads as a broken tool.
