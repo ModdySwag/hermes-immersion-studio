@@ -1,5 +1,7 @@
 # Hermes Web Design Immersion Studio
 
+[![check](https://github.com/ModdySwag/hermes-immersion-studio/actions/workflows/check.yml/badge.svg)](https://github.com/ModdySwag/hermes-immersion-studio/actions/workflows/check.yml)
+
 A WebGL effects kit, a browser studio, and a local MCP server that builds pages.
 
 The kit is 22 composable effect primitives over one three-pass renderer: a bas-relief wall that lifts under the pointer, media that dissolves into it, ink, water, stone, type and post. The studio mounts any stack on a canvas, tunes it with sliders built from each effect's parameter schema, and writes a runnable page. The MCP server hands the same catalogue, scaffolds, audits, preview and build steps to Hermes, so an agent can take a brief and produce a deploy-ready folder.
@@ -7,6 +9,8 @@ The kit is 22 composable effect primitives over one three-pass renderer: a bas-r
 | The studio | Film surface | Tide garden |
 |---|---|---|
 | ![Studio: palette, canvas and parameter panel](docs/img/studio.png) | ![Film surface: full-bleed ink with display type](docs/img/film.png) | ![Tide garden: rocks, water and a floating object](docs/img/tide.png) |
+
+![The film surface: the ink film opens from a card, the type swells in, then the footer scene assembles](docs/media/demo.gif)
 
 ## Quick start
 
