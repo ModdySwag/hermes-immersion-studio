@@ -252,6 +252,11 @@ const TOOLS = [
         lede: { type: 'string', description: 'Hero lede for a page with no route states. A look supplies its blurb; this overrides it.' },
         description: { type: 'string', description: 'Meta description for search results and link previews (also og:description).' },
         canonical: { type: 'string', description: 'Absolute canonical URL for this page, e.g. https://moddys.net/surfaces/. Emitted as canonical + og:url.' },
+        chrome: {
+          type: 'string',
+          enum: ['surfaces'],
+          description: "Opt-in studio chassis for the five /surfaces/ demo pages: a slim finish-aware top strip (MODDYS mark, SURFACES / PAGE crumb, finish chip, studio link) and footer bar, offset from the page's own nav and footer. Omit for a user page; builds without it are byte-identical to before.",
+        },
       },
       required: ['out'],
     },
@@ -326,9 +331,10 @@ function sceneSource(list, opts) {
   if (want.has('title-thickness')) lines.push(`import { createTitle } from '../kit/ui/title.js';`);
   if (want.has('chapter-numbers')) lines.push(`import { createChapters } from '../kit/ui/chapters.js';`);
   lines.push('');
-  // `lede`, `nav`, `contact`, `tokens`, `scroll`, `routes` and `titleSelector`
-  // are page-level copy/routing/palette, not scene parameters — keep them out of
-  // PARAMS so the bundle carries no dead navigation arrays or CSS values.
+  // `lede`, `nav`, `contact`, `tokens`, `scroll`, `routes`, `chrome` and
+  // `titleSelector` are page-level copy/routing/palette/chassis, not scene
+  // parameters — keep them out of PARAMS so the bundle carries no dead
+  // navigation arrays, chassis flags or CSS values.
   const sceneOpts = Object.assign({}, opts || {});
   delete sceneOpts.lede;
   delete sceneOpts.nav;
@@ -337,6 +343,7 @@ function sceneSource(list, opts) {
   delete sceneOpts.scroll;
   delete sceneOpts.routes;
   delete sceneOpts.chapters;
+  delete sceneOpts.chrome;
   delete sceneOpts.pageTransition;
   delete sceneOpts.titleSelector;
   delete sceneOpts.loaderDrive;
@@ -638,6 +645,9 @@ function sceneSource(list, opts) {
 
 function pageSource(title, opts = {}) {
   const hero = opts.hero === true;
+  // The studio chassis is a separate, opt-in wrapper. When it is off, every
+  // string below interpolates to '' and the document is byte-identical.
+  const chrome = opts.chrome === 'surfaces';
   const tk = Object.assign(
     { '--fx-ink': '#298c8c', '--fx-accent': '#ffdb9e', '--fx-cool': '#b8dbff', '--fx-surface': '#d9d7cf' },
     opts.tokens || {}
@@ -716,6 +726,42 @@ ${darkUi ? `
   const navItems = Array.isArray(opts.nav) && opts.nav.length
     ? opts.nav
     : [{ label: 'Work', href: '#work' }, { label: 'Contact', href: '#contact' }];
+  // ---- studio chassis (chrome: 'surfaces'), opt-in and isolated ------------
+  // The crumb names the page the nav marks current; a page without nav falls
+  // back to the part of the title before the dash.
+  const chromeLabel = (() => {
+    const current = navItems.find((i) => i && i.current);
+    const raw = (current && current.label) || String(title || '').split(/[—–-]/)[0] || 'Surface';
+    return String(raw).trim().slice(0, 28) || 'Surface';
+  })();
+  const chromeHead = chrome ? `
+<meta name="theme-color" content="#0B0C0E">
+<script>(function(){var f='graphite';try{if(localStorage.getItem('moddys-theme')==='paper')f='paper';}catch(e){}document.documentElement.setAttribute('data-finish',f);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',f==='graphite'?'#0B0C0E':'#F2EEE3');})();</script>
+<link rel="stylesheet" href="/kit/src/ui/finish.css?v=dev">
+<link rel="stylesheet" href="/kit/src/ui/surfaces.css?v=dev">` : '';
+  const chromeClass = chrome ? ` class="chrome-surfaces${darkUi ? ' chrome-dark' : ''}${opts.scroll ? ' chrome-scroll' : ''}"` : '';
+  // No plate on the hero shell: the page's own top-left nav occupies that zone,
+  // and a fixed plate would sit on the hero at shorter viewports. The plate
+  // styles ship in surfaces.css for the gallery/index or a future page shape.
+  const chromeTop = chrome ? `
+<header class="surf-strip" aria-label="MODDYS surfaces">
+  <a class="surf-mark" href="/" aria-label="MODDYS home"><span class="surf-glyph" aria-hidden="true"></span><span>MODDYS</span></a>
+  <p class="surf-crumb"><span class="surf-crumb-kicker">Surfaces</span><span class="surf-crumb-sep" aria-hidden="true">/</span><b>${esc(chromeLabel)}</b></p>
+  <span class="surf-spacer" aria-hidden="true"></span>
+  <details class="finish" id="finish">
+    <summary aria-label="Finish"><span class="fsw" aria-hidden="true"></span><span data-finish-name>Finish</span><span class="fcar" aria-hidden="true"></span></summary>
+    <div class="fpanel" role="group" aria-label="Finish">
+      <button type="button" data-set="paper" aria-pressed="false"><span class="fsw" aria-hidden="true"></span><span class="ft"><b>Paper</b><em>Plaster · ink · amber</em></span><span class="fcheck" aria-hidden="true"></span></button>
+      <button type="button" data-set="graphite" aria-pressed="true"><span class="fsw" aria-hidden="true"></span><span class="ft"><b>Graphite</b><em>Machined · phosphor</em></span><span class="fcheck" aria-hidden="true"></span></button>
+    </div>
+  </details>
+  <a class="surf-open" href="/studio/">Open the studio<span class="surf-arrow" aria-hidden="true">→</span></a>
+</header>
+` : '';
+  const chromeFoot = chrome ? `
+<footer class="surf-foot"><span class="surf-foot-full">Built with the MODDYS Immersion Studio</span><span class="surf-foot-mini">MODDYS Immersion Studio</span><a href="/studio/">Open the studio</a></footer>` : '';
+  const chromeScript = chrome ? `
+<script type="module">import { initFinish } from '/kit/src/ui/finish.js';initFinish();</script>` : '';
   const navHtml = navItems
     .map((i) => `<a href="${i.href}"${i.current ? ' aria-current="page"' : ''}>${i.label}</a>`)
     .join('');
@@ -837,7 +883,7 @@ const stageBody = hero
 </main>`;
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">${chromeHead}
 <title>${esc(title)}</title>
 ${opts.description ? `<meta name="description" content="${esc(opts.description)}">` : ''}
 ${opts.canonical ? `<link rel="canonical" href="${esc(opts.canonical)}">` : ''}
@@ -848,7 +894,7 @@ ${opts.canonical ? `<meta property="og:url" content="${esc(opts.canonical)}">` :
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f6f6f'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23dfe3df'/%3E%3C/svg%3E">
 <style>${css}${scrollCss}${chapterCss}${showcaseCss}</style>
-</head><body>${stageBody}
+</head><body${chromeClass}>${chromeTop}${stageBody}
 <script>try{var g=document.createElement('canvas');if(!(g.getContext('webgl2')||g.getContext('webgl')))throw 0;}catch(e){document.body.classList.add('no-webgl');}</script>
 <script>
 /* A lost context is not a crash: tabs sleep and GPUs reset. Say so instead of
@@ -868,8 +914,8 @@ ${opts.canonical ? `<meta property="og:url" content="${esc(opts.canonical)}">` :
     if(notice) notice.textContent=fallback;
   });
 })();
-</script>${heroBody}
-<script src="dist/scene.js"></script></body></html>`;
+</script>${heroBody}${chromeFoot}
+<script src="dist/scene.js"></script>${chromeScript}</body></html>`;
 }
 
 function writeProject(target, effectsList, opts, title) {
@@ -1663,6 +1709,9 @@ function handle(name, args) {
 
       const opts = { hero: true, mobileGuard: true };
       if (args.loader === 'assets') opts.loaderDrive = 'assets';
+      // The studio chassis is opt-in: only the surfaces gallery/demo pages ask
+      // for it, and every branch that emits it is gated on this one value.
+      if (args.chrome === 'surfaces') opts.chrome = 'surfaces';
       if (Array.isArray(args.nav) && args.nav.length) opts.nav = args.nav;
       if (args.contact) opts.contact = args.contact;
       if (Array.isArray(args.routes) && args.routes.length) opts.routes = args.routes;
