@@ -69,10 +69,27 @@
   .bar button:disabled{opacity:.42;cursor:not-allowed}
   .bar button.ghost:disabled{background:transparent;color:var(--ink)}
   .bar input:disabled{opacity:.45;background:#f4f2ec;cursor:not-allowed}
-  #staticnote{display:none;font:10px var(--sans);letter-spacing:.04em;opacity:.6;white-space:nowrap}
-  body.static #staticnote{display:inline-flex;align-items:center;gap:5px}
-  #staticnote a{color:var(--ink)}
-  body.previewing #staticnote,body.narrow #staticnote{display:none}
+  #modechip{font:10px var(--sans);letter-spacing:.1em}
+  #modechip::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:1px;background:#b98a2a}
+  #modechip:not(.live)::before{background:#2f7d4f}
+  body.narrow #modechip{display:none}
+  #modepop{position:fixed;top:54px;right:14px;width:320px;max-width:92vw;z-index:11;background:var(--panel);
+           border:1px solid var(--ink);padding:14px 16px;font:11px/1.5 var(--sans);box-shadow:0 18px 50px rgba(0,0,0,.22)}
+  #modepop[hidden]{display:none}
+  #modepop b{font:600 14px var(--serif)}
+  #modepop p{margin:5px 0 9px}
+  #modepop code{font:10px ui-monospace,Consolas,monospace;background:#fff;border:1px solid var(--line);padding:1px 4px}
+  .mp-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .mp-actions a{border:1px solid var(--ink);padding:5px 8px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--ink)}
+  #firstrun{margin:0 0 14px;padding:10px 12px;border:1px solid var(--ink);background:#fff}
+  #firstrun[hidden]{display:none}
+  #firstrun b{font:600 12px var(--serif)}
+  #firstrun p{margin:4px 0 8px;font-size:10px;line-height:1.45;opacity:.72}
+  .fr-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .mode-table{width:100%;border-collapse:collapse;font-size:10px;line-height:1.4;margin:2px 0 10px}
+  .mode-table th,.mode-table td{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+  .mode-table th{background:#fff;font-weight:600}
+  .mode-table td:first-child{opacity:.65}
   body.narrow .lbl{display:none}
   .panel{position:fixed;top:46px;bottom:0;width:268px;background:var(--panel);backdrop-filter:blur(14px);
          border-right:1px solid var(--line);overflow:auto;padding:14px;z-index:4}
@@ -160,12 +177,14 @@
 <nav id="drawers" aria-label="Panels"><button id="draw-looks" type="button">Looks</button><button id="draw-params" type="button">Parameters</button></nav>
 <div id="narrow" role="status"><b>Desktop tool.</b> On a screen this narrow the palette and inspector cover the preview. Tap <b>Preview</b> (or press P) to see the frame, then exit to change parameters. 1200px or wider gives the full layout.</div>
 
+<div id="modepop" hidden role="dialog" aria-label="Live demo or local studio"></div>
+
 <div class="bar" role="banner">
   <h1>Hermes Web Design Immersion Studio</h1>
   <span style="font-size:11px;opacity:.5">effect stack · live preview · build to project</span>
   <span id="fps" title="Average frame interval over the last 15 frames">—</span>
   <span class="sp"></span>
-  <span id="staticnote">Live demo · <a href="http://127.0.0.1:8899/studio/" target="_blank" rel="noopener" title="Open the studio already running on this machine at http://127.0.0.1:8899/studio/">local studio</a> · <a href="https://github.com/ModdySwag/hermes-immersion-studio" target="_blank" rel="noopener" title="Install and run the studio from the repository">install</a></span>
+  <button id="modechip" class="ghost" type="button" aria-haspopup="dialog" aria-expanded="false" title="What runs here, and what needs the local studio">Live demo</button>
   <input id="target" placeholder="build folder name" aria-label="Build folder name" maxlength="64" title="Folder under studio-builds — letters, numbers and dashes" value="my-scene">
   <input id="pagetitle" placeholder="page title" aria-label="Page title" maxlength="80" value="Studio scene">
   <button id="previewmode" class="ghost" title="Hide the panels and judge the whole frame (P)">Preview</button>
@@ -179,6 +198,15 @@
   <nav class="pkg" id="pkg" aria-label="Moddys package">
     <a href="/">MODDYS</a><span aria-hidden="true">/</span><span aria-current="page">STUDIO</span><a href="/surfaces/" target="_blank" rel="noopener">SURFACES ↗</a>
   </nav>
+  <div id="firstrun" hidden>
+    <b>This is the live demo.</b>
+    <p>Preview any look or surface here. Building a page, baking art, loading a model or saving a look needs the local studio on your machine.</p>
+    <div class="fr-actions">
+      <a class="mini" href="http://127.0.0.1:8899/studio/" target="_blank" rel="noopener">Open local studio</a>
+      <a class="mini" href="https://github.com/ModdySwag/hermes-immersion-studio" target="_blank" rel="noopener">Install</a>
+      <button class="mini" id="frdismiss" type="button">Got it</button>
+    </div>
+  </div>
   <section class="surf" aria-labelledby="surfh">
     <h2 id="surfh">Surfaces <small>5 built pages</small></h2>
     <div class="surfpills">
@@ -250,6 +278,16 @@
 <div id="helpdlg" role="dialog" aria-modal="true" aria-labelledby="helph" hidden>
   <div class="helpcard">
     <h2 id="helph">How this studio works</h2>
+    <h3>Live demo or local studio?</h3>
+    <table class="mode-table">
+      <tr><th></th><th>Live demo</th><th>Local studio</th><th>Built page</th></tr>
+      <tr><td>Preview, looks, surfaces</td><td>Yes</td><td>Yes</td><td>It is the result</td></tr>
+      <tr><td>Build a project</td><td>—</td><td>Writes <code>studio-builds/</code></td><td>—</td></tr>
+      <tr><td>Art bake, model, Save look</td><td>—</td><td>Yes</td><td>—</td></tr>
+      <tr><td>Scene file, link, Copy MCP</td><td>Yes</td><td>Yes</td><td>—</td></tr>
+      <tr><td>Needs</td><td>A browser</td><td>Node 20 and this repo</td><td>A static host</td></tr>
+    </table>
+    <p>From the repo root: <code>python -m http.server 8899</code>, then <code>node plugin/server.mjs --http 8898</code> for Build. <a href="http://127.0.0.1:8899/studio/" target="_blank" rel="noopener">Open local studio</a> · <a href="https://github.com/ModdySwag/hermes-immersion-studio" target="_blank" rel="noopener">Install</a></p>
     <ol>
       <li><b>Pick a look</b> on the left — a stack, its parameters and its palette in one click.</li>
       <li><b>Tune</b> — select an effect in the stack, then move its sliders. <i>rebuild</i> rows need the layer re-added; <i>hover</i> rows only read under the pointer.</li>

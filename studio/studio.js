@@ -1436,7 +1436,10 @@ addEventListener('keydown', (e) => {
   if (e.key === '?' || (e.key === '/' && e.shiftKey)) { e.preventDefault(); setHelp(helpDlg.hidden); return; }
   if (e.key === 'Escape' && !helpDlg.hidden) { e.preventDefault(); setHelp(false); return; }
   if (e.key === 'p' || e.key === 'P') setPreview(!document.body.classList.contains('previewing'));
-  if (e.key === 'Escape') setPreview(false);
+  if (e.key === 'Escape') {
+    hideMode();
+    setPreview(false);
+  }
 });
 
 // ---- boot -----------------------------------------------------------------
@@ -1605,9 +1608,58 @@ if (staticMode) {
   const lk = document.getElementById('scene-look');
   if (lk) {
     lk.disabled = true;
-    lk.title = 'Saving a look needs the local studio API';
+    lk.title = 'Saving a look needs the local studio';
   }
 }
+// ---- live demo / local studio explainer -----------------------------------
+const modeChip = document.getElementById('modechip');
+const modePop = document.getElementById('modepop');
+const firstRun = document.getElementById('firstrun');
+const FR_KEY = 'immersive-studio-firstrun';
+function hideMode() {
+  if (!modePop) return;
+  modePop.hidden = true;
+  modeChip?.setAttribute('aria-expanded', 'false');
+}
+function renderMode() {
+  if (!modeChip || !modePop) return;
+  modeChip.textContent = staticMode ? 'Live demo' : 'Local studio';
+  modeChip.classList.toggle('live', staticMode);
+  modeChip.title = staticMode
+    ? 'Live demo: preview only — build, art and Save look need the local studio'
+    : 'Local studio: builds write to studio-builds/ on this machine';
+  modePop.innerHTML = staticMode
+    ? `<b>Live demo</b><p>Preview, looks and scene files work here. <strong>Build</strong>, <strong>Open build</strong>, <strong>.zip</strong>, art baking, model upload and Save look need the local studio on this machine.</p><p class="mp-actions"><a href="http://127.0.0.1:8899/studio/" target="_blank" rel="noopener">Open local studio</a><a href="https://github.com/ModdySwag/hermes-immersion-studio" target="_blank" rel="noopener">Install</a></p><button class="mini" type="button" data-help>What is this?</button>`
+    : `<b>Local studio</b><p>Builds write to <code>studio-builds/</code> on this machine. Use <strong>Build project</strong>, then <strong>Open build</strong> to review or <strong>Download .zip</strong> to hand over.</p><p class="mp-actions"><button class="mini" type="button" data-help>What is this?</button></p>`;
+  modePop.querySelector('[data-help]').onclick = () => {
+    hideMode();
+    setHelp(true);
+  };
+  if (firstRun) {
+    let seen = false;
+    try {
+      seen = localStorage.getItem(FR_KEY) === '1';
+    } catch {}
+    firstRun.hidden = !staticMode || seen;
+  }
+}
+modeChip?.addEventListener('click', () => {
+  const show = modePop.hidden;
+  modePop.hidden = !show;
+  modeChip.setAttribute('aria-expanded', String(show));
+});
+document.addEventListener('pointerdown', (e) => {
+  if (!modePop || modePop.hidden) return;
+  if (modePop.contains(e.target) || modeChip?.contains(e.target)) return;
+  hideMode();
+});
+document.getElementById('frdismiss')?.addEventListener('click', () => {
+  if (firstRun) firstRun.hidden = true;
+  try {
+    localStorage.setItem(FR_KEY, '1');
+  } catch {}
+});
+renderMode();
 syncBuildButtons();
 if (!staticMode) restoreLastBuild();
 window.__studio = { engine, state, addEffect, removeEffect, applyParam, applyLook, lookRegistry, selectEffect };
