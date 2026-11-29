@@ -33,11 +33,11 @@
     "build": "node build.mjs"
   },
   "peerDependencies": {
-    "three": "0.180.0"
+    "three": "0.187.0"
   },
   "devDependencies": {
     "esbuild": "^0.25.5",
-    "three": "0.180.0"
+    "three": "0.187.0"
   },
   "engines": {
     "node": ">=20"
