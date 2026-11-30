@@ -39,6 +39,13 @@
   .plate{display:block;position:relative;border:1px solid var(--line2);background-color:var(--panel);text-decoration:none;color:var(--ink)}
   .plate:hover{border-color:var(--ink)}
   .plate img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-bottom:1px solid var(--line)}
+  /* Hover preview: a short silent loop of the surface itself, laid over the still.
+     It fades in only once actually playing; the still underneath is already
+     correct, so a refused play or a missing clip costs nothing. */
+  .plate .pv{position:absolute;left:0;top:0;width:100%;aspect-ratio:16/9;height:auto;object-fit:cover;
+    background:var(--panel);border-bottom:1px solid var(--line);opacity:0;transition:opacity .28s ease;pointer-events:none}
+  .plate.playing .pv{opacity:1}
+  @media (prefers-reduced-motion: reduce){ .plate .pv{display:none} }
   .cap{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 10px}
   .num{font:500 9px var(--mono);letter-spacing:.1em;color:var(--teal)}
   .cap b{display:block;font:500 13px/1.15 var(--sans);letter-spacing:-.01em}
@@ -87,22 +94,27 @@
   <div class="grid">
     <a class="plate" href="/surfaces/default/">
       <img src="/plugin/registry/thumbs/look-carved-stone.webp" alt="">
+      <video class="pv" muted loop playsinline preload="none" aria-hidden="true" data-src="assets/previews/default.mp4"></video>
       <span class="cap"><span class="num">01</span><span><b>Default</b><em>2 FX · CARVED STONE</em></span><span class="go">OPEN →</span></span>
     </a>
     <a class="plate" href="/surfaces/ember/">
       <img src="/plugin/registry/thumbs/look-ember.webp" alt="">
+      <video class="pv" muted loop playsinline preload="none" aria-hidden="true" data-src="assets/previews/ember.mp4"></video>
       <span class="cap"><span class="num">02</span><span><b>Ember</b><em>3 FX · EMBER</em></span><span class="go">OPEN →</span></span>
     </a>
     <a class="plate" href="/surfaces/paper-cut/">
       <img src="/plugin/registry/thumbs/look-paper-cut.webp" alt="">
+      <video class="pv" muted loop playsinline preload="none" aria-hidden="true" data-src="assets/previews/paper-cut.mp4"></video>
       <span class="cap"><span class="num">03</span><span><b>Paper cut</b><em>2 FX · PAPER CUT</em></span><span class="go">OPEN →</span></span>
     </a>
     <a class="plate" href="/surfaces/tide/">
       <img src="/plugin/registry/thumbs/look-tide-garden.webp" alt="">
+      <video class="pv" muted loop playsinline preload="none" aria-hidden="true" data-src="assets/previews/tide.mp4"></video>
       <span class="cap"><span class="num">04</span><span><b>Tide</b><em>4 FX · TIDE GARDEN</em></span><span class="go">OPEN →</span></span>
     </a>
     <a class="plate" href="/surfaces/film/">
       <img src="/plugin/registry/thumbs/look-gallery-scroll.webp" alt="">
+      <video class="pv" muted loop playsinline preload="none" aria-hidden="true" data-src="assets/previews/film.mp4"></video>
       <span class="cap"><span class="num">05</span><span><b>Film</b><em>3 FX · GALLERY SCROLL</em></span><span class="go">OPEN →</span></span>
     </a>
     <a class="plate" href="/studio/">
@@ -118,5 +130,6 @@
   <span class="r"><a href="/">MODDYS</a> <a href="/studio/">OPEN THE STUDIO</a></span>
 </footer>
 <script type="module" src="assets/gallery.js"></script>
+<script src="assets/previews.js" defer></script>
 </body>
 </html>
