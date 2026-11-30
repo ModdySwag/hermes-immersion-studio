@@ -73,8 +73,27 @@ changed 336k page pixels (max 21).
 - `node plugin/registry-build.mjs --check` — registry in sync (22 effects).
 - `node plugin/test-effects.mjs` — 19/19 pass.
 
-## Not deployed
+## DEPLOYED LIVE 2026-11-30 (owner: "go")
 
-Nothing was uploaded. Deploy set if approved: `kit/src/{relief-shaders.js,effects/relief.js}`,
-`studio/{studio.js,index.html}` + registry presets via the staged studio tree, the five
-`deploy/*-page` rebuilds, and the three gallery files (index, previews.js, backdrop.js).
+Uploaded in dependency order and sha-verified over HTTPS with a cache-buster (all == local):
+
+- kit: `kit/src/relief-shaders.js` 11,679 B `351ea684f97be1fe`; `kit/src/effects/relief.js`
+  8,074 B `32626d10a7abf2e2` (the live studio imports these directly).
+- studio: `studio.js` 81,742 B `f73ec260de69ab94`, index 32,750 B `0fb4e98bb3f76ac2`
+  (`studio.js?v=f73ec260`), registry + 10 look thumbs, index last.
+- pages (index last per page): default `scene.js` 566,558 B `3c70c90b0e57204c` / index 8,846 B
+  `ac4703f7fa0f605b`; ember 566,772 B `4acb0ea5329ebb05` / 8,734 B `85ec0e6a6010a63a`; paper-cut
+  560,499 B `e1cf3abe2af4a08b` / 8,740 B `b9ca50b7407bbf4d`; tide 659,495 B `9449d68626ec0a13` /
+  8,757 B `5b1e75487986a77b`; film 658,914 B `a205b6e7a24bd3c3` / 9,845 B `7358f830edcbaa38`.
+- gallery (last): `assets/backdrop.js` 757,582 B `9a542eae9a5e943e`, `assets/previews.js` 2,933 B
+  `bceaaaac8375c73c`, index 10,662 B `d9e3507d93661051`.
+
+Live behaviour proof at 1440x900: `/studio/` loads `studio.js?v=f73ec260`; Bas-relief wall shows
+`strength 1.00 · depth 1.30 · grain 1.00 · grainScale 2.40 · fit` with four enabled sliders; a
+slider input event moves `uPlasterScale` (5 → 5, reset 2.4). `/surfaces/default/` layer reads
+`uPlasterScale 2.4 / uTextureStrength 1`. `/surfaces/` loads `backdrop.js?v=9a542eae`, engine up,
+scale 2.4. 1:1 wall crops read as fine tooth, no seams or banding.
+
+Deploy tooling: `_probe/deploy-files.py` (new, targeted two-file push for live kit modules),
+`_probe/deploy-studio.py --apply`, `_probe/deploy-surface.py` per page, gallery last.
+
