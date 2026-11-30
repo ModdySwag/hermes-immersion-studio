@@ -18,7 +18,7 @@
     if (window.__backdropRequested) return;
     window.__backdropRequested = true;
     var s = document.createElement("script");
-    s.src = "assets/backdrop.js";
+    s.src = "assets/backdrop.js?v=9a542eae";
     s.defer = true;
     document.body.appendChild(s);
   }

@@ -13,7 +13,9 @@
       "params": {
         "relief-wall": {
           "strength": 1.0,
-          "depth": 1.3
+          "depth": 1.3,
+          "grain": 1,
+          "grainScale": 2.4
         },
         "bloom-split": {
           "threshold": 0.8,
@@ -38,7 +40,9 @@
       "params": {
         "relief-wall": {
           "strength": 1.1,
-          "depth": 1.5
+          "depth": 1.5,
+          "grain": 1,
+          "grainScale": 2.4
         },
         "fluid-ink": {
           "strength": 1.6,
@@ -68,7 +72,9 @@
       "params": {
         "relief-wall": {
           "strength": 1.0,
-          "depth": 1.2
+          "depth": 1.2,
+          "grain": 1,
+          "grainScale": 2.4
         },
         "fluid-ink": {
           "strength": 1.2,
@@ -98,7 +104,9 @@
       "params": {
         "relief-wall": {
           "strength": 0.8,
-          "depth": 1.1
+          "depth": 1.1,
+          "grain": 1,
+          "grainScale": 2.4
         },
         "bloom-split": {
           "threshold": 0.55,
@@ -123,7 +131,9 @@
       "params": {
         "relief-wall": {
           "strength": 1.8,
-          "depth": 2.0
+          "depth": 2.0,
+          "grain": 1,
+          "grainScale": 2.4
         },
         "media-dissolve": {
           "desaturate": 0.35
@@ -150,7 +160,9 @@
         },
         "relief-wall": {
           "strength": 0.9,
-          "depth": 1.2
+          "depth": 1.2,
+          "grain": 1,
+          "grainScale": 2.4
         },
         "media-dissolve": {
           "desaturate": 0.6
@@ -178,7 +190,9 @@
       "params": {
         "relief-wall": {
           "strength": 0.9,
-          "depth": 1.1
+          "depth": 1.1,
+          "grain": 1,
+          "grainScale": 2.4
         },
         "matcap-rocks": {
           "rocks": 7,
@@ -217,7 +231,9 @@
       "params": {
         "relief-wall": {
           "strength": 0.85,
-          "depth": 1.2
+          "depth": 1.2,
+          "grain": 1,
+          "grainScale": 2.4
         },
         "dust-motes": {
           "count": 760,
@@ -249,7 +265,9 @@
       "params": {
         "relief-wall": {
           "strength": 0.95,
-          "depth": 1.25
+          "depth": 1.25,
+          "grain": 1,
+          "grainScale": 2.4
         },
         "foliage-wind": {
           "count": 10,

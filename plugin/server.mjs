@@ -398,6 +398,8 @@ function sceneSource(list, opts) {
     lines.push(`  reliefLayer = relief;`);
     lines.push(`  if (P('relief-wall','strength',null) != null) relief.uniforms.uExtrudeStrength.value = P('relief-wall','strength',1);`);
     lines.push(`  if (P('relief-wall','depth',null) != null) relief.uniforms.uDepth.value = P('relief-wall','depth',1.3);`);
+    lines.push(`  if (P('relief-wall','grain',null) != null && relief.setGrain) relief.setGrain(P('relief-wall','grain',1));`);
+    lines.push(`  if (P('relief-wall','grainScale',null) != null && relief.setGrainScale) relief.setGrainScale(P('relief-wall','grainScale',2.4));`);
     lines.push(`  engine.add(relief);`);
   }
   if (want.has('media-dissolve')) {

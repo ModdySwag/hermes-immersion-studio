@@ -15,7 +15,7 @@ const black1x1 = () => {
  * ReliefLayer — a flat plate that extrudes where the pointer's flow lives.
  * Needs an art pack from packer/pack.py: packed_01/02 + height.png + meta.json.
  */
-export async function createRelief(engine, flowmap, { pack, plaster, fit = 'cover', depthScale = 0.5 }) {
+export async function createRelief(engine, flowmap, { pack, plaster, fit = 'cover', depthScale = 0.5, grain = 1, grainScale = 2.4 }) {
   const loader = new THREE.TextureLoader();
   const base = `${pack}/`;
   const meta = await (await fetch(`${base}meta.json`)).json();
@@ -29,6 +29,10 @@ export async function createRelief(engine, flowmap, { pack, plaster, fit = 'cove
   };
   const [bake1, bake2, height] = await Promise.all([tex(meta.packed01), tex(meta.packed02), tex(meta.heightmap || 'height.png')]);
 
+  // Clamp once: the shader divides by this, and a 0 from a stored project
+  // would blank the wall.
+  const grainScale0 = Math.max(0.5, Math.min(24, Number(grainScale) || 2.4));
+  const grain0 = Math.max(0, Math.min(1, Number.isFinite(+grain) ? +grain : 1));
   const uPlate = { value: meta.plate || PLATE };
   // One 1×1 black sampler owned by this layer; setInk(null) reuses it, so a
   // chip toggle never leaves a texture behind.
@@ -66,7 +70,8 @@ export async function createRelief(engine, flowmap, { pack, plaster, fit = 'cove
       depthWrite: false,
       uniforms: {
         tPlaster: { value: plaster },
-        uTextureStrength: { value: 1 },
+        uPlasterScale: { value: grainScale0 },
+        uTextureStrength: { value: grain0 },
         uGradientStrength: { value: 0.17 },
         uPlate,
         uNight,
@@ -91,6 +96,7 @@ export async function createRelief(engine, flowmap, { pack, plaster, fit = 'cove
     tBake2: { value: bake2 },
     tHeight: { value: height },
     tPlaster: { value: plaster },
+    uPlasterScale: { value: grainScale0 },
     // Null samplers are undefined behaviour in WebGL — bind a 1×1 black texture
     // and gate with uDyeStrength (0 until setInk is called).
     tDye: { value: black },
@@ -99,7 +105,7 @@ export async function createRelief(engine, flowmap, { pack, plaster, fit = 'cove
     uNight,
     uNightCurve,
     uNightTint,
-    uTextureStrength: { value: 1 },
+    uTextureStrength: { value: grain0 },
     uGradientStrength: { value: 0.17 },
     uBrightnessFactor: { value: 0.6 },
     uBrightnessOffset: { value: 0.4 },
@@ -188,6 +194,22 @@ export async function createRelief(engine, flowmap, { pack, plaster, fit = 'cove
     const c = Math.max(-1, Math.min(1, Number(v) || 0));
     uniforms.uScroll.value = c;
   };
+  // Plaster variability, live: grain is how much of the plaster texture shows
+  // (0 = bare plate), grainScale is the tiling divisor (big = coarse blobs,
+  // small = fine tooth). Both drive the wash behind the plate in step.
+  const setGrain = (v) => {
+    const g = Math.max(0, Math.min(1, Number(v)));
+    uniforms.uTextureStrength.value = g;
+    bg.material.uniforms.uTextureStrength.value = g;
+  };
+  const setGrainScale = (v) => {
+    const s = Math.max(0.5, Math.min(24, Number(v) || 10));
+    uniforms.uPlasterScale.value = s;
+    bg.material.uniforms.uPlasterScale.value = s;
+  };
+  layer.setGrain = setGrain;
+  layer.setGrainScale = setGrainScale;
+
   layer.destroy = () => {
     engine.world.remove(bg);
     engine.world.remove(mesh);

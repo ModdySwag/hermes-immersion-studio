@@ -346,7 +346,7 @@ const unb64url = (s) => decodeURIComponent(escape(atob(s.replace(/-/g, '+').repl
 // else is construction-time only — instance counts and spreads — and the
 // inspector marks it "rebuild" instead of offering a dead slider.
 const LIVE_PARAMS = {
-  'relief-wall': ['strength', 'depth'],
+  'relief-wall': ['strength', 'depth', 'grain', 'grainScale'],
   'media-dissolve': ['desaturate'],
   'bloom-split': ['bloom', 'threshold', 'split'],
   'fluid-ink': ['strength', 'radius', 'opacity'],
@@ -783,6 +783,7 @@ const GROUP_OF = {
   spin: 'Motion', wave: 'Motion', ripple: 'Motion', ease: 'Motion', duration: 'Motion',
   progress: 'Motion', idle: 'Motion', explode: 'Motion',
   tint: 'Material', grade: 'Material', shade: 'Material', opacity: 'Material', contrast: 'Material',
+  grain: 'Material', grainScale: 'Material',
   bloom: 'Material', threshold: 'Material', split: 'Material', hue: 'Material', desaturate: 'Material',
   warmCool: 'Material', inkLift: 'Material', caustics: 'Material', night: 'Material', gain: 'Material',
   amount: 'Material', strength: 'Material', depth: 'Material', relief: 'Material', thickness: 'Material',
@@ -967,6 +968,8 @@ function applyParam(id, key, v) {
     if (!l) return;
     if (key === 'strength') l.uniforms.uExtrudeStrength.value = v;
     if (key === 'depth') l.uniforms.uDepth.value = v;
+    if (key === 'grain' && l.setGrain) l.setGrain(v);
+    if (key === 'grainScale' && l.setGrainScale) l.setGrainScale(v);
   }
   if (id === 'media-dissolve') {
     const l = state.layers['media-dissolve'];

@@ -52,6 +52,7 @@ uniform sampler2D tFlow;
 uniform sampler2D tBake1;   // levels 3,4,5 in b,g,r
 uniform sampler2D tBake2;   // levels 0,1,2 in b,g,r
 uniform sampler2D tPlaster;
+uniform float uPlasterScale;   // object-space tiling divisor: big = coarse blobs, small = fine tooth
 
 uniform float uTextureStrength;
 uniform float uGradientStrength;
@@ -157,7 +158,10 @@ void main() {
   vec3 color = vec3(o);
 
   // Plaster grain lives in object space, so it stays put while the plate extrudes.
-  vec2 uvPlaster = vPos.xy / 10.0;
+  // uPlasterScale is the tiling divisor: 10 was eight screen pixels per texel on
+  // an 819 px stage (the texture's own blobs enlarged into coarse mottling);
+  // ~2.4 reads as a fine plaster tooth at the same size.
+  vec2 uvPlaster = vPos.xy / uPlasterScale;
   float plaster = texture2D(tPlaster, uvPlaster).g;
   color = mix(color, color * plaster, uTextureStrength);
 
@@ -312,6 +316,7 @@ void main() {
 export const bgFrag = /* glsl */ `
 precision highp float;
 uniform sampler2D tPlaster;
+uniform float uPlasterScale;   // object-space tiling divisor: big = coarse blobs, small = fine tooth
 uniform float uTextureStrength;
 uniform float uGradientStrength;
 uniform float uPlate;
@@ -328,7 +333,9 @@ highp float rand(const in vec2 uv) {
 
 void main() {
   vec3 color = vec3(uPlate);
-  float plaster = texture2D(tPlaster, vUv).g;
+  // The plate reads the plaster at vPos / uPlasterScale; the wash behind it
+  // must sample at the same frequency or a contain-fit edge shows two grains.
+  float plaster = texture2D(tPlaster, vUv * (10.0 / uPlasterScale)).g;
   color = mix(color, color * plaster, uTextureStrength);
 
   vec2 uv = vUv + rand(vUv) * 0.01;
