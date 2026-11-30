@@ -28,7 +28,7 @@ python3 -m http.server 8899   # Linux/macOS; on Windows use: python -m http.serv
 
 Open <http://127.0.0.1:8899/studio/>.
 
-Both packages are on npm: `npm install immersive-kit design-effects-mcp`. The [v1.0.0 release](https://github.com/ModdySwag/hermes-immersion-studio/releases/tag/v1.0.0) also ships the same tarballs if you prefer files.
+Both packages are on npm at 0.1.0: `npm install immersive-kit design-effects-mcp`. The [v1.0.1 release](https://github.com/ModdySwag/hermes-immersion-studio/releases/tag/v1.0.1) ships **0.1.1** tarballs packed from this tree — newer than the npm 0.1.0 packages, including the finish/surfaces styles and the rebuilt kit bundle.
 
 The studio previews and tunes without a backend. Building, opening a build, downloading a `.zip`, dropping art and saving a look need the local API, in a second terminal:
 
