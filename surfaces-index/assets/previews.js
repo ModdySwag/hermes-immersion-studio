@@ -1,56 +1,85 @@
-/* Hover previews — a short silent loop of the surface itself, laid over its still.
-   Only where a pointer can hover and motion is allowed. The still underneath is
-   already correct, so a missing clip or a refused play costs nothing: the video
-   fades in only once it is actually playing. */
+/* Motion control + hover previews.
+   Motion is off by default under prefers-reduced-motion; an explicit choice is
+   remembered and wins. When on: the carved bird relief loads (once, on demand)
+   and the plate previews play on hover/focus. When off: no WebGL bundle, no
+   video requests — the page keeps its still carving. */
 (function () {
   "use strict";
+  var root = document.documentElement;
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   var hover = window.matchMedia("(hover: hover)");
   var saveData = navigator.connection && navigator.connection.saveData;
-  var plates = [].slice.call(document.querySelectorAll(".plate"));
+  var btn = document.getElementById("motion");
+  var stored = null;
+  try { stored = localStorage.getItem("moddys.motion"); } catch (e) {}
+  var canPlay = hover.matches && !saveData;
 
-  function videoOf(plate) { return plate.querySelector("video.pv"); }
-  function stop(plate) {
-    plate.classList.remove("playing");
-    var v = videoOf(plate);
+  function loadBackdrop() {
+    if (window.__backdropRequested) return;
+    window.__backdropRequested = true;
+    var s = document.createElement("script");
+    s.src = "assets/backdrop.js";
+    s.defer = true;
+    document.body.appendChild(s);
+  }
+
+  function set(on, persist) {
+    root.classList.toggle("motion-on", on);
+    if (btn) {
+      btn.setAttribute("aria-pressed", String(on));
+      btn.textContent = on ? "MOTION ON" : "MOTION OFF";
+    }
+    if (persist) {
+      try { localStorage.setItem("moddys.motion", on ? "on" : "off"); } catch (e) {}
+    }
+    document.dispatchEvent(new CustomEvent("motionchange", { detail: { on: on } }));
+    if (on) loadBackdrop();
+  }
+
+  set(stored ? stored === "on" : !reduce.matches && !saveData, false);
+  if (btn) {
+    btn.addEventListener("click", function () {
+      set(!root.classList.contains("motion-on"), true);
+    });
+  }
+
+  /* plate previews */
+  var plates = [].slice.call(document.querySelectorAll(".plate"));
+  function videoOf(p) { return p.querySelector("video.pv"); }
+  function stop(p) {
+    p.classList.remove("playing");
+    var v = videoOf(p);
     if (v) { try { v.pause(); } catch (e) {} }
   }
   function stopAll() { plates.forEach(stop); }
 
-  if (reduce.matches || !hover.matches || saveData) return;
-
-  plates.forEach(function (plate) {
-    var v = videoOf(plate);
+  plates.forEach(function (p) {
+    var v = videoOf(p);
     if (!v) return;
     var loaded = false;
     var active = false;
-
     function start() {
-      if (active) return;
+      if (!canPlay || !root.classList.contains("motion-on") || active) return;
       active = true;
       if (!loaded) {
         v.src = v.getAttribute("data-src");
         loaded = true;
       }
-      plate.classList.add("playing");
-      var p = v.play();
-      if (p && p.then) p.catch(function () { plate.classList.remove("playing"); });
+      p.classList.add("playing");
+      var pr = v.play();
+      if (pr && pr.then) pr.catch(function () { p.classList.remove("playing"); });
     }
-    function leave() {
-      active = false;
-      stop(plate);
-    }
-
-    plate.addEventListener("pointerenter", start);
-    plate.addEventListener("pointerleave", leave);
-    plate.addEventListener("focus", start);
-    plate.addEventListener("blur", leave);
+    function leave() { active = false; stop(p); }
+    p.addEventListener("pointerenter", start);
+    p.addEventListener("pointerleave", leave);
+    p.addEventListener("focus", start);
+    p.addEventListener("blur", leave);
   });
 
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) stopAll();
   });
-  if (reduce.addEventListener) {
-    reduce.addEventListener("change", function (e) { if (e.matches) stopAll(); });
-  }
+  document.addEventListener("motionchange", function (e) {
+    if (!e.detail.on) stopAll();
+  });
 })();

@@ -14,6 +14,21 @@
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
   body{min-height:100vh;display:flex;flex-direction:column}
+  /* Palette the relief reads (kit/src/core/tokens.js). Follows the finish. */
+  :root{--fx-surface:#0B0C0E;--fx-ink:#F1EFE9;--fx-accent:#FFB454;--fx-cool:#7DFF9E}
+  :root[data-finish="paper"]{--fx-surface:#F2EEE3;--fx-ink:#17150F;--fx-accent:#B8860B;--fx-cool:#2E7D4E}
+  /* The bird-and-flower relief: a live carved wall when Motion is on, a quiet
+     still of the same carving when it is off (the default under reduced motion). */
+  #backdrop{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:none;pointer-events:none;background:var(--ground)}
+  html.motion-on #backdrop{display:block}
+  body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:url(assets/birds.webp) center/cover no-repeat;opacity:.12;filter:grayscale(1)}
+  :root[data-finish="paper"] body::before{opacity:.3}
+  html.motion-on body::before{display:none}
+  header.mast{position:relative;z-index:3}
+  main,footer{position:relative;z-index:1}
+  .btn[aria-pressed="true"]{border-color:var(--teal);color:var(--teal)}
+  @media (max-width:760px){ #motion{display:none} }
   .mast{display:flex;align-items:center;gap:16px;height:64px;padding:0 20px;background-color:var(--panel);border-bottom:1px solid var(--line2)}
   .brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none}
   .mark{width:26px;height:26px;background:var(--ink);color:var(--ground);font:800 14px/26px var(--sans);text-align:center}
@@ -69,10 +84,12 @@
 </style>
 </head>
 <body>
+<canvas id="backdrop" aria-hidden="true"></canvas>
 <header class="mast">
   <a class="brand" href="/" aria-label="MODDYS — front door"><span class="mark">M</span><div><b>MODDYS</b><em>IMMERSIVE SURFACES</em></div></a>
   <div class="crumb"><span>MODDYS</span><i>/</i><b>SURFACES</b><i>·</i><span>5 DEMOS</span></div>
   <div class="acts">
+    <button class="btn" id="motion" type="button" aria-pressed="false" title="Animate the carved backdrop and the plate previews">MOTION OFF</button>
     <details class="finish" id="finish">
       <summary aria-label="Finish"><i class="fsw" aria-hidden="true"></i><span data-finish-name>GRAPHITE</span><i class="fcar" aria-hidden="true"></i></summary>
       <div class="fpanel" role="group" aria-label="Finish">
