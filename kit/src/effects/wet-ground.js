@@ -16,7 +16,8 @@ import { readTokens } from '../core/tokens.js';
  * drags inject volume-conserving Mexican-hat impulses; the auto-rain option
  * seeds the same impulses from the sky.
  */
-const SIM = 512;
+const SIM_W = 720;
+const SIM_H = 450;
 const SLOTS = 8;
 
 export function createWetGround(engine, {
@@ -42,7 +43,9 @@ export function createWetGround(engine, {
   const hasMask = !!mask;
   const maskTex = mask || null;
 
+  const useFloat = !!engine.renderer.extensions.get('EXT_color_buffer_float');
   const rtOpts = {
+    type: useFloat ? THREE.HalfFloatType : THREE.UnsignedByteType,
     minFilter: THREE.LinearFilter,
     magFilter: THREE.LinearFilter,
     wrapS: THREE.ClampToEdgeWrapping,
@@ -50,8 +53,8 @@ export function createWetGround(engine, {
     depthBuffer: false,
     stencilBuffer: false,
   };
-  let rtA = new THREE.WebGLRenderTarget(SIM, SIM, rtOpts);
-  let rtB = new THREE.WebGLRenderTarget(SIM, SIM, rtOpts);
+  let rtA = new THREE.WebGLRenderTarget(SIM_W, SIM_H, rtOpts);
+  let rtB = new THREE.WebGLRenderTarget(SIM_W, SIM_H, rtOpts);
 
   const white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
   white.needsUpdate = true;
@@ -62,10 +65,11 @@ export function createWetGround(engine, {
 
   const simUniforms = {
     uPrev: { value: null },
-    uTexel: { value: new THREE.Vector2(1 / SIM, 1 / SIM) },
-    uDamp: { value: 0.035 },
-    uWaveX: { value: 0.24 },
-    uWaveY: { value: 0.19 },
+    uTexel: { value: new THREE.Vector2(1 / SIM_W, 1 / SIM_H) },
+    uEncoded: { value: useFloat ? 0 : 1 },
+    uDamp: { value: 0.014 },
+    uWaveX: { value: 0.30 },
+    uWaveY: { value: 0.30 },
     uMask: { value: maskTex || white },
     uHasMask: { value: hasMask ? 1 : 0 },
     uSplashes: { value: splashes },
@@ -85,12 +89,13 @@ export function createWetGround(engine, {
       uniform float uDamp;
       uniform float uWaveX;
       uniform float uWaveY;
+      uniform float uEncoded;
       uniform vec4 uSplashes[${SLOTS}];
       uniform int uSplashCount;
       uniform float uClear;
 
-      float decodeH(float v) { return (v - 0.5) * 2.0; }
-      float encodeH(float h) { return clamp(0.5 + 0.5 * clamp(h, -1.0, 1.0), 0.0, 1.0); }
+      float decodeH(float v) { return mix(v, (v - 0.5) * 2.0, uEncoded); }
+      float encodeH(float h) { return mix(clamp(h, -1.0, 1.0), 0.5 + 0.5 * clamp(h, -1.0, 1.0), uEncoded); }
 
       void main() {
         if (uClear > 0.5) {
@@ -189,7 +194,8 @@ export function createWetGround(engine, {
     tMask: { value: maskTex || white },
     uHasMask: { value: hasMask ? 1 : 0 },
     uRes: { value: new THREE.Vector2(1, 1) },
-    uTexel: { value: new THREE.Vector2(1 / SIM, 1 / SIM) },
+    uTexel: { value: new THREE.Vector2(1 / SIM_W, 1 / SIM_H) },
+    uEncoded: { value: useFloat ? 0 : 1 },
     uCoverage: { value: coverage },
     uWaves: { value: waves },
     uReflection: { value: reflection },
@@ -218,6 +224,7 @@ export function createWetGround(engine, {
       uniform vec2 uTexel;
       uniform float uCoverage;
       uniform float uWaves;
+      uniform float uEncoded;
       uniform float uReflection;
       uniform float uRain;
       uniform float uReflectOn;
@@ -229,7 +236,7 @@ export function createWetGround(engine, {
       uniform vec3 uCool;
       uniform vec3 uWarm;
 
-      float decodeH(float v) { return (v - 0.5) * 2.0; }
+      float decodeH(float v) { return mix(v, (v - 0.5) * 2.0, uEncoded); }
       float hs(vec2 uv) { return decodeH(texture2D(tState, clamp(uv, 0.0, 1.0)).r); }
 
       void main() {
@@ -246,7 +253,7 @@ export function createWetGround(engine, {
           band *= 0.86 + 0.14 * n;
           band = clamp(band, 0.0, 1.0);
         }
-        if (band < 0.012) discard;
+        if (band < 0.002) discard;
 
         vec2 tex = uTexel * clamp(uSoft, 0.4, 3.0);
         vec2 dx = vec2(tex.x, 0.0);
@@ -269,7 +276,7 @@ export function createWetGround(engine, {
         float slope = length(grad);
 
         // A sharp-ish grazing offset: 1.2-4 px at 1440.
-        vec2 disp = clamp(grad * vec2(0.028, 0.018) * uWaves, vec2(-0.0035), vec2(0.0035));
+        vec2 disp = clamp(grad * vec2(0.20, 0.14) * uWaves, vec2(-0.004), vec2(0.004));
         vec2 rUv = clamp(vUv + disp * band, vec2(0.002), vec2(0.998));
 
         vec3 base = texture2D(tScene, vUv).rgb;
@@ -310,7 +317,7 @@ export function createWetGround(engine, {
   let autoSplashOn = !!autoSplash;
   let pointerUv = new THREE.Vector2(0.5, 0.5);
 
-  function splash(uv, strength = 0.7, radius = 0.035) {
+  function splash(uv, strength = 0.5, radius = 0.012) {
     const s = splashes[splashHead % SLOTS];
     s.set(uv.x, uv.y, radius, strength);
     splashHead += 1;
@@ -328,7 +335,7 @@ export function createWetGround(engine, {
       pointerUv.set(uv.x, 1 - uv.y);
     },
     pointerDown(uv) {
-      splash(uv, reduced ? 0.45 : 0.9, 0.03 + Math.random() * 0.02);
+      splash(uv, reduced ? 0.3 : 0.55, 0.010 + Math.random() * 0.004);
     },
     update(dt, time) {
       compositeUniforms.uTime.value = time;
@@ -343,7 +350,7 @@ export function createWetGround(engine, {
           splash(
             { x: Math.random(), y: Math.random() * horizon },
             (0.14 + Math.random() * 0.24) * splashStrength,
-            0.035 + Math.random() * 0.040
+            0.010 + Math.random() * 0.004
           );
         }
       }
