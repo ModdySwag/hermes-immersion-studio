@@ -34,6 +34,7 @@ const ALL_EFFECTS = [
   'relief-wall', 'media-dissolve', 'fireflies', 'bloom-split', 'fluid-ink', 'fish-ink',
   'matcap-rocks', 'glb-card', 'water-ripples', 'fast-scroll-extrude', 'dust-motes',
   'page-transition', 'foliage-wind', 'footer-scene', 'msdf-title', 'video-bulge',
+  'candle-glow', 'candle-relight', 'steam-plume',
 ];
 // --only=id[,id] narrows a deliberate re-baseline to the modules whose art or
 // shader actually changed, so one texture swap cannot silently refresh the rest.
@@ -47,6 +48,14 @@ const OPTS = {
   // Time-based reveal: pin it complete so the baseline is the finished title.
   'msdf-title': { 'msdf-title.progress': 1 },
   'video-bulge': { 'video-bulge.progress': 1, 'video-bulge.still': 1 },
+  // The light/atmosphere chips are invisible on the pale default. Their clocks
+  // are pinned by the harness, so the t=0 frame is still deterministic.
+  'candle-glow': { tokens: { '--fx-surface': '#101821', '--fx-accent': '#ffcf8a' }, 'candle-glow.intensity': 1.4 },
+  'candle-relight': { tokens: { '--fx-surface': '#0b0d10', '--fx-ink': '#d8c7a8', '--fx-accent': '#ffcf8a' } },
+  'steam-plume': {
+    tokens: { '--fx-surface': '#0b0d10', '--fx-ink': '#d8c7a8', '--fx-accent': '#ffcf8a' },
+    'steam-plume.opacity': 0.7,
+  },
 };
 const EDGE = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find((p) => fs.existsSync(p));
 if (!EDGE) {
