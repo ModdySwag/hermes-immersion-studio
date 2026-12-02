@@ -22,6 +22,7 @@ import { createNightRain } from '../kit/src/effects/night-rain.js';
 import { createWetGround } from '../kit/src/effects/wet-ground.js';
 import { createAmbience } from '../kit/src/effects/ambience.js';
 import { createCandleGlow } from '../kit/src/effects/candle-glow.js';
+import { createCandleRelight } from '../kit/src/effects/candle-relight.js';
 import { createLoader } from '../kit/src/ui/loader.js';
 import { createTitle } from '../kit/src/ui/title.js';
 import { createChapters } from '../kit/src/ui/chapters.js';
@@ -380,6 +381,7 @@ const LIVE_PARAMS = {
   'wet-ground': ['coverage', 'waves', 'reflection', 'reflections', 'rain', 'autoSplash', 'darkness', 'glint', 'softness', 'opacity', 'splash'],
   'ambience': ['rain', 'hum', 'drips', 'volume', 'wind', 'thunder', 'thunderOn', 'space', 'pan', 'brightness'],
   'candle-glow': ['intensity', 'x', 'y', 'radius', 'flicker', 'speed', 'warmth'],
+  'candle-relight': ['lightX', 'lightY', 'lightZ', 'intensity', 'shadow', 'relief', 'flicker', 'speed', 'roughness', 'ambient'],
   'loader-bar': ['hue', 'drift'],
   'title-thickness': ['minWght', 'maxWght', 'reach'],
   'page-transition': ['noiseScale', 'feather', 'uiSmear', 'angle'],
@@ -429,6 +431,7 @@ async function addEffect(id) {
     else if (id === 'wet-ground') layer = createWetGround(engine, { noise, ...P0 });
     else if (id === 'ambience') layer = createAmbience(engine, { ...P0 });
     else if (id === 'candle-glow') layer = createCandleGlow(engine, { ...P0 });
+    else if (id === 'candle-relight') layer = await createCandleRelight(engine, { pack: state.pack, ...P0 });
     else if (id === 'foliage-wind') {
       const foliageAtlas = await loader.loadAsync('/kit/assets/foliage/atlas.png');
       foliageAtlas.colorSpace = THREE.NoColorSpace;
@@ -1207,6 +1210,31 @@ function applyParam(id, key, v) {
     if (key === 'space') l.setSpace(v);
     if (key === 'pan') l.setPan(v);
     if (key === 'brightness') l.setBrightness(v);
+  }
+  if (id === 'candle-glow') {
+    const l = state.layers['candle-glow'];
+    if (!l) return;
+    if (key === 'intensity') l.setIntensity(v);
+    if (key === 'x') l.setX(v);
+    if (key === 'y') l.setY(v);
+    if (key === 'radius') l.setRadius(v);
+    if (key === 'flicker') l.setFlicker(v);
+    if (key === 'speed') l.setSpeed(v);
+    if (key === 'warmth') l.setWarmth(v);
+  }
+  if (id === 'candle-relight') {
+    const l = state.layers['candle-relight'];
+    if (!l) return;
+    if (key === 'lightX') l.setLightX(v);
+    if (key === 'lightY') l.setLightY(v);
+    if (key === 'lightZ') l.setLightZ(v);
+    if (key === 'intensity') l.setIntensity(v);
+    if (key === 'shadow') l.setShadow(v);
+    if (key === 'relief') l.setRelief(v);
+    if (key === 'flicker') l.setFlicker(v);
+    if (key === 'speed') l.setSpeed(v);
+    if (key === 'roughness') l.setRoughness(v);
+    if (key === 'ambient') l.setAmbient(v);
   }
   if (id === 'loader-bar') {
     const l = state.layers['loader-bar'];

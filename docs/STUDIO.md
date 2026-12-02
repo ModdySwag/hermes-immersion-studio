@@ -36,7 +36,7 @@ Ember and Wet ink share a stack and differ in palette and parameters; Tide garde
 
 ## Chips
 
-The palette lists 24 chips: 20 scene modules, `bloom-split`, and three DOM components (`loader-bar`, `chapter-numbers`, `title-thickness`). Two of the 26 catalogue entries are deliberately not chips: `flowmap` is the pointer field every scene always runs, and `packer` is an offline tool.
+The palette lists 25 chips: 22 scene modules, `bloom-split`, and three DOM components (`loader-bar`, `chapter-numbers`, `title-thickness`). Two of the 27 catalogue entries are deliberately not chips: `flowmap` is the pointer field every scene always runs, and `packer` is an offline tool.
 
 - Click a chip to add it, click again to remove it. Removing a layer releases its DOM nodes and listeners.
 - The filter box matches an effect's name and its tags.

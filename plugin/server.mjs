@@ -162,7 +162,7 @@ const TOOLS = [
   },
   {
     name: 'pack_art',
-    description: 'Run the six-level bake on an image: writes packed_01/02.webp, height.png, meta.json.',
+    description: 'Run the six-level bake on an image: writes packed_01/02.webp, height.png, albedo.webp, depth.png, normal.png, meta.json.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -300,7 +300,7 @@ function findEffect(id) {
 }
 
 function sceneSource(list, opts) {
-  const BASE = ['relief-wall', 'media-dissolve', 'fireflies'];
+  const BASE = ['relief-wall', 'candle-relight', 'media-dissolve', 'fireflies'];
   const list2 = list.some((id) => BASE.includes(id)) ? list : ['relief-wall', ...list];
   if (list2.length !== list.length) list = list2;
   const want = new Set(list);
@@ -330,6 +330,7 @@ function sceneSource(list, opts) {
   if (want.has('wet-ground')) lines.push(`import { createWetGround } from '../kit/effects/wet-ground.js';`);
   if (want.has('ambience')) lines.push(`import { createAmbience } from '../kit/effects/ambience.js';`);
   if (want.has('candle-glow')) lines.push(`import { createCandleGlow } from '../kit/effects/candle-glow.js';`);
+  if (want.has('candle-relight')) lines.push(`import { createCandleRelight } from '../kit/effects/candle-relight.js';`);
   // DOM components ship with the page, not the scene: no extra WebGL context.
   if (want.has('loader-bar')) lines.push(`import { createLoader } from '../kit/ui/loader.js';`);
   if (want.has('title-thickness')) lines.push(`import { createTitle } from '../kit/ui/title.js';`);
@@ -609,6 +610,25 @@ function sceneSource(list, opts) {
     lines.push(`  });`);
     lines.push(`  engine.add(candle);`);
     lines.push(`  window.__candle = candle;`);
+  }
+  if (want.has('candle-relight')) {
+    // A surface, not an overlay: it draws the pack's albedo and lights it. The
+    // generated project always lands its pack under assets/packs/<name>.
+    lines.push(`  const relight = await createCandleRelight(engine, {`);
+    lines.push(`    pack: PACK,`);
+    lines.push(`    lightX: P('candle-relight','lightX',0.38),`);
+    lines.push(`    lightY: P('candle-relight','lightY',0.32),`);
+    lines.push(`    lightZ: P('candle-relight','lightZ',0.18),`);
+    lines.push(`    intensity: P('candle-relight','intensity',1.8),`);
+    lines.push(`    shadow: P('candle-relight','shadow',1.1),`);
+    lines.push(`    relief: P('candle-relight','relief',1),`);
+    lines.push(`    flicker: P('candle-relight','flicker',0.6),`);
+    lines.push(`    speed: P('candle-relight','speed',1),`);
+    lines.push(`    roughness: P('candle-relight','roughness',0.65),`);
+    lines.push(`    ambient: P('candle-relight','ambient',0.12),`);
+    lines.push(`  });`);
+    lines.push(`  engine.add(relight);`);
+    lines.push(`  window.__relight = relight;`);
   }
   if (want.has('ambience')) {
     lines.push(`  const ambience = createAmbience(engine, {`);
@@ -1466,7 +1486,7 @@ function buildDocs(outDir, withDemos) {
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hermes Web Design Immersion Studio — catalogue</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f6f6f'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23dfe3df'/%3E%3C/svg%3E"><link rel="stylesheet" href="style.css"></head><body><main id="content">
 <header><h1>Hermes Web Design Immersion Studio</h1>
-<p class="lede">${list.length} primitives studied: ${count('built')} built — 20 studio modules (17 scene + 3 DOM), plus the flowmap core and the packer tool — and ${count('recipe')} documented as recipes. Every module a still can show has a live demo; scroll-dolly is a camera input, proven in the chaptered template and by its uniform probe. Palette comes from the page tokens, not from the module.</p></header>
+<p class="lede">${list.length} primitives studied: ${count('built')} built — 25 studio modules (22 scene + 3 DOM), plus the flowmap core and the packer tool — and ${count('recipe')} documented as recipes. Every module a still can show has a live demo; scroll-dolly is a camera input, proven in the chaptered template and by its uniform probe. Palette comes from the page tokens, not from the module.</p></header>
 <p class="meta">${count('built')} built · ${count('recipe')} recipes · order is authored in <code>plugin/effects/&lt;id&gt;/meta.json</code> · <a href="looks.html">all looks →</a></p>
 <div class="grid">
 ${cards}
@@ -1692,6 +1712,7 @@ function handle(name, args) {
       if (/createWetGround\(/.test(src)) stack.push('wet-ground');
       if (/createAmbience\(/.test(src)) stack.push('ambience');
       if (/createCandleGlow\(/.test(src)) stack.push('candle-glow');
+      if (/createCandleRelight\(/.test(src)) stack.push('candle-relight');
       if (/createFoliage\(/.test(src)) stack.push('foliage-wind');
       if (/createPageTransition\(/.test(src)) stack.push('page-transition');
       // DOM components have no scene layer, but they are still part of what the
@@ -2295,7 +2316,7 @@ function guideText() {
   return `# design-effects
 
 ${all.length} primitives: ${built} built, ${recipes.length} recipes (${recipes.join(', ')}).
-20 studio modules (17 scene + 3 DOM) + the flowmap core + the packer tool = ${built} built;
+25 studio modules (22 scene + 3 DOM) + the flowmap core + the packer tool = ${built} built;
 19 have a standalone demo (scroll-dolly is a camera input).
 
 ## Tool loop

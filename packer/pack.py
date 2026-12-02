@@ -9,7 +9,13 @@ Output (all in --out):
     packed_01.webp   levels 5,4,3 packed into R,G,B   (= material.map)
     packed_02.webp   levels 2,1,0 packed into R,G,B   (= material.emissiveMap)
     height.png       8-bit height map for vertex displacement
-    meta.json        size, aspect, depth, plate colour
+    albedo.webp      the gained source colour, for the candle-relight pass
+    depth.png        8-bit depth proxy (v1: low-frequency luminance + chisel)
+    normal.png       tangent-space normal map (RGB, +G up)
+    meta.json        size, aspect, depth, plate colour, relight maps
+
+Pass --relight-only to add the three relight maps to a pack that already
+exists (it reads height.png back and leaves packed_01/02 untouched).
 
 The shader blends level0 -> level5 as the pointer's flow value rises, so the
 six levels must ramp from "flat plate" (level0) to "full carving" (level5).
@@ -152,7 +158,55 @@ def build_levels(rgb, args):
         level = (plate_out + (art - plate_out) * ramp) * lit
         levels.append(np.clip(level, 0.0, 1.0))
 
-    return levels, height, plate_out, gain
+    return levels, height, plate_out, gain, art
+
+
+def build_relight(rgb, height, args):
+    """Depth + tangent-space normals for the candle-relight pass.
+
+    The packer has no monocular depth model, so depth v1 is a low-frequency
+    luminance proxy blended with the chisel height: the photograph's large
+    shading supplies the object's volume, the high-pass height keeps the tool
+    marks. A real depth source can replace this field without touching the
+    shader (the maps keep the same names and ranges).
+    """
+    luma = rgb @ np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
+    low_r = max(6.0, min(rgb.shape[:2]) * args.relight_scale)
+    low = normalise(gaussian(luma, low_r), 0.5, 99.5)
+    depth = np.clip(0.72 * low + 0.28 * height, 0.0, 1.0)
+
+    dx, dy = sobel(depth)
+    # Per-axis scale: u spans width texels, v spans height texels, so a slope
+    # measured per pixel has to be re-expressed per texture unit.
+    kx = args.normal_strength * rgb.shape[1] / 512.0
+    ky = args.normal_strength * rgb.shape[0] / 512.0
+    nx = -dx * kx
+    # Image rows run down; +G in a tangent-space normal map points up.
+    ny = dy * ky
+    nz = np.ones_like(nx)
+    inv = 1.0 / np.sqrt(nx * nx + ny * ny + nz * nz)
+    normal = np.stack([nx * inv, ny * inv, nz * inv], axis=-1) * 0.5 + 0.5
+    return depth, normal
+
+
+def add_relight_maps(albedo_rgb, height, out, args, meta):
+    """Write albedo/depth/normal and record them in the pack's meta."""
+    depth, normal = build_relight(albedo_rgb, height, args)
+    save_img(albedo_rgb, os.path.join(out, "albedo.webp"), args.quality)
+    depth_u8 = np.clip(depth * 255.0 + 0.5, 0, 255).astype(np.uint8)
+    Image.fromarray(depth_u8, mode="L").save(os.path.join(out, "depth.png"))
+    save_img(normal, os.path.join(out, "normal.png"), args.quality)
+    meta["albedo"] = "albedo.webp"
+    meta["depthmap"] = "depth.png"
+    meta["normalmap"] = "normal.png"
+    meta["relight"] = {
+        "version": 1,
+        "depth": "depth.png",
+        "normal": "normal.png",
+        "albedo": "albedo.webp",
+        "normalStrength": args.normal_strength,
+    }
+    return meta
 
 
 def pack16(r, g, b):
@@ -186,6 +240,11 @@ def main():
     ap.add_argument("--quality", type=int, default=92, help="webp quality")
     ap.add_argument("--png", action="store_true", help="write PNG instead of WebP")
     ap.add_argument("--preview", action="store_true", help="write levels.png contact sheet")
+    # Relight maps: albedo.webp + depth.png + normal.png for candle-relight.
+    # --relight-only adds them to an existing pack without rewriting its levels.
+    ap.add_argument("--relight-only", action="store_true", help="add albedo/depth/normal to an existing pack only")
+    ap.add_argument("--relight-scale", type=float, default=0.06, help="depth low-pass radius as a fraction of the shortest side")
+    ap.add_argument("--normal-strength", type=float, default=3.0, help="normal map bump strength (1 = subtle, 5 = strong)")
     args = ap.parse_args()
 
     name = args.name or os.path.splitext(os.path.basename(args.source))[0]
@@ -202,8 +261,25 @@ def main():
         i = int(min(h, w) * args.inset)
         rgb = rgb[i:h - i, i:w - i]
 
+    if args.relight_only:
+        meta_path = os.path.join(out, "meta.json")
+        with open(meta_path, encoding="utf-8") as f:
+            meta = json.load(f)
+        height_file = os.path.join(out, meta.get("heightmap") or "height.png")
+        height = np.asarray(Image.open(height_file).convert("L")).astype(np.float32) / 255.0
+        if height.shape != rgb.shape[:2]:
+            raise SystemExit(f"height {height.shape[:2]} does not match cropped source {rgb.shape[:2]}")
+        gain = float(meta.get("gain") or 1.0)
+        albedo = np.clip(rgb * gain, 0.0, 1.0)
+        add_relight_maps(albedo, height, out, args, meta)
+        with open(meta_path, "w", encoding="utf-8") as f:
+            json.dump(meta, f, indent=2)
+        print(f"{out}")
+        print(f"  relight maps from {w}x{h} source, gain {gain:.3f}  depth.png normal.png albedo.webp")
+        return
+
     h, w = rgb.shape[:2]
-    levels, height, plate, gain = build_levels(rgb, args)
+    levels, height, plate, gain, art = build_levels(rgb, args)
 
     ext = "png" if args.png else "webp"
     # Each channel holds one greyscale level; the packed format is monochrome
@@ -231,6 +307,7 @@ def main():
         "packed02": f"packed_02.{ext}",
         "heightmap": "height.png",
     }
+    add_relight_maps(art, height, out, args, meta)
     with open(os.path.join(out, "meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, indent=2)
 

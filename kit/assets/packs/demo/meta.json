@@ -9,5 +9,15 @@
   "gain": 0.6355,
   "packed01": "packed_01.webp",
   "packed02": "packed_02.webp",
-  "heightmap": "height.png"
+  "heightmap": "height.png",
+  "albedo": "albedo.webp",
+  "depthmap": "depth.png",
+  "normalmap": "normal.png",
+  "relight": {
+    "version": 1,
+    "depth": "depth.png",
+    "normal": "normal.png",
+    "albedo": "albedo.webp",
+    "normalStrength": 3.0
+  }
 }

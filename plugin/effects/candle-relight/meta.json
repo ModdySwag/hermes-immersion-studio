@@ -1,0 +1,31 @@
+{
+  "id": "candle-relight",
+  "name": "Candle relight",
+  "status": "built",
+  "tags": ["light", "material", "hero"],
+  "cost": "high",
+  "oneLiner": "One candle lights a depth+normal pack: real relief, marched shadows, warm falloff.",
+  "needs": ["relight pack (packer/pack.py --relight-only)"],
+  "params": {
+    "lightX": { "default": 0.38, "min": 0, "max": 1 },
+    "lightY": { "default": 0.32, "min": 0, "max": 1 },
+    "lightZ": { "default": 0.18, "min": 0.05, "max": 1 },
+    "intensity": { "default": 1.8, "min": 0, "max": 4 },
+    "shadow": { "default": 1.1, "min": 0, "max": 1.5 },
+    "relief": { "default": 1, "min": 0, "max": 2 },
+    "flicker": { "default": 0.6, "min": 0, "max": 1.5 },
+    "speed": { "default": 1, "min": 0.2, "max": 3 },
+    "roughness": { "default": 0.65, "min": 0.15, "max": 1 },
+    "ambient": { "default": 0.12, "min": 0, "max": 1 }
+  },
+  "degrade": "static light under reduced-motion (flicker frozen)",
+  "verified": true,
+  "note": "Lumina Canvas fold-in (ADAPT). Point light 1/(0.20+2.55d²) at linear (1.00,0.72,0.38), the measured three-band flicker clamped 0.86..1.14, 32-step height-march shadows (penumbra 0.020+0.24t), GGX F0 0.04, wrap SSS, crevice ambient, soft-knee 0.76 -> ACES -> sRGB. Vertex displacement 7% of the frame at relief 1. Needs packer/pack.py relight maps: albedo.webp, depth.png, normal.png (v1 depth is a luminance proxy, not a monocular model).",
+  "order": 53,
+  "assets": [
+    { "path": "assets/packs/<pack>/meta.json", "why": "pack size, aspect and relight map names" },
+    { "path": "assets/packs/<pack>/albedo.webp", "why": "surface colour" },
+    { "path": "assets/packs/<pack>/depth.png", "why": "displacement + shadow field" },
+    { "path": "assets/packs/<pack>/normal.png", "why": "tangent-space normals" }
+  ]
+}

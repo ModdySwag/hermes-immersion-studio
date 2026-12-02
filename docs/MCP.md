@@ -35,7 +35,7 @@ The server resolves the library from `../kit` and the packer from `../packer/pac
 | `effect_scaffold` | writes a runnable project around one built effect | `id`, `target` |
 | `compose_scene` | writes one scene module for a stack of effects | `target` (`effects`, `options`) |
 | `template_apply` | scaffolds a template with its effects wired | `id`, `target` |
-| `pack_art` | six-level bake on an image: two packed textures, a height map, `meta.json` | `image`, `name` (`out`, `relief`, `contrast`, `inset`) |
+| `pack_art` | six-level bake on an image: two packed textures, a height map, relight maps (albedo/depth/normal), `meta.json` | `image`, `name` (`out`, `relief`, `contrast`, `inset`) |
 | `scene_audit` | static checks plus measured draw calls and triangles, on a desktop or mobile budget | `target` (`tier`) |
 | `preview` | serves a built project on a free port (8910 to 8921, via `python3`) and opens it | `target` (`stop`, `open`) |
 | `deploy_build` | a deploy-ready page: DOM copy over the stack, mobile gate, bundle, hand-off README | `out` (plus `look` or `effects`) |

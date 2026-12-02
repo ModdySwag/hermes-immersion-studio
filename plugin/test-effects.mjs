@@ -32,7 +32,7 @@ const EFFECTS = [
   'relief-wall', 'media-dissolve', 'fireflies', 'bloom-split', 'fluid-ink', 'fish-ink',
   'matcap-rocks', 'glb-card', 'water-ripples', 'fast-scroll-extrude', 'dust-motes',
   'page-transition', 'foliage-wind', 'footer-scene', 'msdf-title', 'video-bulge',
-  'night-rain', 'wet-ground', 'candle-glow',
+  'night-rain', 'wet-ground', 'candle-glow', 'candle-relight',
 ];
 const DOM_EFFECTS = ['loader-bar', 'title-thickness', 'chapter-numbers'];
 
@@ -66,6 +66,12 @@ const OPTS = {
   'candle-glow': {
     tokens: { '--fx-surface': '#101821', '--fx-accent': '#ffcf8a' },
     'candle-glow.intensity': 1.4,
+  },
+  // The relight is a surface: the default demo pack already carries the
+  // relight maps. A still at the default light proves the pass draws; the
+  // setter probe moves the light and checks the frame changes.
+  'candle-relight': {
+    tokens: { '--fx-surface': '#0b0d10', '--fx-ink': '#d8c7a8', '--fx-accent': '#ffcf8a' },
   },
 };
 

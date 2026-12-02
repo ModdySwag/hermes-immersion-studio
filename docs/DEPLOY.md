@@ -42,7 +42,7 @@ deploy/ember-page/
   index.html            the page: DOM copy, palette tokens, canvas, one script tag
   dist/scene.js          the bundle the page loads
   assets/                only the art this stack needs
-    packs/<pack>/        packed_01.webp, packed_02.webp, height.png, meta.json
+    packs/<pack>/        packed_01.webp, packed_02.webp, height.png, albedo.webp, depth.png, normal.png, meta.json
   src/scene.js           source, for the next edit
   build.mjs              rebuild entry
   package.json
