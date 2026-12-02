@@ -35,7 +35,7 @@ Check the copy before you publish. The hero lede is generated to describe the st
 
 Every catalogue entry has a `status` of `built` or `recipe`. A recipe is a documented technique without a module: the catalogue can name the idea, its parameters and its degraded path before the code exists, and nothing will scaffold a hollow stub in the meantime.
 
-All 22 entries are `built`, so the recipe count is zero. The studio still draws a Recipes heading, empty, so the catalogue never looks more complete than it is. If a recipe is added later, clicking it in the palette explains the technique; `effect_scaffold` returns the technique rather than a project, and `deploy_build` skips it with a `skipped recipes` line.
+All 28 entries are `built`, so the recipe count is zero. The studio still draws a Recipes heading, empty, so the catalogue never looks more complete than it is. If a recipe is added later, clicking it in the palette explains the technique; `effect_scaffold` returns the technique rather than a project, and `deploy_build` skips it with a `skipped recipes` line.
 
 ## How much of this is three.js?
 

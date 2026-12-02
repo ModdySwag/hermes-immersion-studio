@@ -95,7 +95,7 @@ One case is deliberately not an error: `deploy_build` with an unknown `look` or 
 
 Three behaviours worth knowing before you script against it:
 
-**Recipes are refused, not stubbed.** `effect_scaffold` on an entry whose status is not `built` returns the technique and its parameters with a sentence explaining that scaffolding would ship a stub. Every one of the 22 entries is `built` today, so the path is dormant; it exists so that a future recipe cannot silently produce an empty module. `deploy_build` skips a recipe in a requested stack and says so as `skipped recipes: <ids>`.
+**Recipes are refused, not stubbed.** `effect_scaffold` on an entry whose status is not `built` returns the technique and its parameters with a sentence explaining that scaffolding would ship a stub. Every one of the 28 entries is `built` today, so the path is dormant; it exists so that a future recipe cannot silently produce an empty module. `deploy_build` skips a recipe in a requested stack and says so as `skipped recipes: <ids>`.
 
 **Measurement can fail without failing the tool.** `scene_audit` always runs its static checks. The draw-call and triangle numbers need a built `dist/scene.js`, a local Edge install and `python3`; when one is missing the report says `Perf: NOT MEASURED — <reason>` and the tool still returns its static score. Build the project first, then audit.
 

@@ -7,9 +7,10 @@ tree; re-run the command before quoting them.
 
 | check | command | pass looks like |
 |---|---|---|
-| registry matches the folders | `node plugin/registry-build.mjs --check` | `registry in sync (22 effects, 22 built)` |
-| every built module draws | `node plugin/test-effects.mjs` | `19/19 pass` |
+| registry matches the folders | `node plugin/registry-build.mjs --check` | `registry in sync (28 effects, 28 built)` |
+| every built module draws | `node plugin/test-effects.mjs` | `24/24 pass` |
 | every visual frame matches its baseline | `PW_MODULE=<playwright> node plugin/golden.mjs` | `16/16 golden — all match` |
+| the opt-in viewer bar builds, mounts and pauses | `node plugin/test-hud.mjs` | `12/12 HUD legs pass` |
 | templates point at built effects only | included in `--check` | no template warnings |
 
 ## 2. Studio and pages

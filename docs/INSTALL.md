@@ -134,7 +134,7 @@ PK_PYTHON=python node plugin/server.mjs --http 8898
 
 ```bash
 node plugin/registry-build.mjs --check
-# registry in sync (22 effects, 22 built) · templates all wired
+# registry in sync (28 effects, 28 built) · templates all wired
 ```
 
 The command exits 1 if the generated registry is stale or a template names an unknown effect, so it works as a CI gate. Then open the studio, add an effect from the palette, and confirm the canvas changes.
