@@ -597,6 +597,19 @@ function sceneSource(list, opts) {
     lines.push(`  engine.add(wet);`);
     lines.push(`  window.__wet = wet;`);
   }
+  if (want.has('candle-glow')) {
+    lines.push(`  const candle = createCandleGlow(engine, {`);
+    lines.push(`    intensity: P('candle-glow','intensity',1),`);
+    lines.push(`    x: P('candle-glow','x',0.5),`);
+    lines.push(`    y: P('candle-glow','y',0.35),`);
+    lines.push(`    radius: P('candle-glow','radius',0.45),`);
+    lines.push(`    flicker: P('candle-glow','flicker',0.6),`);
+    lines.push(`    speed: P('candle-glow','speed',1),`);
+    lines.push(`    warmth: P('candle-glow','warmth',0.5),`);
+    lines.push(`  });`);
+    lines.push(`  engine.add(candle);`);
+    lines.push(`  window.__candle = candle;`);
+  }
   if (want.has('ambience')) {
     lines.push(`  const ambience = createAmbience(engine, {`);
     lines.push(`    rain: P('ambience','rain',0.7),`);
