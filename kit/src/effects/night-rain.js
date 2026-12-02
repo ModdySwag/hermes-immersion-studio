@@ -29,7 +29,9 @@ export function createNightRain(engine, {
   intensity = 1,
   wind = 0.8,
   mist = 0.6,
+  mistOn = true,
   lightning = 0.25,
+  lightningOn = true,
   dry = null,
   tint = null,
   drops = 1500,
@@ -52,13 +54,14 @@ export function createNightRain(engine, {
     uIntensity: { value: clamp(intensity, 0, 2) },
     uWind: { value: clamp(wind, 0, 2) },
     uMist: { value: clamp(mist, 0, 1.5) },
+    uMistOn: { value: mistOn ? 1 : 0 },
     uFlash: { value: 0 },
     uSpread: { value: clamp(spread, 0, 2) },
     uLength: { value: clamp(length, 0.2, 2.5) },
     uSpeed: { value: clamp(speed, 0.3, 2) },
     uOpacity: { value: clamp(opacity, 0, 1.5) },
     uSize: { value: clamp(size, 0.3, 2.5) },
-    uDensity: { value: Math.max(0.15, Math.min(2.2, drops / 1500)) },
+    uDensity: { value: Math.max(0.15, Math.min(2.2, (drops / 1500) * 1.15)) },
     uCool: { value: new THREE.Vector3(cool[0], cool[1], cool[2]) },
     uWarm: { value: new THREE.Vector3(warm[0], warm[1], warm[2]) },
     uTint: { value: tint ? new THREE.Color(tint) : new THREE.Color(1, 1, 1) },
@@ -80,6 +83,7 @@ export function createNightRain(engine, {
 
       uniform float uTime, uIntensity, uWind, uMist, uFlash;
       uniform float uSpread, uLength, uSpeed, uOpacity, uSize, uDensity;
+      uniform float uMistOn;
       uniform vec3 uCool, uWarm, uTint;
       uniform sampler2D uDry;
       uniform float uHasDry;
@@ -122,21 +126,21 @@ export function createNightRain(engine, {
         vec2 d = f - center;
 
         // Per-drop angle: wind + a slow turbulent component + static jitter.
-        float ang = (hash21(cell + seed + 7.1) - 0.5) * 1.10 * uSpread
-                  + uWind * 0.10
-                  + sin(uTime * 0.7 + cell.x * 0.9 + cell.y * 1.3) * 0.10 * uSpread;
+        float ang = (hash21(cell + seed + 7.1) - 0.5) * 0.35 * uSpread
+                  + uWind * 0.06
+                  + sin(uTime * 0.7 + cell.x * 0.9 + cell.y * 1.3) * 0.04 * uSpread;
         float ca = cos(ang), sa = sin(ang);
         d = mat2(ca, -sa, sa, ca) * d;
 
         // Exponential tail: most streaks short, a few long.
         float e = max(0.001, 1.0 - hash21(cell + seed + 2.9));
-        float len = (0.06 + 0.18 * -log(e)) * uLength;
-        float wid = (0.006 + 0.010 * hash21(cell + seed + 6.1)) * uSize;
+        float len = (0.04 + 0.06 * -log(e)) * uLength;
+        float wid = (0.0035 + 0.0050 * hash21(cell + seed + 6.1)) * uSize;
 
         float body = 1.0 - smoothstep(0.0, wid, abs(d.x));
         float tail = 1.0 - smoothstep(0.0, len, abs(d.y));
-        float head = smoothstep(-len * 0.4, len * 0.8, d.y);
-        return body * tail * (0.30 + 0.70 * head) * (0.55 + 0.45 * r);
+        float head = 1.0 - smoothstep(-len * 0.6, -len * 0.1, d.y);
+        return body * tail * (0.55 + 0.25 * head) * (0.55 + 0.45 * r);
       }
 
       void main() {
@@ -144,16 +148,16 @@ export function createNightRain(engine, {
         float dry = uHasDry > 0.5 ? smoothstep(0.08, 0.55, texture2D(uDry, uv).r) : 1.0;
 
         // Three perspective layers: near long/slow, far short/fast.
-        float near = cellRain(uv, 11.0, 1.25, 0.34, 1.3);
-        float mid  = cellRain(uv, 21.0, 2.10, 0.46, 5.7);
-        float far  = cellRain(uv, 39.0, 3.10, 0.58, 9.1);
+        float near = cellRain(uv, 11.0, 1.25, 0.45, 1.3);
+        float mid  = cellRain(uv, 21.0, 2.10, 0.60, 5.7);
+        float far  = cellRain(uv, 39.0, 3.10, 0.75, 9.1);
         float rain = near * 1.00 + mid * 0.70 + far * 0.48;
         rain *= uIntensity;
 
         // Low mist bank behind the streaks.
         float mn = fbm(uv * vec2(2.4, 1.4) + vec2(uTime * 0.008, uTime * 0.004));
         float band = exp(-pow((uv.y - 0.36) / 0.30, 2.0));
-        float mistA = smoothstep(0.32, 0.78, mn) * band * uMist * 0.10;
+        float mistA = smoothstep(0.32, 0.78, mn) * band * uMist * 0.10 * uMistOn;
 
         float aRain = clamp(rain * 0.72, 0.0, 0.85) * uOpacity;
         float aFlash = uFlash * 0.16;
@@ -182,6 +186,7 @@ export function createNightRain(engine, {
   engine.overlay.add(quad);
 
   // --- lightning scheduler --------------------------------------------------
+  let lightningEnabled = !!lightningOn;
   let flash = 0;
   let next = lightning > 0 && !reduced ? 4 + Math.random() * 10 / Math.max(0.15, lightning) : Infinity;
   let gustTarget = 0;
@@ -189,6 +194,7 @@ export function createNightRain(engine, {
   let windBase = clamp(wind, 0, 2);
 
   const onStrike = () => {
+    if (!lightningEnabled) return;
     flash = 1;
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('fx-lightning', { detail: { intensity: uniforms.uIntensity.value } }));
@@ -217,7 +223,7 @@ export function createNightRain(engine, {
         uniforms.uFlash.value = 0;
       }
 
-      if (!reduced && Number.isFinite(next)) {
+      if (!reduced && lightningEnabled && Number.isFinite(next)) {
         next -= dt;
         if (next <= 0) {
           onStrike();
@@ -229,6 +235,8 @@ export function createNightRain(engine, {
     setIntensity(v) { uniforms.uIntensity.value = clamp(v, 0, 2); },
     setWind(v) { windBase = clamp(v, 0, 2); uniforms.uWind.value = windBase; },
     setMist(v) { uniforms.uMist.value = clamp(v, 0, 1.5); },
+    setMistOn(v) { uniforms.uMistOn.value = v ? 1 : 0; },
+    setLightningOn(v) { lightningEnabled = !!v; uniforms.uFlash.value = 0; },
     setSpread(v) { uniforms.uSpread.value = clamp(v, 0, 2); },
     setLength(v) { uniforms.uLength.value = clamp(v, 0.2, 2.5); },
     setSpeed(v) { uniforms.uSpeed.value = clamp(v, 0.3, 2); },

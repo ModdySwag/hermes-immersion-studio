@@ -24,6 +24,8 @@ export function createWetGround(engine, {
   waves = 1,
   reflection = 0.8,
   rain = 0.5,
+  autoSplash = true,
+  reflections = true,
   darkness = 1,
   glint = 1,
   softness = 1,
@@ -192,6 +194,7 @@ export function createWetGround(engine, {
     uWaves: { value: waves },
     uReflection: { value: reflection },
     uRain: { value: rain },
+    uReflectOn: { value: reflections ? 1 : 0 },
     uDark: { value: darkness },
     uGlint: { value: glint },
     uSoft: { value: softness },
@@ -217,6 +220,7 @@ export function createWetGround(engine, {
       uniform float uWaves;
       uniform float uReflection;
       uniform float uRain;
+      uniform float uReflectOn;
       uniform float uDark;
       uniform float uGlint;
       uniform float uSoft;
@@ -271,7 +275,7 @@ export function createWetGround(engine, {
         vec3 base = texture2D(tScene, vUv).rgb;
         vec3 refr = texture2D(tScene, rUv).rgb;
 
-        float refl = clamp(uReflection, 0.0, 1.0);
+        float refl = clamp(uReflection, 0.0, 1.0) * uReflectOn;
         // Wet stone is darker than dry stone. The reflection is a DARK copy of
         // the scene, not a blend back toward the dry value — mixing a dark and
         // a bright copy at a high weight lands back on the dry value, which is
@@ -303,6 +307,7 @@ export function createWetGround(engine, {
 
   let autoTimer = 0.4;
   let splashStrength = clamp(splashAmount, 0, 1.5);
+  let autoSplashOn = !!autoSplash;
   let pointerUv = new THREE.Vector2(0.5, 0.5);
 
   function splash(uv, strength = 0.7, radius = 0.035) {
@@ -330,7 +335,7 @@ export function createWetGround(engine, {
       compositeUniforms.tScene.value = engine.rtWorld.texture;
 
       // Auto splashes: a Poisson-ish trickle, not a metronome.
-      if (!reduced && rain > 0.01 && splashStrength > 0.01) {
+      if (!reduced && autoSplashOn && rain > 0.01 && splashStrength > 0.01) {
         autoTimer -= dt;
         if (autoTimer <= 0) {
           autoTimer = 0.08 + Math.random() * 0.24 / Math.max(0.2, rain * splashStrength);
@@ -363,6 +368,8 @@ export function createWetGround(engine, {
     setCoverage(v) { compositeUniforms.uCoverage.value = clamp(v, 0.05, 0.95); },
     setWaves(v) { compositeUniforms.uWaves.value = clamp(v, 0, 2); },
     setReflection(v) { compositeUniforms.uReflection.value = clamp(v, 0, 1); },
+    setReflections(v) { compositeUniforms.uReflectOn.value = v ? 1 : 0; },
+    setAutoSplash(v) { autoSplashOn = !!v; },
     setRain(v) { compositeUniforms.uRain.value = clamp(v, 0, 2); },
     setDarkness(v) { compositeUniforms.uDark.value = clamp(v, 0.4, 1.6); },
     setGlint(v) { compositeUniforms.uGlint.value = clamp(v, 0, 2); },

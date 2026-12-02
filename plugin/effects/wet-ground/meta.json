@@ -54,6 +54,14 @@
       "default": 1,
       "min": 0,
       "max": 1.5
+    },
+    "autoSplash": {
+      "default": true,
+      "type": "bool"
+    },
+    "reflections": {
+      "default": true,
+      "type": "bool"
     }
   },
   "degrade": "still wet sheen with taps only; auto-rain splashes stop under reduced-motion",

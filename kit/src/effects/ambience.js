@@ -40,6 +40,7 @@ export function createAmbience(engine, {
   volume = 0.6,
   wind = 0.35,
   thunder = 0.6,
+  thunderOn = true,
   space = 0.3,
   panWidth = 1,
   brightness = 0.4,
@@ -60,6 +61,7 @@ export function createAmbience(engine, {
   let lastThunder = 0;
   let windAmount = clamp(wind, 0, 1);
   let thunderAmount = clamp(thunder, 0, 1);
+  let thunderEnabled = !!thunderOn;
   let spaceAmount = clamp(space, 0, 1);
   let brightAmount = clamp(brightness, 0, 1);
 
@@ -228,7 +230,7 @@ export function createAmbience(engine, {
   }
 
   function thunder() {
-    if (!ctx || !graph || !running || disposed || thunderAmount <= 0.01) return;
+    if (!ctx || !graph || !running || disposed || !thunderEnabled || thunderAmount <= 0.01) return;
     const now = ctx.currentTime;
     if (now - lastThunder < 1.8) return;
     lastThunder = now;
@@ -348,6 +350,7 @@ export function createAmbience(engine, {
     setVolume(v) { volume = clamp(v, 0, 1); },
     setWind(v) { windAmount = clamp(v, 0, 1); },
     setThunder(v) { thunderAmount = clamp(v, 0, 1); },
+    setThunderOn(v) { thunderEnabled = !!v; },
     setSpace(v) { spaceAmount = clamp(v, 0, 1); },
     setPan(v) { panWidth = clamp(v, 0, 1); },
     setBrightness(v) { brightAmount = clamp(v, 0, 1); },

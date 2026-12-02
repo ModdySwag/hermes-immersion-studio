@@ -565,7 +565,9 @@ function sceneSource(list, opts) {
     lines.push(`    intensity: P('night-rain','intensity',1),`);
     lines.push(`    wind: P('night-rain','wind',0.8),`);
     lines.push(`    mist: P('night-rain','mist',0.6),`);
+    lines.push(`    mistOn: P('night-rain','mistOn',true),`);
     lines.push(`    lightning: P('night-rain','lightning',0.25),`);
+    lines.push(`    lightningOn: P('night-rain','lightningOn',true),`);
     lines.push(`    drops: P('night-rain','drops',1500),`);
     lines.push(`    length: P('night-rain','length',1),`);
     lines.push(`    speed: P('night-rain','speed',1),`);
@@ -583,6 +585,8 @@ function sceneSource(list, opts) {
     lines.push(`    waves: P('wet-ground','waves',1),`);
     lines.push(`    reflection: P('wet-ground','reflection',0.8),`);
     lines.push(`    rain: P('wet-ground','rain',0.5),`);
+    lines.push(`    autoSplash: P('wet-ground','autoSplash',true),`);
+    lines.push(`    reflections: P('wet-ground','reflections',true),`);
     lines.push(`    darkness: P('wet-ground','darkness',1),`);
     lines.push(`    glint: P('wet-ground','glint',1),`);
     lines.push(`    softness: P('wet-ground','softness',1),`);
@@ -600,6 +604,7 @@ function sceneSource(list, opts) {
     lines.push(`    volume: P('ambience','volume',0.6),`);
     lines.push(`    wind: P('ambience','wind',0.35),`);
     lines.push(`    thunder: P('ambience','thunder',0.6),`);
+    lines.push(`    thunderOn: P('ambience','thunderOn',true),`);
     lines.push(`    space: P('ambience','space',0.3),`);
     lines.push(`    pan: P('ambience','pan',1),`);
     lines.push(`    brightness: P('ambience','brightness',0.4),`);

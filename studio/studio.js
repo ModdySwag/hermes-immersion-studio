@@ -375,9 +375,9 @@ const LIVE_PARAMS = {
   'scroll-dolly': ['range', 'ease'],
   'fast-scroll-extrude': ['gain'],
   'dust-motes': ['size', 'drift'],
-  'night-rain': ['intensity', 'wind', 'mist', 'lightning', 'length', 'speed', 'spread', 'opacity', 'size', 'drops'],
-  'wet-ground': ['coverage', 'waves', 'reflection', 'rain', 'darkness', 'glint', 'softness', 'opacity', 'splash'],
-  'ambience': ['rain', 'hum', 'drips', 'volume', 'wind', 'thunder', 'space', 'pan', 'brightness'],
+  'night-rain': ['intensity', 'wind', 'mist', 'mistOn', 'lightning', 'lightningOn', 'length', 'speed', 'spread', 'opacity', 'size', 'drops'],
+  'wet-ground': ['coverage', 'waves', 'reflection', 'reflections', 'rain', 'autoSplash', 'darkness', 'glint', 'softness', 'opacity', 'splash'],
+  'ambience': ['rain', 'hum', 'drips', 'volume', 'wind', 'thunder', 'thunderOn', 'space', 'pan', 'brightness'],
   'loader-bar': ['hue', 'drift'],
   'title-thickness': ['minWght', 'maxWght', 'reach'],
   'page-transition': ['noiseScale', 'feather', 'uiSmear', 'angle'],
@@ -878,6 +878,67 @@ function inspectorColorRow(e, key, spec) {
   return row;
 }
 
+
+function inspectorRebuild(e, key, getValue) {
+  const rb = document.createElement('button');
+  rb.type = 'button';
+  rb.className = 'rebuild';
+  rb.textContent = 'Rebuild';
+  rb.title = 'Rebuild this layer with the new value';
+  rb.onclick = async (ev) => {
+    ev.preventDefault();
+    const v = getValue();
+    state.params[e.id][key] = v;
+    const kept = { ...(state.params[e.id] || {}) };
+    removeEffect(e.id);
+    await addEffect(e.id);
+    for (const [k2, v2] of Object.entries(kept)) applyParam(e.id, k2, v2);
+    renderInspector();
+    toast(e.id + ' rebuilt · ' + key + ' ' + v);
+    scheduleSave();
+  };
+  return rb;
+}
+
+function inspectorEnumRow(e, key, spec) {
+  const opts = spec.enum || [];
+  const val = state.params[e.id][key] ?? spec.default ?? opts[0] ?? '';
+  const live = (LIVE_PARAMS[e.id] || []).includes(key);
+  const row = document.createElement('label');
+  row.className = 'slider enum';
+  row.innerHTML = `<span class="l">${key}</span><output>${val}</output><select>${opts
+    .map((o) => `<option value="${o}"${o === val ? ' selected' : ''}>${o}</option>`)
+    .join('')}</select>`;
+  const sel = row.querySelector('select');
+  const out = row.querySelector('output');
+  sel.onchange = () => {
+    out.textContent = sel.value;
+    state.params[e.id][key] = sel.value;
+    if (live) applyParam(e.id, key, sel.value);
+    scheduleSave();
+  };
+  if (!live) row.querySelector('.l').appendChild(inspectorRebuild(e, key, () => sel.value));
+  return row;
+}
+
+function inspectorBoolRow(e, key, spec) {
+  const val = !!(state.params[e.id][key] ?? spec.default);
+  const live = (LIVE_PARAMS[e.id] || []).includes(key);
+  const row = document.createElement('label');
+  row.className = 'slider bool';
+  row.innerHTML = `<span class="l">${key}</span><output>${val ? 'on' : 'off'}</output><input type="checkbox"${val ? ' checked' : ''}>`;
+  const input = row.querySelector('input');
+  const out = row.querySelector('output');
+  input.onchange = () => {
+    out.textContent = input.checked ? 'on' : 'off';
+    state.params[e.id][key] = input.checked;
+    if (live) applyParam(e.id, key, input.checked);
+    scheduleSave();
+  };
+  if (!live) row.querySelector('.l').appendChild(inspectorRebuild(e, key, () => input.checked));
+  return row;
+}
+
 function inspectorSection(e, label, entries, sub) {
   const sec = document.createElement('section');
   sec.className = 'mods';
@@ -885,7 +946,12 @@ function inspectorSection(e, label, entries, sub) {
   h.textContent = label;
   sec.appendChild(h);
   for (const [k, spec] of entries) {
-    sec.appendChild(spec.type === 'color' ? inspectorColorRow(e, k, spec) : inspectorNumberRow(e, k, spec));
+    let row;
+    if (spec.enum) row = inspectorEnumRow(e, k, spec);
+    else if (spec.type === 'color') row = inspectorColorRow(e, k, spec);
+    else if (spec.type === 'bool' || typeof spec.default === 'boolean') row = inspectorBoolRow(e, k, spec);
+    else row = inspectorNumberRow(e, k, spec);
+    sec.appendChild(row);
   }
   return sec;
 }
@@ -1100,7 +1166,9 @@ function applyParam(id, key, v) {
     if (key === 'intensity') l.setIntensity(v);
     if (key === 'wind') l.setWind(v);
     if (key === 'mist') l.setMist(v);
+    if (key === 'mistOn') l.setMistOn(v);
     if (key === 'lightning') l.setLightning(v);
+    if (key === 'lightningOn') l.setLightningOn(v);
     if (key === 'length') l.setLength(v);
     if (key === 'speed') l.setSpeed(v);
     if (key === 'spread') l.setSpread(v);
@@ -1114,7 +1182,9 @@ function applyParam(id, key, v) {
     if (key === 'coverage') l.setCoverage(v);
     if (key === 'waves') l.setWaves(v);
     if (key === 'reflection') l.setReflection(v);
+    if (key === 'reflections') l.setReflections(v);
     if (key === 'rain') l.setRain(v);
+    if (key === 'autoSplash') l.setAutoSplash(v);
     if (key === 'darkness') l.setDarkness(v);
     if (key === 'glint') l.setGlint(v);
     if (key === 'softness') l.setSoftness(v);
@@ -1130,6 +1200,7 @@ function applyParam(id, key, v) {
     if (key === 'volume') l.setVolume(v);
     if (key === 'wind') l.setWind(v);
     if (key === 'thunder') l.setThunder(v);
+    if (key === 'thunderOn') l.setThunderOn(v);
     if (key === 'space') l.setSpace(v);
     if (key === 'pan') l.setPan(v);
     if (key === 'brightness') l.setBrightness(v);
