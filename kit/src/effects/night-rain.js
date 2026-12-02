@@ -133,14 +133,14 @@ export function createNightRain(engine, {
         d = mat2(ca, -sa, sa, ca) * d;
 
         // Exponential tail: most streaks short, a few long.
-        float e = max(0.001, 1.0 - hash21(cell + seed + 2.9));
-        float len = (0.04 + 0.06 * -log(e)) * uLength;
-        float wid = (0.0035 + 0.0050 * hash21(cell + seed + 6.1)) * uSize;
+        float lu = hash21(cell + seed + 2.9);
+        float len = (0.16 + 0.16 * lu * lu) * uLength;
+        float wid = (0.0012 + 0.0012 * hash21(cell + seed + 6.1)) * uSize;
 
         float body = 1.0 - smoothstep(0.0, wid, abs(d.x));
         float tail = 1.0 - smoothstep(0.0, len, abs(d.y));
-        float head = 1.0 - smoothstep(-len * 0.6, -len * 0.1, d.y);
-        return body * tail * (0.55 + 0.25 * head) * (0.55 + 0.45 * r);
+        float lead = 0.85 + 0.15 * smoothstep(-len, len, d.y);
+        return body * tail * lead * (0.80 + 0.30 * r);
       }
 
       void main() {
@@ -148,9 +148,9 @@ export function createNightRain(engine, {
         float dry = uHasDry > 0.5 ? smoothstep(0.08, 0.55, texture2D(uDry, uv).r) : 1.0;
 
         // Three perspective layers: near long/slow, far short/fast.
-        float near = cellRain(uv, 11.0, 1.25, 0.45, 1.3);
-        float mid  = cellRain(uv, 21.0, 2.10, 0.60, 5.7);
-        float far  = cellRain(uv, 39.0, 3.10, 0.75, 9.1);
+        float near = cellRain(uv, 11.0, 12.96, 0.45, 1.3);
+        float mid  = cellRain(uv, 21.0, 16.28, 0.60, 5.7);
+        float far  = cellRain(uv, 39.0, 18.86, 0.75, 9.1);
         float rain = near * 1.00 + mid * 0.70 + far * 0.48;
         rain *= uIntensity;
 
@@ -159,7 +159,7 @@ export function createNightRain(engine, {
         float band = exp(-pow((uv.y - 0.36) / 0.30, 2.0));
         float mistA = smoothstep(0.32, 0.78, mn) * band * uMist * 0.10 * uMistOn;
 
-        float aRain = clamp(rain * 0.72, 0.0, 0.85) * uOpacity;
+        float aRain = clamp(rain * 0.55, 0.0, 0.85) * uOpacity;
         float aFlash = uFlash * 0.16;
         float a = clamp((aRain + mistA + aFlash) * dry, 0.0, 0.9);
 
