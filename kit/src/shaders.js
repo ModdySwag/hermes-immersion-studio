@@ -111,8 +111,18 @@ uniform sampler2D tMap;
 uniform sampler2D tBloom;
 uniform float uBloom;
 uniform float uSplit;
+uniform float uFlicker;
+uniform float uTime;
 uniform vec2 uResolution;
 varying vec2 vUv;
+
+float hash11(float p) {
+  p = fract(p * 0.1031);
+  p *= p + 33.33;
+  p *= p + p;
+  return fract(p);
+}
+
 void main() {
   vec2 dir = vUv - 0.5;
   vec2 off = dir * uSplit / uResolution;
@@ -121,7 +131,14 @@ void main() {
   base.g = texture2D(tMap, vUv).g;
   base.b = texture2D(tMap, vUv - off).b;
   vec3 bloom = texture2D(tBloom, vUv).rgb;
-  vec3 color = base + bloom * uBloom;
+
+  // Neon brownout: a per-column hashed gate, not an even pulse. At flicker = 0
+  // every multiplier below is exactly 1.0, so verified frames do not move.
+  float col = hash11(floor(vUv.x * 48.0) + floor(uTime * 9.0) * 7.0);
+  float gate = step(0.82, hash11(floor(uTime * 11.0) + 3.0));
+  float dip = uFlicker * gate * (0.18 + 0.24 * col);
+  vec3 color = base + bloom * uBloom * (1.0 - dip);
+  color *= 1.0 + uFlicker * 0.02 * sin(uTime * 61.0);
   gl_FragColor = vec4(color, 1.0);
 }
 `;

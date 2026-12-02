@@ -326,6 +326,9 @@ function sceneSource(list, opts) {
   if (want.has('dust-motes')) lines.push(`import { createDustMotes } from '../kit/effects/dust-motes.js';`);
   if (want.has('page-transition')) lines.push(`import { createPageTransition } from '../kit/effects/page-transition.js';`);
   if (want.has('foliage-wind')) lines.push(`import { createFoliage } from '../kit/effects/foliage.js';`);
+  if (want.has('night-rain')) lines.push(`import { createNightRain } from '../kit/effects/night-rain.js';`);
+  if (want.has('wet-ground')) lines.push(`import { createWetGround } from '../kit/effects/wet-ground.js';`);
+  if (want.has('ambience')) lines.push(`import { createAmbience } from '../kit/effects/ambience.js';`);
   // DOM components ship with the page, not the scene: no extra WebGL context.
   if (want.has('loader-bar')) lines.push(`import { createLoader } from '../kit/ui/loader.js';`);
   if (want.has('title-thickness')) lines.push(`import { createTitle } from '../kit/ui/title.js';`);
@@ -556,6 +559,46 @@ function sceneSource(list, opts) {
     lines.push(`  });`);
     lines.push(`  engine.add(dust);`);
     lines.push(`  window.__dust = dust;`);
+  }
+  if (want.has('night-rain')) {
+    lines.push(`  const rain = createNightRain(engine, {`);
+    lines.push(`    intensity: P('night-rain','intensity',1),`);
+    lines.push(`    wind: P('night-rain','wind',0.8),`);
+    lines.push(`    mist: P('night-rain','mist',0.6),`);
+    lines.push(`    lightning: P('night-rain','lightning',0.25),`);
+    lines.push(`  });`);
+    lines.push(`  engine.add(rain);`);
+    lines.push(`  window.__rain = rain;`);
+  }
+  if (want.has('wet-ground')) {
+    lines.push(`  const wet = createWetGround(engine, {`);
+    lines.push(`    noise,`);
+    lines.push(`    coverage: P('wet-ground','coverage',0.45),`);
+    lines.push(`    waves: P('wet-ground','waves',1),`);
+    lines.push(`    reflection: P('wet-ground','reflection',0.8),`);
+    lines.push(`    rain: P('wet-ground','rain',0.5),`);
+    lines.push(`  });`);
+    lines.push(`  engine.add(wet);`);
+    lines.push(`  window.__wet = wet;`);
+  }
+  if (want.has('ambience')) {
+    lines.push(`  const ambience = createAmbience(engine, {`);
+    lines.push(`    rain: P('ambience','rain',0.7),`);
+    lines.push(`    hum: P('ambience','hum',0.35),`);
+    lines.push(`    drips: P('ambience','drips',0.5),`);
+    lines.push(`    volume: P('ambience','volume',0.6),`);
+    lines.push(`  });`);
+    lines.push(`  engine.add(ambience);`);
+    lines.push(`  window.__ambience = ambience;`);
+  }
+  if (want.has('night-rain') || want.has('wet-ground')) {
+    // Pointer consumers outside the flowmap: rain gusts from horizontal
+    // velocity, puddle taps from a press on the canvas.
+    lines.push(`  const fxPointer = [${[want.has('night-rain') ? 'rain' : '', want.has('wet-ground') ? 'wet' : ''].filter(Boolean).join(', ')}];`);
+    lines.push(`  addEventListener('pointermove', () => { for (const l of fxPointer) if (l.pointer) l.pointer(pointer); });`);
+    if (want.has('wet-ground')) {
+      lines.push(`  addEventListener('pointerdown', () => { for (const l of fxPointer) if (l.pointerDown) l.pointerDown({ x: pointer.x, y: pointer.y }); });`);
+    }
   }
   if (want.has('foliage-wind')) {
     // The atlas is art, not a shader: load it and its cell map, then one
@@ -1610,6 +1653,9 @@ function handle(name, args) {
       if (/createWaterRipples\(/.test(src)) stack.push('water-ripples');
       if (/createFastScrollExtrude\(/.test(src)) stack.push('fast-scroll-extrude');
       if (/createDustMotes\(/.test(src)) stack.push('dust-motes');
+      if (/createNightRain\(/.test(src)) stack.push('night-rain');
+      if (/createWetGround\(/.test(src)) stack.push('wet-ground');
+      if (/createAmbience\(/.test(src)) stack.push('ambience');
       if (/createFoliage\(/.test(src)) stack.push('foliage-wind');
       if (/createPageTransition\(/.test(src)) stack.push('page-transition');
       // DOM components have no scene layer, but they are still part of what the

@@ -23,11 +23,12 @@ class FullScreenPass {
  * with R and B sampled at opposite offsets from the centre).
  */
 export class Post {
-  constructor(renderer, { threshold = 0.8, bloom = 0.25, split = 0.0 } = {}) {
+  constructor(renderer, { threshold = 0.8, bloom = 0.25, split = 0.0, flicker = 0 } = {}) {
     this.renderer = renderer;
     this.enabled = true;
     this.bloom = bloom;
     this.split = split;
+    this.flicker = flicker;
 
     const opts = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false, stencilBuffer: false };
     this.rtBright = new THREE.WebGLRenderTarget(2, 2, opts);
@@ -61,6 +62,8 @@ export class Post {
           tBloom: { value: null },
           uBloom: { value: bloom },
           uSplit: { value: split },
+          uFlicker: { value: flicker },
+          uTime: { value: 0 },
           uResolution: { value: new THREE.Vector2(1, 1) },
         },
         depthTest: false,
@@ -77,6 +80,12 @@ export class Post {
     this.rtBlurB.setSize(bw, bh);
     this.composite.material.uniforms.uResolution.value.set(w, h);
     this.blur.material.uniforms.uDir.value.set(1 / bw, 0);
+  }
+
+  /** The composite's flicker needs a clock; the engine calls this per frame. */
+  update(dt, time) {
+    this.composite.material.uniforms.uTime.value = time;
+    this.composite.material.uniforms.uFlicker.value = this.flicker;
   }
 
   render(src, target) {

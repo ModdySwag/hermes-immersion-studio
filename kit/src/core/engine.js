@@ -153,6 +153,17 @@ export class Engine {
       }
     }
 
+    if (this.post && this.post.update) {
+      try {
+        this.post.update(dt, this.time);
+      } catch (err) {
+        if (!this.post.__errored) {
+          this.post.__errored = true;
+          console.error('[post]', err);
+        }
+      }
+    }
+
     const r = this.renderer;
     r.info.reset();
 

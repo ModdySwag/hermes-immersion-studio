@@ -1,0 +1,38 @@
+{
+  "id": "ambience",
+  "name": "Procedural ambience",
+  "status": "built",
+  "tags": [
+    "audio",
+    "atmosphere"
+  ],
+  "cost": "low",
+  "oneLiner": "A zero-file Web Audio weather bed: rain body and hiss, neon hum, scheduled drips, thunder from the rain layer's lightning event.",
+  "params": {
+    "rain": {
+      "default": 0.7,
+      "min": 0,
+      "max": 1.5
+    },
+    "hum": {
+      "default": 0.35,
+      "min": 0,
+      "max": 1.2
+    },
+    "drips": {
+      "default": 0.5,
+      "min": 0,
+      "max": 1
+    },
+    "volume": {
+      "default": 0.6,
+      "min": 0,
+      "max": 1
+    }
+  },
+  "degrade": "silent until a trusted gesture; no AudioContext on unsupported browsers",
+  "verified": true,
+  "note": "No audio files: a looping noise buffer feeds a low-pass body and band-pass hiss, 120/240/360 Hz partials make the neon hum, drips are pitched sines on a random timer, and fx-lightning triggers a low-pass thunder burst. A two-tap delay acts as the room. The layer mounts its own Sound pill and never autoplays without a gesture; pointer x pans the room. state() exposes {running, context, level} for probes.",
+  "order": 75,
+  "assets": []
+}

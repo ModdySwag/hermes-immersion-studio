@@ -53,16 +53,16 @@ the `design-effects://guide` resource.
 
 | unit | count | what it is |
 |---|---|---|
-| effects | 22, all `built` | one module each, with parameters, a cost and a reduced-motion path |
-| looks | 9 | a named stack, its parameters and a palette, applied in one click |
+| effects | 25, all `built` | one module each, with parameters, a cost and a reduced-motion path |
+| looks | 12 | a named stack, its parameters and a palette, applied in one click |
 | templates | 10 | 3 hero shapes and 7 page shapes |
 | blocks | 8 | the media and text shapes a page is assembled from |
 | MCP tools | 11 | catalogue, scaffold, compose, audit, preview, build |
-| docs site | 22 effect pages, 19 live demos | generated from the effect folders |
+| docs site | one page per effect, a live demo per demoable effect | generated from the effect folders |
 
-**Effects.** The set covers a pointer flow field, a bas-relief wall, dissolving media cards, fireflies and dust, bloom with chromatic split, a six-level art bake, a noise-wipe page transition, MSDF type that thickens, scroll dolly and fast-scroll extrusion, two ink simulations, a video bulge, a GLB card, water with a mirrored reflection, matcap rocks, a shader loader, chapter numerals, variable font weight, foliage wind and a tagged 3D footer scene.
+**Effects.** The set covers a pointer flow field, a bas-relief wall, dissolving media cards, fireflies and dust, bloom with chromatic split and a neon brownout, a six-level art bake, a noise-wipe page transition, MSDF type that thickens, scroll dolly and fast-scroll extrusion, two ink simulations, a video bulge, a GLB card, water with a mirrored reflection, a shallow-water puddle floor, masked night rain with lightning, procedural weather ambience, matcap rocks, a shader loader, chapter numerals, variable font weight, foliage wind and a tagged 3D footer scene.
 
-**Looks.** Carved stone, Wet ink, Ember, Night dust, Paper cut, Gallery scroll, Tide garden, Settling dust, Garden wall. Each is a stack plus parameters plus four `--fx-*` tokens, so a page can be re-paletted in CSS without touching a shader.
+**Looks.** Carved stone, Wet ink, Ember, Night dust, Paper cut, Gallery scroll, Tide garden, Settling dust, Garden wall, Rain alley, Typhoon alley and 3AM mist. Each is a stack plus parameters plus four `--fx-*` tokens, so a page can be re-paletted in CSS without touching a shader.
 
 **Templates and page shapes.** Three heroes (carved stone, dissolving grid, thickening headline) and seven page layouts, from a full-bleed film page to a product grid and a showcase. Pages are built from eight blocks: full-bleed film, portrait pair, vertical reel, inset 4:3, chapter text, centred statement, pull quote, closing CTA.
 

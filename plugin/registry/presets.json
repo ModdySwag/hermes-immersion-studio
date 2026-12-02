@@ -295,6 +295,142 @@
         "--fx-ink": "#1f6f6f",
         "--fx-surface": "#dfe3df"
       }
+    },
+    {
+      "id": "rain-alley",
+      "name": "Rain alley",
+      "blurb": "Night rain over the wall, a puddle floor under it, and a neon brownout in the bloom. The Sound pill is the ambience bed, muted until you press it.",
+      "effects": [
+        "relief-wall",
+        "night-rain",
+        "wet-ground",
+        "ambience",
+        "bloom-split"
+      ],
+      "params": {
+        "relief-wall": {
+          "strength": 1.05,
+          "depth": 1.45,
+          "grain": 1,
+          "grainScale": 2.4
+        },
+        "night-rain": {
+          "intensity": 1,
+          "wind": 0.9,
+          "mist": 0.65,
+          "lightning": 0.25
+        },
+        "wet-ground": {
+          "coverage": 0.5,
+          "waves": 1,
+          "reflection": 0.85,
+          "rain": 0.6
+        },
+        "ambience": {
+          "rain": 0.7,
+          "hum": 0.35,
+          "drips": 0.5,
+          "volume": 0.55
+        },
+        "bloom-split": {
+          "threshold": 0.72,
+          "bloom": 0.32,
+          "split": 0.6,
+          "flicker": 0.18
+        }
+      },
+      "tokens": {
+        "--fx-ink": "#3a9aa3",
+        "--fx-surface": "#18212c",
+        "--fx-accent": "#ffc98a",
+        "--fx-cool": "#9fd4ff"
+      }
+    },
+    {
+      "id": "typhoon-alley",
+      "name": "Typhoon alley",
+      "blurb": "The same street at its worst: dense rain, hard gusts, a deeper puddle field and a louder neon stutter.",
+      "effects": [
+        "relief-wall",
+        "night-rain",
+        "wet-ground",
+        "ambience",
+        "bloom-split"
+      ],
+      "params": {
+        "relief-wall": {
+          "strength": 1.15,
+          "depth": 1.7,
+          "grain": 1,
+          "grainScale": 2.4
+        },
+        "night-rain": {
+          "intensity": 1.85,
+          "wind": 1.75,
+          "mist": 1,
+          "lightning": 0.6
+        },
+        "wet-ground": {
+          "coverage": 0.68,
+          "waves": 1.35,
+          "reflection": 0.95,
+          "rain": 1
+        },
+        "ambience": {
+          "rain": 1.1,
+          "hum": 0.3,
+          "drips": 0.7,
+          "volume": 0.6
+        },
+        "bloom-split": {
+          "threshold": 0.7,
+          "bloom": 0.36,
+          "split": 1.2,
+          "flicker": 0.3
+        }
+      },
+      "tokens": {
+        "--fx-ink": "#2f8b95",
+        "--fx-surface": "#0f1722",
+        "--fx-accent": "#ffbe6b",
+        "--fx-cool": "#8fcaff"
+      }
+    },
+    {
+      "id": "3am-mist",
+      "name": "3AM mist",
+      "blurb": "Almost no rain, a heavy low mist, one restless neon. The quiet preset from the reference, translated to the wall.",
+      "effects": [
+        "relief-wall",
+        "night-rain",
+        "bloom-split"
+      ],
+      "params": {
+        "relief-wall": {
+          "strength": 0.95,
+          "depth": 1.25,
+          "grain": 1,
+          "grainScale": 2.4
+        },
+        "night-rain": {
+          "intensity": 0.35,
+          "wind": 0.45,
+          "mist": 1.25,
+          "lightning": 0.08
+        },
+        "bloom-split": {
+          "threshold": 0.7,
+          "bloom": 0.3,
+          "split": 0.4,
+          "flicker": 0.42
+        }
+      },
+      "tokens": {
+        "--fx-ink": "#327f89",
+        "--fx-surface": "#141c26",
+        "--fx-accent": "#f5a94c",
+        "--fx-cool": "#a9d6ff"
+      }
     }
   ]
 }

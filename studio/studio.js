@@ -18,6 +18,9 @@ import { createFastScrollExtrude } from '../kit/src/effects/fast-scroll-extrude.
 import { createDustMotes } from '../kit/src/effects/dust-motes.js';
 import { createPageTransition } from '../kit/src/effects/page-transition.js';
 import { createFoliage } from '../kit/src/effects/foliage.js';
+import { createNightRain } from '../kit/src/effects/night-rain.js';
+import { createWetGround } from '../kit/src/effects/wet-ground.js';
+import { createAmbience } from '../kit/src/effects/ambience.js';
 import { createLoader } from '../kit/src/ui/loader.js';
 import { createTitle } from '../kit/src/ui/title.js';
 import { createChapters } from '../kit/src/ui/chapters.js';
@@ -51,13 +54,25 @@ for (const t of [plaster, noise]) {
 const flowmap = new Flowmap(engine.renderer, { noiseTexture: noise, falloff: 0.38, dissipation: 0.953 });
 const wanderer = new Wanderer(flowmap, { enabled: true });
 const pointer = new THREE.Vector2(0.5, 0.5);
+const prevPointer = new THREE.Vector2(0.5, 0.5);
 addEventListener('pointermove', (e) => {
   pointer.set(e.clientX / innerWidth, 1 - e.clientY / innerHeight);
+  const vx = pointer.x - prevPointer.x;
+  prevPointer.copy(pointer);
   flowmap.pointer(pointer.x, pointer.y);
-  // The cards' hover mask is driven by their own pointer contract; without this
-  // the "photo dissolves under the pointer" never opens in the studio.
-  const cards = state.layers['media-dissolve'];
-  if (cards && cards.pointer) cards.pointer({ x: pointer.x, y: pointer.y });
+  // Every layer that wants the pointer gets it; the cards' hover mask is one
+  // consumer, the weather layers' gusts and pans are others.
+  for (const l of Object.values(state.layers)) {
+    if (l && l.pointer) l.pointer({ x: pointer.x, y: pointer.y }, vx);
+  }
+});
+canvas.addEventListener('pointerdown', (e) => {
+  const r = canvas.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  const uv = { x: (e.clientX - r.left) / r.width, y: 1 - (e.clientY - r.top) / r.height };
+  for (const l of Object.values(state.layers)) {
+    if (l && l.pointerDown) l.pointerDown(uv);
+  }
 });
 
 engine.add({
@@ -348,7 +363,7 @@ const unb64url = (s) => decodeURIComponent(escape(atob(s.replace(/-/g, '+').repl
 const LIVE_PARAMS = {
   'relief-wall': ['strength', 'depth', 'grain', 'grainScale'],
   'media-dissolve': ['desaturate'],
-  'bloom-split': ['bloom', 'threshold', 'split'],
+  'bloom-split': ['bloom', 'threshold', 'split', 'flicker'],
   'fluid-ink': ['strength', 'radius', 'opacity'],
   'fish-ink': ['strength', 'radius', 'opacity', 'speed'],
   'water-ripples': ['level', 'wave', 'ripple', 'opacity', 'caustics'],
@@ -360,6 +375,9 @@ const LIVE_PARAMS = {
   'scroll-dolly': ['range', 'ease'],
   'fast-scroll-extrude': ['gain'],
   'dust-motes': ['size', 'drift'],
+  'night-rain': ['intensity', 'wind', 'mist', 'lightning'],
+  'wet-ground': ['coverage', 'waves', 'reflection', 'rain'],
+  'ambience': ['rain', 'hum', 'drips', 'volume'],
   'loader-bar': ['hue', 'drift'],
   'title-thickness': ['minWght', 'maxWght', 'reach'],
   'page-transition': ['noiseScale', 'feather', 'uiSmear', 'angle'],
@@ -405,6 +423,9 @@ async function addEffect(id) {
     else if (id === 'scroll-dolly') layer = createScrollDolly(engine, { ...P0 });
     else if (id === 'fast-scroll-extrude') layer = createFastScrollExtrude(engine, { ...P0 });
     else if (id === 'dust-motes') layer = createDustMotes(engine, { ...P0 });
+    else if (id === 'night-rain') layer = createNightRain(engine, { ...P0 });
+    else if (id === 'wet-ground') layer = createWetGround(engine, { noise, ...P0 });
+    else if (id === 'ambience') layer = createAmbience(engine, { ...P0 });
     else if (id === 'foliage-wind') {
       const foliageAtlas = await loader.loadAsync('/kit/assets/foliage/atlas.png');
       foliageAtlas.colorSpace = THREE.NoColorSpace;
@@ -986,6 +1007,10 @@ function applyParam(id, key, v) {
       post.split = v;
       post.composite.material.uniforms.uSplit.value = v;
     }
+    if (key === 'flicker') {
+      post.flicker = v;
+      post.composite.material.uniforms.uFlicker.value = v;
+    }
   }
   if (id === 'fluid-ink') {
     const l = state.layers['fluid-ink'];
@@ -1067,6 +1092,30 @@ function applyParam(id, key, v) {
     if (!l) return;
     if (key === 'size') l.setMoteSize(v);
     if (key === 'drift') l.setDrift(v);
+  }
+  if (id === 'night-rain') {
+    const l = state.layers['night-rain'];
+    if (!l) return;
+    if (key === 'intensity') l.setIntensity(v);
+    if (key === 'wind') l.setWind(v);
+    if (key === 'mist') l.setMist(v);
+    if (key === 'lightning') l.setLightning(v);
+  }
+  if (id === 'wet-ground') {
+    const l = state.layers['wet-ground'];
+    if (!l) return;
+    if (key === 'coverage') l.setCoverage(v);
+    if (key === 'waves') l.setWaves(v);
+    if (key === 'reflection') l.setReflection(v);
+    if (key === 'rain') l.setRain(v);
+  }
+  if (id === 'ambience') {
+    const l = state.layers['ambience'];
+    if (!l) return;
+    if (key === 'rain') l.setRain(v);
+    if (key === 'hum') l.setHum(v);
+    if (key === 'drips') l.setDrips(v);
+    if (key === 'volume') l.setVolume(v);
   }
   if (id === 'loader-bar') {
     const l = state.layers['loader-bar'];

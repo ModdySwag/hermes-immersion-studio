@@ -1,0 +1,39 @@
+{
+  "id": "night-rain",
+  "name": "Night rain",
+  "status": "built",
+  "tags": [
+    "weather",
+    "atmosphere",
+    "pointer"
+  ],
+  "cost": "medium",
+  "oneLiner": "Three depth strata of rain, low mist and sheet lightning, gated by an optional dry mask.",
+  "params": {
+    "intensity": {
+      "default": 1,
+      "min": 0,
+      "max": 2
+    },
+    "wind": {
+      "default": 0.8,
+      "min": 0,
+      "max": 2
+    },
+    "mist": {
+      "default": 0.6,
+      "min": 0,
+      "max": 1.5
+    },
+    "lightning": {
+      "default": 0.25,
+      "min": 0,
+      "max": 1
+    }
+  },
+  "degrade": "frozen streaks, no lightning or splashes under reduced-motion",
+  "verified": true,
+  "note": "Screen-space, not particles: three hashed streak columns at different scales and speeds give depth, a warped fbm mist sits behind them, and a dry-mask texture (red channel) discards every stratum where the artwork is sheltered. With no mask the frame is outdoors. Lightning is scheduled in JS, not in the shader, so it can dispatch fx-lightning for the ambience layer; reduced-motion freezes the clock and never fires it.",
+  "order": 55,
+  "assets": []
+}

@@ -32,6 +32,7 @@ const EFFECTS = [
   'relief-wall', 'media-dissolve', 'fireflies', 'bloom-split', 'fluid-ink', 'fish-ink',
   'matcap-rocks', 'glb-card', 'water-ripples', 'fast-scroll-extrude', 'dust-motes',
   'page-transition', 'foliage-wind', 'footer-scene', 'msdf-title', 'video-bulge',
+  'night-rain', 'wet-ground',
 ];
 const DOM_EFFECTS = ['loader-bar', 'title-thickness', 'chapter-numbers'];
 
@@ -51,6 +52,17 @@ const OPTS = {
   'msdf-title': { idle: false, 'msdf-title.progress': 1 },
   // Still mode + pinned progress: a moving video cannot be a deterministic frame.
   'video-bulge': { idle: false, 'video-bulge.progress': 1, 'video-bulge.still': 1 },
+  // The atmosphere legs read best on a dark surface; on the pale default the
+  // rain is white-on-white and the wet band is a faint tint. A leg has to see
+  // its own subject.
+  'night-rain': {
+    tokens: { '--fx-surface': '#101821', '--fx-ink': '#8fb8c8', '--fx-cool': '#bfe4ff', '--fx-accent': '#ffcf8a' },
+  },
+  'wet-ground': {
+    tokens: { '--fx-surface': '#101821', '--fx-ink': '#8fb8c8', '--fx-cool': '#bfe4ff', '--fx-accent': '#ffcf8a' },
+    'wet-ground.coverage': 0.7,
+    'wet-ground.rain': 1,
+  },
 };
 
 const EDGE = [

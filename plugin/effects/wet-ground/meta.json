@@ -1,0 +1,44 @@
+{
+  "id": "wet-ground",
+  "name": "Wet ground",
+  "status": "built",
+  "tags": [
+    "water",
+    "pointer",
+    "surface"
+  ],
+  "cost": "medium",
+  "oneLiner": "A 128\u00b2 shallow-water heightfield in the lower frame: pointer splashes, reflective boundaries, and a live reflection of the world pass.",
+  "params": {
+    "coverage": {
+      "default": 0.45,
+      "min": 0.05,
+      "max": 0.95
+    },
+    "waves": {
+      "default": 1,
+      "min": 0,
+      "max": 2
+    },
+    "reflection": {
+      "default": 0.8,
+      "min": 0,
+      "max": 1
+    },
+    "rain": {
+      "default": 0.5,
+      "min": 0,
+      "max": 1
+    }
+  },
+  "degrade": "still wet sheen with taps only; auto-rain splashes stop under reduced-motion",
+  "verified": true,
+  "note": "The sim is a damped 2D wave equation on an RGBA8 ping-pong target: R/G carry current and previous height, B carries wave energy. A wet mask (red channel) clamps the domain and reflects waves at its boundary (Neumann), so puddles stop at curbs instead of leaking; without a mask a procedural coverage band with noise erosion is used. Splashes are zero-volume Mexican-hat impulses. The composite samples engine.rtWorld.texture, so the reflection is the actual scene behind the water.",
+  "order": 65,
+  "assets": [
+    {
+      "path": "assets/mask-noise.png",
+      "why": "wet-band erosion and puddle edges"
+    }
+  ]
+}

@@ -28,12 +28,15 @@ A look is a named stack, its parameters and a palette over four CSS tokens (`--f
 | `tide-garden` Tide garden | relief-wall, matcap-rocks, glb-card, water-ripples |
 | `settling-dust` Settling dust | relief-wall, dust-motes, bloom-split |
 | `garden-wall` Garden wall | relief-wall, foliage-wind, bloom-split |
+| `rain-alley` Rain alley | relief-wall, night-rain, wet-ground, ambience, bloom-split |
+| `typhoon-alley` Typhoon alley | the same stack at its worst: dense rain, deep puddles, louder neon |
+| `3am-mist` 3AM mist | relief-wall, night-rain, bloom-split — almost no rain, heavy mist, restless neon |
 
-Ember and Wet ink share a stack and differ in palette and parameters; Tide garden and Gallery scroll show that a look can bring a camera and a 3D layer.
+Ember and Wet ink share a stack and differ in palette and parameters; Tide garden and Gallery scroll show that a look can bring a camera and a 3D layer. The three atmosphere looks are the Shinya Ramen fold-in: rain, puddles, ambience and neon flicker, driven by the same params the inspector exposes.
 
 ## Chips
 
-The palette lists 20 chips: 16 scene modules, `bloom-split`, and three DOM components (`loader-bar`, `chapter-numbers`, `title-thickness`). Two of the 22 catalogue entries are deliberately not chips: `flowmap` is the pointer field every scene always runs, and `packer` is an offline tool.
+The palette lists 23 chips: 19 scene modules, `bloom-split`, and three DOM components (`loader-bar`, `chapter-numbers`, `title-thickness`). Two of the 25 catalogue entries are deliberately not chips: `flowmap` is the pointer field every scene always runs, and `packer` is an offline tool.
 
 - Click a chip to add it, click again to remove it. Removing a layer releases its DOM nodes and listeners.
 - The filter box matches an effect's name and its tags.

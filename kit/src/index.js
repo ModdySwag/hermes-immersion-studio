@@ -25,6 +25,9 @@ export { createFastScrollExtrude } from './effects/fast-scroll-extrude.js';
 export { createDustMotes } from './effects/dust-motes.js';
 export { createPageTransition } from './effects/page-transition.js';
 export { createFoliage } from './effects/foliage.js';
+export { createNightRain } from './effects/night-rain.js';
+export { createWetGround } from './effects/wet-ground.js';
+export { createAmbience } from './effects/ambience.js';
 
 // DOM components: no engine, no extra WebGL context.
 export { createLoader } from './ui/loader.js';
