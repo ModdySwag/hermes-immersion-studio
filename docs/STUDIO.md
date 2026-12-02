@@ -88,7 +88,7 @@ Art dropped on the Art slot is packed and copied into the built page's assets; a
 
 ## Page shape
 
-Four fields turn a canvas into a page. They are passed to the builder and ignored, with a toast, when the stack cannot use them.
+Four fields and one opt-in switch turn a canvas into a page. They are passed to the builder and ignored, with a toast, when the stack cannot use them.
 
 | field | one line per entry | needs |
 |---|---|---|
@@ -96,8 +96,11 @@ Four fields turn a canvas into a page. They are passed to the builder and ignore
 | Nav | `Label \| /href` or `Label \| /href \| current` | nothing; `current` becomes `aria-current` |
 | Routes | `id \| Title \| Lede` or `id \| Title \| Lede \| Eyebrow` | `page-transition` |
 | Chapters | same shape as Routes | `chapter-numbers` |
+| Scene HUD | checkbox: pause + stack names | nothing; off by default |
 
 Routes and chapters together produce the showcase shape: a route-swapped hero above chaptered sections. Blank fields fall back to the generator's demo copy.
+
+**Scene HUD** adds a small `FX` pill to the built page: it pauses and resumes the motion and names the stack that shipped. It is deliberately not the inspector — no sliders and no second sound control (the `ambience` chip keeps its own Sound pill). A build without the switch is byte-identical to before; the studio's own chrome is unaffected.
 
 ## Preview mode
 

@@ -43,7 +43,7 @@ The server resolves the library from `../kit` and the packer from `../packer/pac
 
 The first three are read-only and carry `readOnlyHint: true`; none of the eleven is destructive or reaches the network. Paths given to a writing tool must resolve inside the project root, or the call fails with `target must be a folder inside <root>`.
 
-`deploy_build` also takes `title`, `headline`, `lede`, `description`, `canonical`, `loader` (`demo` or `assets`), `tokens`, `params` (flat, namespaced as `"relief-wall.strength": 1.2`), `nav`, `routes` and `chapters`. Those shapes are in [DEPLOY.md](DEPLOY.md).
+`deploy_build` also takes `title`, `headline`, `lede`, `description`, `canonical`, `loader` (`demo` or `assets`), `tokens`, `params` (flat, namespaced as `"relief-wall.strength": 1.2`), `nav`, `routes`, `chapters` and `hud` (boolean: an opt-in viewer pill that pauses motion and names the stack; no sliders, no sound). Those shapes are in [DEPLOY.md](DEPLOY.md).
 
 ## Resources
 

@@ -36,6 +36,7 @@ export { createSteamPlume } from './effects/steam-plume.js';
 export { createLoader } from './ui/loader.js';
 export { createTitle } from './ui/title.js';
 export { createChapters } from './ui/chapters.js';
+export { createHud } from './ui/hud.js';
 
 export {
   quadVert, cardVert, cardFrag, brightFrag, blurFrag, postFrag, fireflyVert, fireflyFrag,

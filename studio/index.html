@@ -92,6 +92,8 @@
   .prow2 input,.prow2 textarea{width:100%;border:1px solid var(--line2);background:transparent;color:var(--ink);font:10px/1.4 var(--sans);padding:5px 6px;resize:vertical;border-radius:2px}
   .prow2 small{grid-column:2;font:8px/1.35 var(--mono);letter-spacing:.03em;color:var(--ink3)}
   .prow2 small b{font-weight:500;color:var(--ink2)}
+  .prow2 .chk{grid-column:2;display:flex;align-items:center;gap:7px;font:10px/1.4 var(--sans);color:var(--ink);cursor:pointer}
+  .prow2 .chk input{width:14px;height:14px;margin:0;accent-color:var(--amber)}
   .pdep{grid-column:2;display:flex;align-items:center;gap:6px;font:8.5px/1.4 var(--mono);color:var(--ink3)}
   .pdep .ok{color:var(--ok)}
   .pdep .miss{color:var(--ink2)}
@@ -337,6 +339,11 @@
           <textarea id="p-chapters" rows="3" placeholder="story | Story | How it works"></textarea>
           <small id="chapters-hint">One section per line: id | Title | Lede | Eyebrow</small>
           <div class="pdep" id="chapters-dep"></div>
+        </div>
+        <div class="prow2">
+          <label for="p-hud">Scene HUD</label>
+          <label class="chk"><input type="checkbox" id="p-hud"> Pause + stack names</label>
+          <small>An opt-in pill in the built page: pause motion and read the stack. Sliders stay in the studio.</small>
         </div>
       </div>
       <div class="note">Blank fields use the build’s demo nav and hero copy. The dependency rows add the module a shape needs.</div>

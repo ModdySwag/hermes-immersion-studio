@@ -68,7 +68,7 @@ the `design-effects://guide` resource.
 
 ## The studio
 
-`/studio/` is one canvas with a palette on the left and an inspector on the right. Pick a look to mount its stack, or add effects one at a time; select an effect to get its sliders. Save a scene as JSON, load it back, copy a link that reopens it, or copy a ready `deploy_build` call for the same composition. **Build project** writes the page, bundles it with esbuild and opens it from `studio-builds/<name>/`.
+`/studio/` is one canvas with a palette on the left and an inspector on the right. Pick a look to mount its stack, or add effects one at a time; select an effect to get its sliders. Save a scene as JSON, load it back, copy a link that reopens it, or copy a ready `deploy_build` call for the same composition. **Build project** writes the page, bundles it with esbuild and opens it from `studio-builds/<name>/`. An opt-in **Scene HUD** ships a small `FX` pill in the built page — pause/resume and the stack names; off by default, and the sliders stay in the studio.
 
 Keys: `P` preview, `Esc` leave preview or close help, `?` help. The studio is a desktop tool; below 720px the panels become drawers.
 

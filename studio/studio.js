@@ -209,7 +209,13 @@ function effectiveParams() {
 
 function pageFields() {
   const get = (id) => (document.getElementById(id)?.value || '');
-  return { contact: get('p-contact').trim(), nav: get('p-nav'), routes: get('p-routes'), chapters: get('p-chapters') };
+  return {
+    contact: get('p-contact').trim(),
+    nav: get('p-nav'),
+    routes: get('p-routes'),
+    chapters: get('p-chapters'),
+    hud: !!(document.getElementById('p-hud')?.checked),
+  };
 }
 
 // Two parsers shared by Build and "Copy MCP": nav lines are `Label | /href[ |
@@ -339,6 +345,8 @@ async function applyScene(s, { quiet = false } = {}) {
     const el = document.getElementById('p-' + key);
     if (el && typeof p[key] === 'string') el.value = p[key];
   }
+  const hudEl = document.getElementById('p-hud');
+  if (hudEl) hudEl.checked = p.hud === true;
   const mounted = [];
   for (const id of s.effects) {
     if (effects.some((e) => e.id === id) && (await addEffect(id))) mounted.push(id);
@@ -1591,6 +1599,7 @@ document.getElementById('build').onclick = async () => {
       if (state.active.has('chapter-numbers')) opts.chapters = chapters;
       else toast('Chapters ignored — add Chapter numbers first');
     }
+    if (document.getElementById('p-hud')?.checked) opts.hud = true;
     const out = await api('/compose', { effects: [...state.active], options: opts, target, title });
     if (out.error) return toast('build failed: ' + out.error.slice(0, 90));
     rememberBuild(out, name);
@@ -1809,6 +1818,7 @@ document.getElementById('scene-mcp').onclick = async () => {
   if (routes.length && state.active.has('page-transition')) args.routes = routes;
   const chapters = pageSections('p-chapters');
   if (chapters.length && state.active.has('chapter-numbers')) args.chapters = chapters;
+  if (document.getElementById('p-hud')?.checked) args.hud = true;
   const text = JSON.stringify({ tool: 'deploy_build', arguments: args }, null, 2);
   try {
     await navigator.clipboard.writeText(text);
@@ -1848,6 +1858,7 @@ for (const id of ['pagetitle', 'p-contact', 'p-nav', 'p-routes', 'p-chapters']) 
 for (const id of ['p-contact', 'p-nav', 'p-routes', 'p-chapters']) {
   document.getElementById(id)?.addEventListener('input', renderPageShape);
 }
+document.getElementById('p-hud')?.addEventListener('change', scheduleSave);
 // Static copy: the catalogue and previews work, Build does not. Say it on the
 // button rather than letting the click fail with a toast.
 if (staticMode) {

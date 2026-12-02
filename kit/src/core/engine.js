@@ -56,6 +56,9 @@ export class Engine {
     this.layers = [];
     this.time = 0;
     this.reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // A viewer pause is not the same as a hidden tab: a paused page must stay
+    // paused when the tab becomes visible again.
+    this.paused = false;
     this.post = null;
     // Optional presenter between the composite and the screen (page-transition).
     // It is not a layer: a layer draws into the world/overlay, while this reads
@@ -113,7 +116,7 @@ export class Engine {
       if (document.hidden) {
         this.running = false;
         cancelAnimationFrame(this.raf);
-      } else if (!this.running) {
+      } else if (!this.running && !this.paused) {
         this.running = true;
         this.clock.getDelta();
         this.raf = requestAnimationFrame(this.tick);
@@ -121,6 +124,25 @@ export class Engine {
     };
     document.addEventListener('visibilitychange', this.onVisibility);
     this.raf = requestAnimationFrame(this.tick);
+  }
+
+  /**
+   * Viewer pause. Unlike a hidden tab this is deliberate, so visibilitychange
+   * must not silently resume it. Pausing leaves the last frame on screen.
+   */
+  setPaused(v) {
+    const next = !!v;
+    this.paused = next;
+    if (next) {
+      this.running = false;
+      cancelAnimationFrame(this.raf);
+    } else if (this.clock && !document.hidden && !this.running) {
+      // A viewer cannot resume an engine that was never started; there is no
+      // clock to measure the gap against.
+      this.running = true;
+      this.clock.getDelta();
+      this.raf = requestAnimationFrame(this.tick);
+    }
   }
 
   tick() {

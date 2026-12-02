@@ -257,6 +257,10 @@ const TOOLS = [
           enum: ['surfaces'],
           description: "Opt-in studio chassis for the five /surfaces/ demo pages: a slim finish-aware top strip (MODDYS mark, SURFACES / PAGE crumb, finish chip, studio link) and footer bar, offset from the page's own nav and footer. Omit for a user page; builds without it are byte-identical to before.",
         },
+        hud: {
+          type: 'boolean',
+          description: 'Opt-in viewer bar in the built page: pause/resume motion and the stack names. No sliders and no sound (the ambience chip owns its Sound pill). Off by default; a build without it is byte-identical.',
+        },
       },
       required: ['out'],
     },
@@ -332,6 +336,7 @@ function sceneSource(list, opts) {
   if (want.has('candle-glow')) lines.push(`import { createCandleGlow } from '../kit/effects/candle-glow.js';`);
   if (want.has('candle-relight')) lines.push(`import { createCandleRelight } from '../kit/effects/candle-relight.js';`);
   if (want.has('steam-plume')) lines.push(`import { createSteamPlume } from '../kit/effects/steam-plume.js';`);
+  if (opts && opts.hud) lines.push(`import { createHud } from '../kit/ui/hud.js';`);
   // DOM components ship with the page, not the scene: no extra WebGL context.
   if (want.has('loader-bar')) lines.push(`import { createLoader } from '../kit/ui/loader.js';`);
   if (want.has('title-thickness')) lines.push(`import { createTitle } from '../kit/ui/title.js';`);
@@ -350,6 +355,7 @@ function sceneSource(list, opts) {
   delete sceneOpts.routes;
   delete sceneOpts.chapters;
   delete sceneOpts.chrome;
+  delete sceneOpts.hud;
   delete sceneOpts.pageTransition;
   delete sceneOpts.titleSelector;
   delete sceneOpts.loaderDrive;
@@ -752,6 +758,12 @@ function sceneSource(list, opts) {
   }
   lines.push(`  engine.resize();`);
   lines.push(`  engine.start();`);
+  if (opts && opts.hud) {
+    // Viewer bar, opt-in per build. It names the stack it shipped with; no
+    // sliders, no look switching, no second sound control.
+    const hudNames = list.map((id) => (effects.effects.find((e) => e.id === id) || {}).name || id);
+    lines.push(`  window.__hud = createHud({ engine, effects: ${JSON.stringify(hudNames)} });`);
+  }
   if (want.has('loader-bar') && opts && opts.loaderDrive === 'assets') {
     // Assets are in: fill the bar, then fade the plate out of the page.
     lines.push(`  load.done();`);
@@ -803,6 +815,11 @@ function pageSource(title, opts = {}) {
   /* No WebGL: keep the page honest instead of showing an empty canvas. */
   #nogfx{display:none;position:fixed;left:16px;right:16px;bottom:16px;z-index:9;padding:12px 14px;background:rgba(255,255,255,.94);border:1px solid rgba(0,0,0,.18);font:13px/1.45 ui-monospace,monospace;color:#112b2b}
   body.no-webgl #nogfx{display:block}
+  ${opts.hud ? `
+  /* Reserve the foot's right edge for the scene HUD pill. The foot owns the
+     last row; without this the pill would sit on a real link. */
+  .foot{padding-right:88px}
+  @media (max-width:640px){.foot{padding-right:72px}}` : ''}
   ${hero ? `
   /* DOM text lives ABOVE the canvas: selectable, linkable, and reachable by
      assistive tech. The wrapper ignores the pointer so the wall still feels
@@ -1838,6 +1855,7 @@ function handle(name, args) {
       // The studio chassis is opt-in: only the surfaces gallery/demo pages ask
       // for it, and every branch that emits it is gated on this one value.
       if (args.chrome === 'surfaces') opts.chrome = 'surfaces';
+      if (args.hud === true) opts.hud = true;
       if (Array.isArray(args.nav) && args.nav.length) opts.nav = args.nav;
       if (args.contact) opts.contact = args.contact;
       if (Array.isArray(args.routes) && args.routes.length) opts.routes = args.routes;
@@ -2343,7 +2361,7 @@ ${all.length} primitives: ${built} built, ${recipes.length} recipes (${recipes.j
 ## Tool loop
 1. effects_list (filter tag/status) or effect_describe (params, cost, degrade, asset slots).
 2. Pick a look (design-effects://looks) or a stack.
-3. deploy_build { out, look?, effects?, title, tokens?, nav?, contact?, routes?, chapters? }.
+3. deploy_build { out, look?, effects?, title, tokens?, nav?, contact?, routes?, chapters?, hud? }.
 4. scene_audit { target, tier: "desktop" } then tier: "mobile"; render the page headless; axe.
 5. Publish is the owner gate. \`deploy_build\` writes a folder; it never uploads.
 
@@ -2427,7 +2445,7 @@ ${a.brief || '(no brief supplied)'}
 ${a.look ? `Preferred look: ${a.look}.` : 'Pick a look from design-effects://looks (9 named stacks).'}
 
 Use the design-effects tools: effects_list, effect_describe for anything you consider,
-then deploy_build { out, look? or effects?, title, nav?, contact?, routes?, chapters? }.
+then deploy_build { out, look? or effects?, title, nav?, contact?, routes?, chapters?, hud? }.
 Keep the hero copy truthful to the stack that ships. High-cost layers are gated off
 phones by the builder. Then run scene_audit { target, tier: "desktop" } and tier: "mobile",
 render the page headless, and run axe. Report draw calls, triangles, bundle bytes and any
