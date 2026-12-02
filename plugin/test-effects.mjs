@@ -32,7 +32,7 @@ const EFFECTS = [
   'relief-wall', 'media-dissolve', 'fireflies', 'bloom-split', 'fluid-ink', 'fish-ink',
   'matcap-rocks', 'glb-card', 'water-ripples', 'fast-scroll-extrude', 'dust-motes',
   'page-transition', 'foliage-wind', 'footer-scene', 'msdf-title', 'video-bulge',
-  'night-rain', 'wet-ground', 'candle-glow', 'candle-relight',
+  'night-rain', 'wet-ground', 'candle-glow', 'candle-relight', 'steam-plume',
 ];
 const DOM_EFFECTS = ['loader-bar', 'title-thickness', 'chapter-numbers'];
 
@@ -72,6 +72,12 @@ const OPTS = {
   // setter probe moves the light and checks the frame changes.
   'candle-relight': {
     tokens: { '--fx-surface': '#0b0d10', '--fx-ink': '#d8c7a8', '--fx-accent': '#ffcf8a' },
+  },
+  // Steam is a pale plume: on the default pale wall it would be white on
+  // white. The dark surface is the leg that can see its subject.
+  'steam-plume': {
+    tokens: { '--fx-surface': '#0b0d10', '--fx-ink': '#d8c7a8', '--fx-accent': '#ffcf8a' },
+    'steam-plume.opacity': 0.7,
   },
 };
 

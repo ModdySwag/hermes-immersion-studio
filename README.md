@@ -53,7 +53,7 @@ the `design-effects://guide` resource.
 
 | unit | count | what it is |
 |---|---|---|
-| effects | 27, all `built` | one module each, with parameters, a cost and a reduced-motion path |
+| effects | 28, all `built` | one module each, with parameters, a cost and a reduced-motion path |
 | looks | 12 | a named stack, its parameters and a palette, applied in one click |
 | templates | 10 | 3 hero shapes and 7 page shapes |
 | blocks | 8 | the media and text shapes a page is assembled from |

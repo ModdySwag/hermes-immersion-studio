@@ -23,6 +23,7 @@ import { createWetGround } from '../kit/src/effects/wet-ground.js';
 import { createAmbience } from '../kit/src/effects/ambience.js';
 import { createCandleGlow } from '../kit/src/effects/candle-glow.js';
 import { createCandleRelight } from '../kit/src/effects/candle-relight.js';
+import { createSteamPlume } from '../kit/src/effects/steam-plume.js';
 import { createLoader } from '../kit/src/ui/loader.js';
 import { createTitle } from '../kit/src/ui/title.js';
 import { createChapters } from '../kit/src/ui/chapters.js';
@@ -382,6 +383,7 @@ const LIVE_PARAMS = {
   'ambience': ['rain', 'hum', 'drips', 'volume', 'wind', 'thunder', 'thunderOn', 'space', 'pan', 'brightness'],
   'candle-glow': ['intensity', 'x', 'y', 'radius', 'flicker', 'speed', 'warmth'],
   'candle-relight': ['lightX', 'lightY', 'lightZ', 'intensity', 'shadow', 'relief', 'flicker', 'speed', 'roughness', 'ambient'],
+  'steam-plume': ['x', 'y', 'width', 'height', 'amount', 'wind', 'opacity', 'speed', 'heat', 'swirl', 'warmth'],
   'loader-bar': ['hue', 'drift'],
   'title-thickness': ['minWght', 'maxWght', 'reach'],
   'page-transition': ['noiseScale', 'feather', 'uiSmear', 'angle'],
@@ -432,6 +434,7 @@ async function addEffect(id) {
     else if (id === 'ambience') layer = createAmbience(engine, { ...P0 });
     else if (id === 'candle-glow') layer = createCandleGlow(engine, { ...P0 });
     else if (id === 'candle-relight') layer = await createCandleRelight(engine, { pack: state.pack, ...P0 });
+    else if (id === 'steam-plume') layer = createSteamPlume(engine, { ...P0 });
     else if (id === 'foliage-wind') {
       const foliageAtlas = await loader.loadAsync('/kit/assets/foliage/atlas.png');
       foliageAtlas.colorSpace = THREE.NoColorSpace;
@@ -1235,6 +1238,21 @@ function applyParam(id, key, v) {
     if (key === 'speed') l.setSpeed(v);
     if (key === 'roughness') l.setRoughness(v);
     if (key === 'ambient') l.setAmbient(v);
+  }
+  if (id === 'steam-plume') {
+    const l = state.layers['steam-plume'];
+    if (!l) return;
+    if (key === 'x') l.setX(v);
+    if (key === 'y') l.setY(v);
+    if (key === 'width') l.setWidth(v);
+    if (key === 'height') l.setHeight(v);
+    if (key === 'amount') l.setAmount(v);
+    if (key === 'wind') l.setWind(v);
+    if (key === 'opacity') l.setOpacity(v);
+    if (key === 'speed') l.setSpeed(v);
+    if (key === 'heat') l.setHeat(v);
+    if (key === 'swirl') l.setSwirl(v);
+    if (key === 'warmth') l.setWarmth(v);
   }
   if (id === 'loader-bar') {
     const l = state.layers['loader-bar'];

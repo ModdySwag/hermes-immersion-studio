@@ -30,6 +30,7 @@ export { createWetGround } from './effects/wet-ground.js';
 export { createAmbience } from './effects/ambience.js';
 export { createCandleGlow } from './effects/candle-glow.js';
 export { createCandleRelight } from './effects/candle-relight.js';
+export { createSteamPlume } from './effects/steam-plume.js';
 
 // DOM components: no engine, no extra WebGL context.
 export { createLoader } from './ui/loader.js';

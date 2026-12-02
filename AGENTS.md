@@ -15,7 +15,7 @@ curl -fsS http://127.0.0.1:8898/health   # expect: ok
 ```
 
 Open <http://127.0.0.1:8899/studio/> — the canvas renders a bas-relief scene, the left panel
-lists 12 looks and 27 effects. Serve the **project root**, not `studio/`: the page loads
+lists 12 looks and 28 effects. Serve the **project root**, not `studio/`: the page loads
 `/kit/assets/…`, `../plugin/registry/*.json` and `../node_modules/three/…` by relative path.
 
 The kit and the MCP server are also on npm (`immersive-kit`, `design-effects-mcp`) and need no

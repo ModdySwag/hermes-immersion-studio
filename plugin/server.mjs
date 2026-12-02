@@ -331,6 +331,7 @@ function sceneSource(list, opts) {
   if (want.has('ambience')) lines.push(`import { createAmbience } from '../kit/effects/ambience.js';`);
   if (want.has('candle-glow')) lines.push(`import { createCandleGlow } from '../kit/effects/candle-glow.js';`);
   if (want.has('candle-relight')) lines.push(`import { createCandleRelight } from '../kit/effects/candle-relight.js';`);
+  if (want.has('steam-plume')) lines.push(`import { createSteamPlume } from '../kit/effects/steam-plume.js';`);
   // DOM components ship with the page, not the scene: no extra WebGL context.
   if (want.has('loader-bar')) lines.push(`import { createLoader } from '../kit/ui/loader.js';`);
   if (want.has('title-thickness')) lines.push(`import { createTitle } from '../kit/ui/title.js';`);
@@ -630,6 +631,25 @@ function sceneSource(list, opts) {
     lines.push(`  engine.add(relight);`);
     lines.push(`  window.__relight = relight;`);
   }
+  if (want.has('steam-plume')) {
+    // An overlay: the emitter box is authored in screen fractions and the
+    // pointer wake is wired below with the weather consumers.
+    lines.push(`  const steam = createSteamPlume(engine, {`);
+    lines.push(`    x: P('steam-plume','x',0.5),`);
+    lines.push(`    y: P('steam-plume','y',0.18),`);
+    lines.push(`    width: P('steam-plume','width',0.3),`);
+    lines.push(`    height: P('steam-plume','height',0.62),`);
+    lines.push(`    amount: P('steam-plume','amount',1),`);
+    lines.push(`    wind: P('steam-plume','wind',0.6),`);
+    lines.push(`    opacity: P('steam-plume','opacity',0.55),`);
+    lines.push(`    speed: P('steam-plume','speed',1),`);
+    lines.push(`    heat: P('steam-plume','heat',0.6),`);
+    lines.push(`    swirl: P('steam-plume','swirl',0.8),`);
+    lines.push(`    warmth: P('steam-plume','warmth',0.5),`);
+    lines.push(`  });`);
+    lines.push(`  engine.add(steam);`);
+    lines.push(`  window.__steam = steam;`);
+  }
   if (want.has('ambience')) {
     lines.push(`  const ambience = createAmbience(engine, {`);
     lines.push(`    rain: P('ambience','rain',0.7),`);
@@ -646,10 +666,10 @@ function sceneSource(list, opts) {
     lines.push(`  engine.add(ambience);`);
     lines.push(`  window.__ambience = ambience;`);
   }
-  if (want.has('night-rain') || want.has('wet-ground')) {
+  if (want.has('night-rain') || want.has('wet-ground') || want.has('steam-plume')) {
     // Pointer consumers outside the flowmap: rain gusts from horizontal
-    // velocity, puddle taps from a press on the canvas.
-    lines.push(`  const fxPointer = [${[want.has('night-rain') ? 'rain' : '', want.has('wet-ground') ? 'wet' : ''].filter(Boolean).join(', ')}];`);
+    // velocity, puddle taps from a press on the canvas, steam's wake.
+    lines.push(`  const fxPointer = [${[want.has('night-rain') ? 'rain' : '', want.has('wet-ground') ? 'wet' : '', want.has('steam-plume') ? 'steam' : ''].filter(Boolean).join(', ')}];`);
     lines.push(`  addEventListener('pointermove', () => { for (const l of fxPointer) if (l.pointer) l.pointer(pointer); });`);
     if (want.has('wet-ground')) {
       lines.push(`  addEventListener('pointerdown', () => { for (const l of fxPointer) if (l.pointerDown) l.pointerDown({ x: pointer.x, y: pointer.y }); });`);
@@ -1486,7 +1506,7 @@ function buildDocs(outDir, withDemos) {
     `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hermes Web Design Immersion Studio — catalogue</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f6f6f'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23dfe3df'/%3E%3C/svg%3E"><link rel="stylesheet" href="style.css"></head><body><main id="content">
 <header><h1>Hermes Web Design Immersion Studio</h1>
-<p class="lede">${list.length} primitives studied: ${count('built')} built — 25 studio modules (22 scene + 3 DOM), plus the flowmap core and the packer tool — and ${count('recipe')} documented as recipes. Every module a still can show has a live demo; scroll-dolly is a camera input, proven in the chaptered template and by its uniform probe. Palette comes from the page tokens, not from the module.</p></header>
+<p class="lede">${list.length} primitives studied: ${count('built')} built — 26 studio modules (23 scene + 3 DOM), plus the flowmap core and the packer tool — and ${count('recipe')} documented as recipes. Every module a still can show has a live demo; scroll-dolly is a camera input, proven in the chaptered template and by its uniform probe. Palette comes from the page tokens, not from the module.</p></header>
 <p class="meta">${count('built')} built · ${count('recipe')} recipes · order is authored in <code>plugin/effects/&lt;id&gt;/meta.json</code> · <a href="looks.html">all looks →</a></p>
 <div class="grid">
 ${cards}
@@ -1713,6 +1733,7 @@ function handle(name, args) {
       if (/createAmbience\(/.test(src)) stack.push('ambience');
       if (/createCandleGlow\(/.test(src)) stack.push('candle-glow');
       if (/createCandleRelight\(/.test(src)) stack.push('candle-relight');
+      if (/createSteamPlume\(/.test(src)) stack.push('steam-plume');
       if (/createFoliage\(/.test(src)) stack.push('foliage-wind');
       if (/createPageTransition\(/.test(src)) stack.push('page-transition');
       // DOM components have no scene layer, but they are still part of what the
