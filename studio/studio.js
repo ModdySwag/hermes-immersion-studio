@@ -21,6 +21,7 @@ import { createFoliage } from '../kit/src/effects/foliage.js';
 import { createNightRain } from '../kit/src/effects/night-rain.js';
 import { createWetGround } from '../kit/src/effects/wet-ground.js';
 import { createAmbience } from '../kit/src/effects/ambience.js';
+import { createCandleGlow } from '../kit/src/effects/candle-glow.js';
 import { createLoader } from '../kit/src/ui/loader.js';
 import { createTitle } from '../kit/src/ui/title.js';
 import { createChapters } from '../kit/src/ui/chapters.js';
@@ -378,6 +379,7 @@ const LIVE_PARAMS = {
   'night-rain': ['intensity', 'wind', 'mist', 'mistOn', 'lightning', 'lightningOn', 'length', 'speed', 'spread', 'opacity', 'size', 'drops'],
   'wet-ground': ['coverage', 'waves', 'reflection', 'reflections', 'rain', 'autoSplash', 'darkness', 'glint', 'softness', 'opacity', 'splash'],
   'ambience': ['rain', 'hum', 'drips', 'volume', 'wind', 'thunder', 'thunderOn', 'space', 'pan', 'brightness'],
+  'candle-glow': ['intensity', 'x', 'y', 'radius', 'flicker', 'speed', 'warmth'],
   'loader-bar': ['hue', 'drift'],
   'title-thickness': ['minWght', 'maxWght', 'reach'],
   'page-transition': ['noiseScale', 'feather', 'uiSmear', 'angle'],
@@ -426,6 +428,7 @@ async function addEffect(id) {
     else if (id === 'night-rain') layer = createNightRain(engine, { ...P0 });
     else if (id === 'wet-ground') layer = createWetGround(engine, { noise, ...P0 });
     else if (id === 'ambience') layer = createAmbience(engine, { ...P0 });
+    else if (id === 'candle-glow') layer = createCandleGlow(engine, { ...P0 });
     else if (id === 'foliage-wind') {
       const foliageAtlas = await loader.loadAsync('/kit/assets/foliage/atlas.png');
       foliageAtlas.colorSpace = THREE.NoColorSpace;

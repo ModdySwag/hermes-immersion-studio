@@ -237,6 +237,59 @@
       "assets": []
     },
     {
+      "id": "candle-glow",
+      "name": "Candle glow",
+      "status": "built",
+      "tags": [
+        "light",
+        "atmosphere"
+      ],
+      "cost": "low",
+      "oneLiner": "A warm additive halo with the Lumina candle's measured falloff and flicker.",
+      "params": {
+        "intensity": {
+          "default": 1,
+          "min": 0,
+          "max": 2.5
+        },
+        "x": {
+          "default": 0.5,
+          "min": 0,
+          "max": 1
+        },
+        "y": {
+          "default": 0.35,
+          "min": 0,
+          "max": 1
+        },
+        "radius": {
+          "default": 0.45,
+          "min": 0.05,
+          "max": 1.5
+        },
+        "flicker": {
+          "default": 0.6,
+          "min": 0,
+          "max": 1.5
+        },
+        "speed": {
+          "default": 1,
+          "min": 0.2,
+          "max": 3
+        },
+        "warmth": {
+          "default": 0.5,
+          "min": 0,
+          "max": 1
+        }
+      },
+      "degrade": "static halo under reduced-motion (flicker frozen)",
+      "verified": true,
+      "note": "Lumina Canvas fold-in (ADOPT). Three Gaussians from the reference halo (exp(-r²30), 0.55 exp(-r²11.2), 0.30 exp(-r²4.5)) and its measured flicker: 1 + 0.036 N(2.4t) + 0.019 N(6.8t) + 0.095 N(17.5t), clamped 0.86..1.14. Additive, no depth/normal pack; the relight pass is a separate future chip.",
+      "order": 52,
+      "assets": []
+    },
+    {
       "id": "night-rain",
       "name": "Night rain",
       "status": "built",

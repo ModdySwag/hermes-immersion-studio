@@ -32,7 +32,7 @@ const EFFECTS = [
   'relief-wall', 'media-dissolve', 'fireflies', 'bloom-split', 'fluid-ink', 'fish-ink',
   'matcap-rocks', 'glb-card', 'water-ripples', 'fast-scroll-extrude', 'dust-motes',
   'page-transition', 'foliage-wind', 'footer-scene', 'msdf-title', 'video-bulge',
-  'night-rain', 'wet-ground',
+  'night-rain', 'wet-ground', 'candle-glow',
 ];
 const DOM_EFFECTS = ['loader-bar', 'title-thickness', 'chapter-numbers'];
 
@@ -62,6 +62,10 @@ const OPTS = {
     tokens: { '--fx-surface': '#101821', '--fx-ink': '#8fb8c8', '--fx-cool': '#bfe4ff', '--fx-accent': '#ffcf8a' },
     'wet-ground.coverage': 0.7,
     'wet-ground.rain': 1,
+  },
+  'candle-glow': {
+    tokens: { '--fx-surface': '#101821', '--fx-accent': '#ffcf8a' },
+    'candle-glow.intensity': 1.4,
   },
 };
 

@@ -329,6 +329,7 @@ function sceneSource(list, opts) {
   if (want.has('night-rain')) lines.push(`import { createNightRain } from '../kit/effects/night-rain.js';`);
   if (want.has('wet-ground')) lines.push(`import { createWetGround } from '../kit/effects/wet-ground.js';`);
   if (want.has('ambience')) lines.push(`import { createAmbience } from '../kit/effects/ambience.js';`);
+  if (want.has('candle-glow')) lines.push(`import { createCandleGlow } from '../kit/effects/candle-glow.js';`);
   // DOM components ship with the page, not the scene: no extra WebGL context.
   if (want.has('loader-bar')) lines.push(`import { createLoader } from '../kit/ui/loader.js';`);
   if (want.has('title-thickness')) lines.push(`import { createTitle } from '../kit/ui/title.js';`);
@@ -1677,6 +1678,7 @@ function handle(name, args) {
       if (/createNightRain\(/.test(src)) stack.push('night-rain');
       if (/createWetGround\(/.test(src)) stack.push('wet-ground');
       if (/createAmbience\(/.test(src)) stack.push('ambience');
+      if (/createCandleGlow\(/.test(src)) stack.push('candle-glow');
       if (/createFoliage\(/.test(src)) stack.push('foliage-wind');
       if (/createPageTransition\(/.test(src)) stack.push('page-transition');
       // DOM components have no scene layer, but they are still part of what the
