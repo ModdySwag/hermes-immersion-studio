@@ -224,6 +224,11 @@
           "default": 0,
           "min": 0,
           "max": 1
+        },
+        "flickerRate": {
+          "default": 1,
+          "min": 0,
+          "max": 3
         }
       },
       "degrade": "identity pass",
@@ -262,6 +267,36 @@
           "default": 0.25,
           "min": 0,
           "max": 1
+        },
+        "drops": {
+          "default": 1500,
+          "min": 200,
+          "max": 3000
+        },
+        "length": {
+          "default": 1,
+          "min": 0.2,
+          "max": 2.5
+        },
+        "speed": {
+          "default": 1,
+          "min": 0.3,
+          "max": 2
+        },
+        "spread": {
+          "default": 1,
+          "min": 0,
+          "max": 2
+        },
+        "opacity": {
+          "default": 1,
+          "min": 0,
+          "max": 1.5
+        },
+        "size": {
+          "default": 1,
+          "min": 0.3,
+          "max": 2.5
         }
       },
       "degrade": "frozen streaks, no lightning or splashes under reduced-motion",
@@ -332,7 +367,32 @@
         "rain": {
           "default": 0.5,
           "min": 0,
-          "max": 1
+          "max": 2
+        },
+        "darkness": {
+          "default": 1,
+          "min": 0.4,
+          "max": 1.6
+        },
+        "glint": {
+          "default": 1,
+          "min": 0,
+          "max": 2
+        },
+        "softness": {
+          "default": 1,
+          "min": 0.4,
+          "max": 3
+        },
+        "opacity": {
+          "default": 1,
+          "min": 0,
+          "max": 1.5
+        },
+        "splash": {
+          "default": 1,
+          "min": 0,
+          "max": 1.5
         }
       },
       "degrade": "still wet sheen with taps only; auto-rain splashes stop under reduced-motion",
@@ -411,6 +471,31 @@
         },
         "volume": {
           "default": 0.6,
+          "min": 0,
+          "max": 1
+        },
+        "wind": {
+          "default": 0.35,
+          "min": 0,
+          "max": 1
+        },
+        "thunder": {
+          "default": 0.6,
+          "min": 0,
+          "max": 1
+        },
+        "space": {
+          "default": 0.3,
+          "min": 0,
+          "max": 1
+        },
+        "pan": {
+          "default": 1,
+          "min": 0,
+          "max": 1
+        },
+        "brightness": {
+          "default": 0.4,
           "min": 0,
           "max": 1
         }

@@ -5,7 +5,7 @@ import { readTokens } from '../core/tokens.js';
 /**
  * wet-ground — a shallow-water puddle in the lower frame.
  *
- * A 256x256 RGBA ping-pong heightfield runs a damped 2D wave equation with a
+ * A 512x512 RGBA ping-pong heightfield runs a damped 2D wave equation with a
  * gentle mean-level restore. Where a wet mask exists (red channel) the domain
  * is clamped to it and the boundaries reflect (Neumann); without a mask the
  * shader uses a procedural wet band with noise erosion, so any hero scene gets
@@ -16,7 +16,7 @@ import { readTokens } from '../core/tokens.js';
  * drags inject volume-conserving Mexican-hat impulses; the auto-rain option
  * seeds the same impulses from the sky.
  */
-const SIM = 256;
+const SIM = 512;
 const SLOTS = 8;
 
 export function createWetGround(engine, {
@@ -24,6 +24,11 @@ export function createWetGround(engine, {
   waves = 1,
   reflection = 0.8,
   rain = 0.5,
+  darkness = 1,
+  glint = 1,
+  softness = 1,
+  opacity = 1,
+  splashAmount = 1,
   noise = null,
   mask = null,
 } = {}) {
@@ -187,6 +192,10 @@ export function createWetGround(engine, {
     uWaves: { value: waves },
     uReflection: { value: reflection },
     uRain: { value: rain },
+    uDark: { value: darkness },
+    uGlint: { value: glint },
+    uSoft: { value: softness },
+    uOpacity: { value: opacity },
     uTime: { value: 0 },
     uCool: { value: new THREE.Vector3(cool[0], cool[1], cool[2]) },
     uWarm: { value: new THREE.Vector3(warm[0], warm[1], warm[2]) },
@@ -208,11 +217,16 @@ export function createWetGround(engine, {
       uniform float uWaves;
       uniform float uReflection;
       uniform float uRain;
+      uniform float uDark;
+      uniform float uGlint;
+      uniform float uSoft;
+      uniform float uOpacity;
       uniform float uTime;
       uniform vec3 uCool;
       uniform vec3 uWarm;
 
       float decodeH(float v) { return (v - 0.5) * 2.0; }
+      float hs(vec2 uv) { return decodeH(texture2D(tState, clamp(uv, 0.0, 1.0)).r); }
 
       void main() {
         float band = 0.0;
@@ -221,21 +235,31 @@ export function createWetGround(engine, {
         } else {
           float horizon = 0.30 + uCoverage * 0.52;
           band = 1.0 - smoothstep(horizon - 0.18, horizon + 0.16, vUv.y);
+          // One low-frequency modulation only. The previous second noise blob
+          // stamped hard-edged patches into the band; at 1440px they read as
+          // random boxes on the floor.
           float n = texture2D(tNoise, vUv * vec2(2.2, 1.5)).r;
-          float n2 = texture2D(tNoise, vUv * vec2(0.85, 0.65) + 0.31).r;
-          band *= 0.72 + 0.28 * n;
-          band += smoothstep(0.64, 0.76, n2) * 0.35 * (1.0 - smoothstep(horizon - 0.06, horizon + 0.22, vUv.y));
+          band *= 0.86 + 0.14 * n;
           band = clamp(band, 0.0, 1.0);
         }
         if (band < 0.012) discard;
 
-        vec2 dx = vec2(uTexel.x, 0.0);
-        vec2 dy = vec2(0.0, uTexel.y);
-        float hE = decodeH(texture2D(tState, clamp(vUv + dx, 0.0, 1.0)).r);
-        float hW = decodeH(texture2D(tState, clamp(vUv - dx, 0.0, 1.0)).r);
-        float hN = decodeH(texture2D(tState, clamp(vUv + dy, 0.0, 1.0)).r);
-        float hS = decodeH(texture2D(tState, clamp(vUv - dy, 0.0, 1.0)).r);
-        float energy = texture2D(tState, vUv).b;
+        vec2 tex = uTexel * clamp(uSoft, 0.4, 3.0);
+        vec2 dx = vec2(tex.x, 0.0);
+        vec2 dy = vec2(0.0, tex.y);
+        // A 5-tap average before the gradient takes the sim's 256² cells out of
+        // the highlight; without it a splash crest can look like a stack of
+        // squares when magnified to 1440p.
+        float hC = (hs(vUv) + hs(vUv + dx) + hs(vUv - dx) + hs(vUv + dy) + hs(vUv - dy)) * 0.2;
+        float hE = (hs(vUv + dx) + hs(vUv + dx + dy) + hs(vUv + dx - dy)) * 0.3333;
+        float hW = (hs(vUv - dx) + hs(vUv - dx + dy) + hs(vUv - dx - dy)) * 0.3333;
+        float hN = (hs(vUv + dy) + hs(vUv + dx + dy) + hs(vUv - dx + dy)) * 0.3333;
+        float hS = (hs(vUv - dy) + hs(vUv + dx - dy) + hs(vUv - dx - dy)) * 0.3333;
+        float energy = (texture2D(tState, vUv).b
+                      + texture2D(tState, clamp(vUv + dx, 0.0, 1.0)).b
+                      + texture2D(tState, clamp(vUv - dx, 0.0, 1.0)).b
+                      + texture2D(tState, clamp(vUv + dy, 0.0, 1.0)).b
+                      + texture2D(tState, clamp(vUv - dy, 0.0, 1.0)).b) * 0.2;
 
         vec2 grad = vec2(hE - hW, hN - hS);
         float slope = length(grad);
@@ -252,16 +276,16 @@ export function createWetGround(engine, {
         // the scene, not a blend back toward the dry value — mixing a dark and
         // a bright copy at a high weight lands back on the dry value, which is
         // how the first build's band became invisible.
-        vec3 wetCol = refr * (0.52 + 0.24 * refl);
+        vec3 wetCol = refr * (0.52 + 0.24 * refl) * uDark;
         vec3 tint = mix(uCool, uWarm, smoothstep(0.1, 0.9, vUv.x));
         float crest = pow(clamp(energy * 1.6 + slope * 2.2, 0.0, 1.0), 1.8);
-        wetCol += tint * crest * (0.25 + 0.60 * refl);
+        wetCol += tint * crest * (0.25 + 0.60 * refl) * uGlint;
 
         // A faint colour fringe so the reflection reads liquid, not glossy.
         wetCol.r += (refr.r - base.r) * 0.08 * slope;
         wetCol.b -= (refr.b - base.b) * 0.05 * slope;
 
-        float alpha = band * (0.55 + 0.34 * refl);
+        float alpha = band * (0.55 + 0.34 * refl) * uOpacity;
         gl_FragColor = vec4(wetCol, clamp(alpha, 0.0, 0.94));
       }
     `,
@@ -278,6 +302,7 @@ export function createWetGround(engine, {
   engine.overlay.add(quad);
 
   let autoTimer = 0.4;
+  let splashStrength = clamp(splashAmount, 0, 1.5);
   let pointerUv = new THREE.Vector2(0.5, 0.5);
 
   function splash(uv, strength = 0.7, radius = 0.035) {
@@ -305,12 +330,16 @@ export function createWetGround(engine, {
       compositeUniforms.tScene.value = engine.rtWorld.texture;
 
       // Auto splashes: a Poisson-ish trickle, not a metronome.
-      if (!reduced && rain > 0.01) {
+      if (!reduced && rain > 0.01 && splashStrength > 0.01) {
         autoTimer -= dt;
         if (autoTimer <= 0) {
-          autoTimer = 0.035 + Math.random() * 0.12 / Math.max(0.2, rain);
+          autoTimer = 0.08 + Math.random() * 0.24 / Math.max(0.2, rain * splashStrength);
           const horizon = 0.30 + coverage * 0.52;
-          splash({ x: Math.random(), y: Math.random() * horizon }, 0.3 + Math.random() * 0.45, 0.018 + Math.random() * 0.024);
+          splash(
+            { x: Math.random(), y: Math.random() * horizon },
+            (0.14 + Math.random() * 0.24) * splashStrength,
+            0.035 + Math.random() * 0.040
+          );
         }
       }
 
@@ -335,6 +364,11 @@ export function createWetGround(engine, {
     setWaves(v) { compositeUniforms.uWaves.value = clamp(v, 0, 2); },
     setReflection(v) { compositeUniforms.uReflection.value = clamp(v, 0, 1); },
     setRain(v) { compositeUniforms.uRain.value = clamp(v, 0, 2); },
+    setDarkness(v) { compositeUniforms.uDark.value = clamp(v, 0.4, 1.6); },
+    setGlint(v) { compositeUniforms.uGlint.value = clamp(v, 0, 2); },
+    setSoftness(v) { compositeUniforms.uSoft.value = clamp(v, 0.4, 3); },
+    setOpacity(v) { compositeUniforms.uOpacity.value = clamp(v, 0, 1.5); },
+    setSplash(v) { splashStrength = clamp(v, 0, 1.5); },
     setEnabled(v) {
       layer.enabled = v;
       quad.visible = v;

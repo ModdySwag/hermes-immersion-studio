@@ -566,6 +566,12 @@ function sceneSource(list, opts) {
     lines.push(`    wind: P('night-rain','wind',0.8),`);
     lines.push(`    mist: P('night-rain','mist',0.6),`);
     lines.push(`    lightning: P('night-rain','lightning',0.25),`);
+    lines.push(`    drops: P('night-rain','drops',1500),`);
+    lines.push(`    length: P('night-rain','length',1),`);
+    lines.push(`    speed: P('night-rain','speed',1),`);
+    lines.push(`    spread: P('night-rain','spread',1),`);
+    lines.push(`    opacity: P('night-rain','opacity',1),`);
+    lines.push(`    size: P('night-rain','size',1),`);
     lines.push(`  });`);
     lines.push(`  engine.add(rain);`);
     lines.push(`  window.__rain = rain;`);
@@ -577,6 +583,11 @@ function sceneSource(list, opts) {
     lines.push(`    waves: P('wet-ground','waves',1),`);
     lines.push(`    reflection: P('wet-ground','reflection',0.8),`);
     lines.push(`    rain: P('wet-ground','rain',0.5),`);
+    lines.push(`    darkness: P('wet-ground','darkness',1),`);
+    lines.push(`    glint: P('wet-ground','glint',1),`);
+    lines.push(`    softness: P('wet-ground','softness',1),`);
+    lines.push(`    opacity: P('wet-ground','opacity',1),`);
+    lines.push(`    splash: P('wet-ground','splash',1),`);
     lines.push(`  });`);
     lines.push(`  engine.add(wet);`);
     lines.push(`  window.__wet = wet;`);
@@ -587,6 +598,11 @@ function sceneSource(list, opts) {
     lines.push(`    hum: P('ambience','hum',0.35),`);
     lines.push(`    drips: P('ambience','drips',0.5),`);
     lines.push(`    volume: P('ambience','volume',0.6),`);
+    lines.push(`    wind: P('ambience','wind',0.35),`);
+    lines.push(`    thunder: P('ambience','thunder',0.6),`);
+    lines.push(`    space: P('ambience','space',0.3),`);
+    lines.push(`    pan: P('ambience','pan',1),`);
+    lines.push(`    brightness: P('ambience','brightness',0.4),`);
     lines.push(`  });`);
     lines.push(`  engine.add(ambience);`);
     lines.push(`  window.__ambience = ambience;`);
@@ -672,7 +688,7 @@ function sceneSource(list, opts) {
   lines.push(`  engine.add({ name: 'flow', update(dt, t) { flowmap.aspect = engine.camera.aspect; wanderer.update(dt, t); flowmap.update(dt); } });`);
   lines.push('');
   if (want.has('bloom-split')) {
-    lines.push(`  const post = new Post(engine.renderer, { threshold: P('bloom-split','threshold',0.8), bloom: P('bloom-split','bloom',0.25), split: P('bloom-split','split',0) });`);
+    lines.push(`  const post = new Post(engine.renderer, { threshold: P('bloom-split','threshold',0.8), bloom: P('bloom-split','bloom',0.25), split: P('bloom-split','split',0), flicker: P('bloom-split','flicker',0), flickerRate: P('bloom-split','flickerRate',1) });`);
     lines.push(`  engine.setPost(post);`);
   }
   lines.push(`  engine.resize();`);

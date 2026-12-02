@@ -1,20 +1,29 @@
 import * as THREE from 'three';
-import { quadVert } from '../shaders.js';
 import { readTokens } from '../core/tokens.js';
 
 /**
- * night-rain — weather as a screen-space layer, not an object.
+ * night-rain — an image-space rain composite (Tatarchuk & Isidoro, 2006).
  *
- * Three streak strata at different scales and speeds give the rain depth
- * without a particle buffer: the near stratum is sparse, long and slow, the
- * far one dense, short and fast. A low-frequency mist sits behind them, and a
- * dry mask (red channel, 0..1) suppresses every stratum where the artwork is
- * sheltered. With no mask the frame is simply outdoors — honest for a hero.
+ * The first build hashed one streak per screen column: every streak shared the
+ * same angle and spacing, so the rain read as ruled lines, and its "splash
+ * ticks" were axis-aligned cells that looked like boxes on the floor. This
+ * version samples a 2D cell field instead:
  *
- * Lightning is scheduled in JS (never in the shader) so it can dispatch
- * `fx-lightning` for the ambience layer to answer with thunder. Under reduced
- * motion the time uniform freezes and the flash never fires: the streaks stay
- * as a static texture instead of a strobing one.
+ *   - each cell places its drop at a random point inside the cell;
+ *   - the drop has its own angle (wind shear + turbulence + static jitter),
+ *     length, width and speed;
+ *   - length is drawn from an exponential tail (`-log(1-u)`), so most streaks
+ *     are short and a few are long — the visual equivalent of an exponential
+ *     drop-size distribution (Marshall–Palmer gives N(D) ∝ exp(-ΛD));
+ *   - three layers at 11/21/39 cells across run at 1.25/2.1/3.1 screen
+ *     heights per second, so near rain is long and slow, far rain short and
+ *     fast (motion blur: streak length = v · shutter);
+ *   - cells drop out with a density threshold, so the field is irregular
+ *     rather than a lattice.
+ *
+ * A low-frequency mist sits behind the streaks. Lightning is scheduled in JS
+ * (not in the shader) so it can dispatch `fx-lightning` for the ambience layer;
+ * reduced motion freezes the clock and never fires it.
  */
 export function createNightRain(engine, {
   intensity = 1,
@@ -23,6 +32,12 @@ export function createNightRain(engine, {
   lightning = 0.25,
   dry = null,
   tint = null,
+  drops = 1500,
+  length = 1,
+  speed = 1,
+  spread = 1,
+  opacity = 1,
+  size = 1,
 } = {}) {
   const tokens = readTokens();
   const cool = tokens.cool;
@@ -34,37 +49,40 @@ export function createNightRain(engine, {
 
   const uniforms = {
     uTime: { value: 0 },
-    uRes: { value: new THREE.Vector2(1, 1) },
     uIntensity: { value: clamp(intensity, 0, 2) },
     uWind: { value: clamp(wind, 0, 2) },
     uMist: { value: clamp(mist, 0, 1.5) },
     uFlash: { value: 0 },
-    uGust: { value: 0 },
+    uSpread: { value: clamp(spread, 0, 2) },
+    uLength: { value: clamp(length, 0.2, 2.5) },
+    uSpeed: { value: clamp(speed, 0.3, 2) },
+    uOpacity: { value: clamp(opacity, 0, 1.5) },
+    uSize: { value: clamp(size, 0.3, 2.5) },
+    uDensity: { value: Math.max(0.15, Math.min(2.2, drops / 1500)) },
     uCool: { value: new THREE.Vector3(cool[0], cool[1], cool[2]) },
     uWarm: { value: new THREE.Vector3(warm[0], warm[1], warm[2]) },
+    uTint: { value: tint ? new THREE.Color(tint) : new THREE.Color(1, 1, 1) },
     uDry: { value: dry || white },
     uHasDry: { value: dry ? 1 : 0 },
-    uTint: { value: tint ? new THREE.Color(tint) : new THREE.Color(1, 1, 1) },
   };
 
   const material = new THREE.ShaderMaterial({
-    vertexShader: quadVert,
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = vec4(position.xy, 0.0, 1.0);
+      }
+    `,
     fragmentShader: /* glsl */ `
       precision highp float;
       varying vec2 vUv;
 
-      uniform float uTime;
-      uniform vec2 uRes;
-      uniform float uIntensity;
-      uniform float uWind;
-      uniform float uMist;
-      uniform float uFlash;
-      uniform float uGust;
-      uniform vec3 uCool;
-      uniform vec3 uWarm;
+      uniform float uTime, uIntensity, uWind, uMist, uFlash;
+      uniform float uSpread, uLength, uSpeed, uOpacity, uSize, uDensity;
+      uniform vec3 uCool, uWarm, uTint;
       uniform sampler2D uDry;
       uniform float uHasDry;
-      uniform vec3 uTint;
 
       float hash21(vec2 p) {
         vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -73,85 +91,82 @@ export function createNightRain(engine, {
       }
 
       float vnoise(vec2 p) {
-        vec2 i = floor(p);
-        vec2 f = fract(p);
+        vec2 i = floor(p), f = fract(p);
         vec2 u = f * f * (3.0 - 2.0 * f);
-        float a = hash21(i);
-        float b = hash21(i + vec2(1.0, 0.0));
-        float c = hash21(i + vec2(0.0, 1.0));
-        float d = hash21(i + vec2(1.0, 1.0));
-        return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+        return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
+                   mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x), u.y);
       }
 
       float fbm(vec2 p) {
-        float v = 0.0;
-        float a = 0.5;
+        float v = 0.0, a = 0.5;
         mat2 r = mat2(0.80, 0.60, -0.60, 0.80);
-        for (int i = 0; i < 4; i++) {
-          v += a * vnoise(p);
-          p = r * p * 2.02 + vec2(2.1, 1.7);
-          a *= 0.5;
-        }
+        for (int i = 0; i < 4; i++) { v += a * vnoise(p); p = r * p * 2.02 + vec2(2.1, 1.7); a *= 0.5; }
         return v;
       }
 
-      // One streak stratum. Columns are hashed so drops never repeat across a
-      // row; the vertical dash length is per-column so the rain is uneven.
-      float stratum(vec2 uv, float scale, float speed, float density, float seed) {
+      // One depth layer of cell-based streaks.
+      float cellRain(vec2 uv, float scale, float speed, float density, float seed) {
         vec2 p = uv * vec2(scale, scale * 0.62);
-        p.x += uv.y * uWind * 0.22 * scale;
-        p.x -= uTime * 0.05 * uWind * scale;
-        p.y -= uTime * speed;
-        float col = floor(p.x);
-        float r = hash21(vec2(col, seed));
-        if (r > density) return 0.0;
-        float x = fract(p.x) - (0.18 + 0.64 * hash21(vec2(col + 3.7, seed)));
-        float y = fract(p.y);
-        float len = 0.10 + 0.26 * hash21(vec2(col + 9.1, seed + 4.0));
-        float line = smoothstep(0.045, 0.0, abs(x));
-        float tail = smoothstep(len, 0.0, y) * smoothstep(0.0, 0.05, y);
-        return line * tail * (0.55 + 0.45 * r);
+        p.x += uv.y * uWind * 0.10 * scale;      // wind shear (kept small: the per-drop angle carries the variety)
+        p.x -= uTime * uWind * 0.018 * scale;    // lateral drift
+        p.y += uTime * speed * uSpeed;           // fall speed (p.y grows downward in cell space)
+
+        vec2 cell = floor(p);
+        vec2 f = fract(p);
+        float r = hash21(cell + seed);
+        if (r > density * uDensity) return 0.0;
+
+        // Drop position inside the cell: no column grid.
+        vec2 center = vec2(0.15 + 0.70 * hash21(cell + seed + 1.7),
+                           0.10 + 0.80 * hash21(cell + seed + 4.3));
+        vec2 d = f - center;
+
+        // Per-drop angle: wind + a slow turbulent component + static jitter.
+        float ang = (hash21(cell + seed + 7.1) - 0.5) * 1.10 * uSpread
+                  + uWind * 0.10
+                  + sin(uTime * 0.7 + cell.x * 0.9 + cell.y * 1.3) * 0.10 * uSpread;
+        float ca = cos(ang), sa = sin(ang);
+        d = mat2(ca, -sa, sa, ca) * d;
+
+        // Exponential tail: most streaks short, a few long.
+        float e = max(0.001, 1.0 - hash21(cell + seed + 2.9));
+        float len = (0.06 + 0.18 * -log(e)) * uLength;
+        float wid = (0.006 + 0.010 * hash21(cell + seed + 6.1)) * uSize;
+
+        float body = 1.0 - smoothstep(0.0, wid, abs(d.x));
+        float tail = 1.0 - smoothstep(0.0, len, abs(d.y));
+        float head = smoothstep(-len * 0.4, len * 0.8, d.y);
+        return body * tail * (0.30 + 0.70 * head) * (0.55 + 0.45 * r);
       }
 
       void main() {
         vec2 uv = vUv;
-        float dry = uHasDry > 0.5 ? texture2D(uDry, uv).r : 1.0;
-        dry = smoothstep(0.05, 0.55, dry);
-        if (dry <= 0.002) discard;
+        float dry = uHasDry > 0.5 ? smoothstep(0.08, 0.55, texture2D(uDry, uv).r) : 1.0;
 
-        float gustShift = uGust * 0.06;
-        vec2 duv = uv + vec2(gustShift, 0.0);
+        // Three perspective layers: near long/slow, far short/fast.
+        float near = cellRain(uv, 11.0, 1.25, 0.34, 1.3);
+        float mid  = cellRain(uv, 21.0, 2.10, 0.46, 5.7);
+        float far  = cellRain(uv, 39.0, 3.10, 0.58, 9.1);
+        float rain = near * 1.00 + mid * 0.70 + far * 0.48;
+        rain *= uIntensity;
 
-        float near = stratum(duv, 11.0, 1.35, 0.30, 1.7);
-        float mid = stratum(duv, 23.0, 2.15, 0.42, 5.3);
-        float far = stratum(duv, 43.0, 3.30, 0.50, 9.1);
+        // Low mist bank behind the streaks.
+        float mn = fbm(uv * vec2(2.4, 1.4) + vec2(uTime * 0.008, uTime * 0.004));
+        float band = exp(-pow((uv.y - 0.36) / 0.30, 2.0));
+        float mistA = smoothstep(0.32, 0.78, mn) * band * uMist * 0.10;
 
-        float rain = near * 0.75 + mid * 0.55 + far * 0.35;
-        rain *= clamp(uIntensity, 0.0, 2.0);
+        float aRain = clamp(rain * 0.72, 0.0, 0.85) * uOpacity;
+        float aFlash = uFlash * 0.16;
+        float a = clamp((aRain + mistA + aFlash) * dry, 0.0, 0.9);
 
-        // Mist: broad, slow, and mostly behind the streaks.
-        float m = fbm(uv * vec2(2.3, 1.5) + vec2(uTime * 0.008 * (0.4 + uWind), uTime * 0.004));
-        float mistMask = smoothstep(0.34, 0.78, m) * (1.0 - smoothstep(0.2, 0.95, uv.y));
-        float mistAlpha = mistMask * uMist * (0.10 + 0.10 * uFlash);
+        vec3 rainCol = mix(uCool, vec3(0.88, 0.94, 1.0), 0.40) * uTint;
+        vec3 mistCol = mix(uCool, uWarm, 0.20);
+        vec3 flashCol = vec3(0.80, 0.88, 1.0);
+        vec3 col = (rainCol * aRain + mistCol * mistA + flashCol * aFlash)
+                 / max(aRain + mistA + aFlash, 1e-4);
+        col = mix(col, flashCol, uFlash * 0.35);
 
-        // Splash ticks: only in the lower fifth, only where the frame is wet.
-        vec2 sp = uv * vec2(46.0, 30.0);
-        sp.y += uTime * 5.0;
-        float spark = step(0.985, hash21(floor(sp))) * smoothstep(0.28, 0.0, uv.y);
-        spark *= smoothstep(0.15, 0.5, uIntensity);
-
-        vec3 streakCol = mix(uCool, vec3(0.86, 0.93, 1.0), 0.35) * uTint;
-        vec3 mistCol = mix(uCool, uWarm, 0.18) * 0.9;
-
-        float rainA = clamp(rain * 0.72, 0.0, 0.72);
-        float a = clamp(rainA + mistAlpha + spark * 0.10, 0.0, 0.85);
-        vec3 col = (streakCol * rainA + mistCol * mistAlpha + streakCol * spark * 0.10) / max(a, 1e-4);
-
-        // Lightning lifts the whole layer toward blue-white for a few frames.
-        col = mix(col, vec3(0.78, 0.86, 1.0) * uTint, uFlash * 0.55);
-        a = clamp(a + uFlash * 0.16 * dry, 0.0, 0.92);
-
-        gl_FragColor = vec4(col, a * dry);
+        gl_FragColor = vec4(col, a);
       }
     `,
     uniforms,
@@ -166,11 +181,12 @@ export function createNightRain(engine, {
   quad.renderOrder = 6;
   engine.overlay.add(quad);
 
-  // Lightning: a decaying double-flash envelope plus a window event.
+  // --- lightning scheduler --------------------------------------------------
   let flash = 0;
   let next = lightning > 0 && !reduced ? 4 + Math.random() * 10 / Math.max(0.15, lightning) : Infinity;
-  let gust = 0;
   let gustTarget = 0;
+  let gust = 0;
+  let windBase = clamp(wind, 0, 2);
 
   const onStrike = () => {
     flash = 1;
@@ -186,18 +202,17 @@ export function createNightRain(engine, {
     uniforms,
     strike: onStrike,
     pointer(uv, vx = 0) {
-      gustTarget = clamp(vx * 2.5, -1, 1);
+      gustTarget = Math.min(1, Math.max(-1, vx * 2.5));
     },
     update(dt, time) {
       uniforms.uTime.value = reduced ? 0.75 : time;
-      uniforms.uRes.value.set(engine.canvas.clientWidth || 1, engine.canvas.clientHeight || 1);
-      uniforms.uGust.value += (gustTarget - uniforms.uGust.value) * Math.min(1, dt * 3);
+      gust += (gustTarget - gust) * Math.min(1, dt * 3);
       gustTarget *= 0.94;
+      uniforms.uWind.value = clamp(windBase + gust * 0.35, 0, 2);
 
       if (flash > 0.001) {
         flash = Math.max(0, flash - dt * 3.4);
-        // double-flicker: a fast spike then a softer tail
-        uniforms.uFlash.value = flash > 0.55 ? 1.0 : flash * 0.55;
+        uniforms.uFlash.value = flash > 0.55 ? 1 : flash * 0.55;
       } else {
         uniforms.uFlash.value = 0;
       }
@@ -210,12 +225,16 @@ export function createNightRain(engine, {
         }
       }
     },
-    setSize() {
-      uniforms.uRes.value.set(engine.canvas.clientWidth || 1, engine.canvas.clientHeight || 1);
-    },
+    setSize() {},
     setIntensity(v) { uniforms.uIntensity.value = clamp(v, 0, 2); },
-    setWind(v) { uniforms.uWind.value = clamp(v, 0, 2); },
+    setWind(v) { windBase = clamp(v, 0, 2); uniforms.uWind.value = windBase; },
     setMist(v) { uniforms.uMist.value = clamp(v, 0, 1.5); },
+    setSpread(v) { uniforms.uSpread.value = clamp(v, 0, 2); },
+    setLength(v) { uniforms.uLength.value = clamp(v, 0.2, 2.5); },
+    setSpeed(v) { uniforms.uSpeed.value = clamp(v, 0.3, 2); },
+    setOpacity(v) { uniforms.uOpacity.value = clamp(v, 0, 1.5); },
+    setWidthScale(v) { uniforms.uSize.value = clamp(v, 0.3, 2.5); },
+    setDensity(v) { uniforms.uDensity.value = clamp(v, 0.15, 2.2); },
     setLightning(v) {
       uniforms.uFlash.value = 0;
       next = reduced || v <= 0 ? Infinity : (6 + Math.random() * 8) / Math.max(0.2, v);
@@ -228,8 +247,8 @@ export function createNightRain(engine, {
       engine.overlay.remove(quad);
       quad.geometry.dispose();
       material.dispose();
-      if (white) white.dispose();
-      if (dry) dry.dispose();
+      white.dispose();
+      if (dry && dry !== white) dry.dispose();
     },
   };
 

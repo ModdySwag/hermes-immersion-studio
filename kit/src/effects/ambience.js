@@ -38,6 +38,11 @@ export function createAmbience(engine, {
   hum = 0.35,
   drips = 0.5,
   volume = 0.6,
+  wind = 0.35,
+  thunder = 0.6,
+  space = 0.3,
+  panWidth = 1,
+  brightness = 0.4,
   autoplay = false,
   host = null,
 } = {}) {
@@ -53,6 +58,10 @@ export function createAmbience(engine, {
   let pan = 0;
   let panTarget = 0;
   let lastThunder = 0;
+  let windAmount = clamp(wind, 0, 1);
+  let thunderAmount = clamp(thunder, 0, 1);
+  let spaceAmount = clamp(space, 0, 1);
+  let brightAmount = clamp(brightness, 0, 1);
 
   const style = document.createElement('style');
   style.textContent = CSS;
@@ -134,7 +143,7 @@ export function createAmbience(engine, {
     const lfo = ctx.createOscillator();
     lfo.frequency.value = 0.13;
     const lfoGain = ctx.createGain();
-    lfoGain.gain.value = 0.05 * rain;
+    lfoGain.gain.value = 0.05 * rain * windAmount;
     lfo.connect(lfoGain);
     lfoGain.connect(hissGain.gain);
 
@@ -162,7 +171,7 @@ export function createAmbience(engine, {
 
     // Two-tap delay "room": short, dark, low feedback.
     const send = ctx.createGain();
-    send.gain.value = 0.16 * hum;
+    send.gain.value = 0.16 * hum * spaceAmount;
     const dl = ctx.createDelay(0.2);
     dl.delayTime.value = 0.043;
     const dr = ctx.createDelay(0.2);
@@ -219,7 +228,7 @@ export function createAmbience(engine, {
   }
 
   function thunder() {
-    if (!ctx || !graph || !running || disposed) return;
+    if (!ctx || !graph || !running || disposed || thunderAmount <= 0.01) return;
     const now = ctx.currentTime;
     if (now - lastThunder < 1.8) return;
     lastThunder = now;
@@ -233,7 +242,7 @@ export function createAmbience(engine, {
     lp.frequency.exponentialRampToValueAtTime(70, now + dur);
     const g = ctx.createGain();
     g.gain.setValueAtTime(0, now);
-    g.gain.linearRampToValueAtTime(0.55, now + 0.06);
+    g.gain.linearRampToValueAtTime(0.55 * thunderAmount, now + 0.06);
     g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
     const p = ctx.createStereoPanner();
     p.pan.setValueAtTime(pan, now);
@@ -276,7 +285,7 @@ export function createAmbience(engine, {
   }
 
   const onPointerMove = (e) => {
-    panTarget = (e.clientX / Math.max(1, innerWidth) - 0.5) * 1.6;
+    panTarget = (e.clientX / Math.max(1, innerWidth) - 0.5) * 1.6 * panWidth;
   };
   const onLightning = () => {
     if (engine.reduceMotion) return;
@@ -327,15 +336,21 @@ export function createAmbience(engine, {
       if (!ctx || !graph) return;
       pan += (panTarget - pan) * Math.min(1, dt * 2.2);
       graph.panNode.pan.setTargetAtTime(pan, ctx.currentTime, 0.08);
-      graph.hissGain.gain.setTargetAtTime(0.16 * rain, ctx.currentTime, 0.2);
-      graph.bodyGain.gain.setTargetAtTime(0.5 * rain, ctx.currentTime, 0.2);
+      graph.hissGain.gain.setTargetAtTime(0.16 * rain * (0.55 + 0.9 * brightAmount), ctx.currentTime, 0.2);
+      graph.bodyGain.gain.setTargetAtTime(0.5 * rain * (1.25 - 0.45 * brightAmount), ctx.currentTime, 0.2);
       graph.humGain.gain.setTargetAtTime(0.035 * hum, ctx.currentTime, 0.2);
       graph.master.gain.setTargetAtTime(running ? volume : 0, ctx.currentTime, 0.12);
+      if (graph.send) graph.send.gain.setTargetAtTime(0.16 * hum * spaceAmount, ctx.currentTime, 0.2);
     },
     setRain(v) { rain = clamp(v, 0, 1.5); },
     setHum(v) { hum = clamp(v, 0, 1.2); },
     setDrips(v) { drips = clamp(v, 0, 1); },
     setVolume(v) { volume = clamp(v, 0, 1); },
+    setWind(v) { windAmount = clamp(v, 0, 1); },
+    setThunder(v) { thunderAmount = clamp(v, 0, 1); },
+    setSpace(v) { spaceAmount = clamp(v, 0, 1); },
+    setPan(v) { panWidth = clamp(v, 0, 1); },
+    setBrightness(v) { brightAmount = clamp(v, 0, 1); },
     setEnabled(v) {
       layer.enabled = v;
       if (!v) stop();

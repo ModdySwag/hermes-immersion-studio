@@ -363,7 +363,7 @@ const unb64url = (s) => decodeURIComponent(escape(atob(s.replace(/-/g, '+').repl
 const LIVE_PARAMS = {
   'relief-wall': ['strength', 'depth', 'grain', 'grainScale'],
   'media-dissolve': ['desaturate'],
-  'bloom-split': ['bloom', 'threshold', 'split', 'flicker'],
+  'bloom-split': ['bloom', 'threshold', 'split', 'flicker', 'flickerRate'],
   'fluid-ink': ['strength', 'radius', 'opacity'],
   'fish-ink': ['strength', 'radius', 'opacity', 'speed'],
   'water-ripples': ['level', 'wave', 'ripple', 'opacity', 'caustics'],
@@ -375,9 +375,9 @@ const LIVE_PARAMS = {
   'scroll-dolly': ['range', 'ease'],
   'fast-scroll-extrude': ['gain'],
   'dust-motes': ['size', 'drift'],
-  'night-rain': ['intensity', 'wind', 'mist', 'lightning'],
-  'wet-ground': ['coverage', 'waves', 'reflection', 'rain'],
-  'ambience': ['rain', 'hum', 'drips', 'volume'],
+  'night-rain': ['intensity', 'wind', 'mist', 'lightning', 'length', 'speed', 'spread', 'opacity', 'size', 'drops'],
+  'wet-ground': ['coverage', 'waves', 'reflection', 'rain', 'darkness', 'glint', 'softness', 'opacity', 'splash'],
+  'ambience': ['rain', 'hum', 'drips', 'volume', 'wind', 'thunder', 'space', 'pan', 'brightness'],
   'loader-bar': ['hue', 'drift'],
   'title-thickness': ['minWght', 'maxWght', 'reach'],
   'page-transition': ['noiseScale', 'feather', 'uiSmear', 'angle'],
@@ -1011,6 +1011,7 @@ function applyParam(id, key, v) {
       post.flicker = v;
       post.composite.material.uniforms.uFlicker.value = v;
     }
+    if (key === 'flickerRate') post.flickerRate = v;
   }
   if (id === 'fluid-ink') {
     const l = state.layers['fluid-ink'];
@@ -1100,6 +1101,12 @@ function applyParam(id, key, v) {
     if (key === 'wind') l.setWind(v);
     if (key === 'mist') l.setMist(v);
     if (key === 'lightning') l.setLightning(v);
+    if (key === 'length') l.setLength(v);
+    if (key === 'speed') l.setSpeed(v);
+    if (key === 'spread') l.setSpread(v);
+    if (key === 'opacity') l.setOpacity(v);
+    if (key === 'size') l.setWidthScale(v);
+    if (key === 'drops') l.setDensity(v / 1500);
   }
   if (id === 'wet-ground') {
     const l = state.layers['wet-ground'];
@@ -1108,6 +1115,11 @@ function applyParam(id, key, v) {
     if (key === 'waves') l.setWaves(v);
     if (key === 'reflection') l.setReflection(v);
     if (key === 'rain') l.setRain(v);
+    if (key === 'darkness') l.setDarkness(v);
+    if (key === 'glint') l.setGlint(v);
+    if (key === 'softness') l.setSoftness(v);
+    if (key === 'opacity') l.setOpacity(v);
+    if (key === 'splash') l.setSplash(v);
   }
   if (id === 'ambience') {
     const l = state.layers['ambience'];
@@ -1116,6 +1128,11 @@ function applyParam(id, key, v) {
     if (key === 'hum') l.setHum(v);
     if (key === 'drips') l.setDrips(v);
     if (key === 'volume') l.setVolume(v);
+    if (key === 'wind') l.setWind(v);
+    if (key === 'thunder') l.setThunder(v);
+    if (key === 'space') l.setSpace(v);
+    if (key === 'pan') l.setPan(v);
+    if (key === 'brightness') l.setBrightness(v);
   }
   if (id === 'loader-bar') {
     const l = state.layers['loader-bar'];

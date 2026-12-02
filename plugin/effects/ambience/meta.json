@@ -28,6 +28,31 @@
       "default": 0.6,
       "min": 0,
       "max": 1
+    },
+    "wind": {
+      "default": 0.35,
+      "min": 0,
+      "max": 1
+    },
+    "thunder": {
+      "default": 0.6,
+      "min": 0,
+      "max": 1
+    },
+    "space": {
+      "default": 0.3,
+      "min": 0,
+      "max": 1
+    },
+    "pan": {
+      "default": 1,
+      "min": 0,
+      "max": 1
+    },
+    "brightness": {
+      "default": 0.4,
+      "min": 0,
+      "max": 1
     }
   },
   "degrade": "silent until a trusted gesture; no AudioContext on unsupported browsers",
