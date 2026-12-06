@@ -982,7 +982,7 @@ function inspectorBoolRow(e, key, spec) {
 function inspectorSection(e, label, entries, sub) {
   const sec = document.createElement('section');
   sec.className = 'mods';
-  const h = document.createElement(sub ? 'h4' : 'h3');
+  const h = document.createElement(sub ? 'h3' : 'h2');
   h.textContent = label;
   sec.appendChild(h);
   for (const [k, spec] of entries) {

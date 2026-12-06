@@ -316,11 +316,16 @@ export function mountGrade({ engine, grade, state, canvas, toast, onChange, save
     const favs = favourites();
     for (const l of list) {
       const card = el('div', 'glook');
-      card.tabIndex = 0;
-      card.setAttribute('role', 'button');
       card.title = l.stack.map((s) => OPS[s.op]?.name || s.op).join(' → ');
       const head = el('div', 'glh');
-      head.appendChild(el('b', null, esc(l.name)));
+      // The card itself is a plain div; the NAME is the real button, so the
+      // favourite star is not a button inside a role=button (axe:
+      // nested-interactive, 240 nodes).
+      const nameBtn = el('button', 'gnamebtn', esc(l.name));
+      nameBtn.type = 'button';
+      nameBtn.setAttribute('aria-label', 'Apply ' + l.name);
+      nameBtn.onclick = (e) => { e.stopPropagation(); apply(e.shiftKey); };
+      head.appendChild(nameBtn);
       const star = el('button', 'gstar' + (favs.has(l.id) ? ' on' : ''), favs.has(l.id) ? '★' : '☆');
       star.type = 'button';
       star.title = 'Favourite';
