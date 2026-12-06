@@ -165,7 +165,8 @@ export class Grade {
       opacity: opts.opacity ?? 1,
       blend: BLEND_IDS.includes(opts.blend) ? opts.blend : 'normal',
       mask: this._maskDefaults(opts.mask),
-      paint: opts.paint || null,
+      paint: null,
+      paintData: opts.paint || null,
       paintDirty: false,
       dirty: true,
     };
@@ -272,19 +273,35 @@ export class Grade {
   }
 
   /** Brush painting: `uv` in page space, radius in page units. */
+  /** Create (once) the 512² paint canvas behind a brush mask. */
+  _ensurePaint(l) {
+    if (l.canvas) return;
+    l.canvas = document.createElement('canvas');
+    l.canvas.width = 512; l.canvas.height = 512;
+    l.ctx = l.canvas.getContext('2d');
+    l.ctx.fillStyle = '#000'; l.ctx.fillRect(0, 0, 512, 512);
+    const tex = new THREE.CanvasTexture(l.canvas);
+    tex.colorSpace = THREE.NoColorSpace;
+    tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+    l.paint = tex;
+    l.paintDirty = true;
+  }
+
+  /** Re-apply a serialised stroke sheet (a data URL) onto a brush layer. */
+  async restorePaint(id, dataUrl) {
+    const l = this.layer(id); if (!l || !dataUrl) return;
+    this._ensurePaint(l);
+    const img = new Image();
+    await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = dataUrl; });
+    l.ctx.drawImage(img, 0, 0, 512, 512);
+    l.paint.needsUpdate = true;
+    l.dirty = true;
+    l.mask.type = 'brush';
+  }
+
   paint(id, uv, radius = 0.06, strength = 0.7, erase = false) {
     const l = this.layer(id); if (!l) return;
-    if (!l.canvas) {
-      l.canvas = document.createElement('canvas');
-      l.canvas.width = 512; l.canvas.height = 512;
-      l.ctx = l.canvas.getContext('2d');
-      l.ctx.fillStyle = '#000'; l.ctx.fillRect(0, 0, 512, 512);
-      const tex = new THREE.CanvasTexture(l.canvas);
-      tex.colorSpace = THREE.NoColorSpace;
-      tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
-      l.paint = tex;
-      l.paintDirty = true;
-    }
+    this._ensurePaint(l);
     const c = l.ctx;
     const x = uv.x * 512;
     const y = (1 - uv.y) * 512;
@@ -301,6 +318,9 @@ export class Grade {
     l.dirty = true;
     if (l.paint) l.paint.needsUpdate = true;
     l.mask.type = 'brush';
+    // Keep the stroke sheet in the serialised state; a mask that survives a
+    // reload is the difference between a tool and a demo.
+    try { l.paintData = l.canvas.toDataURL('image/png'); } catch { /* tainted */ }
   }
 
   clearPaint(id) {
@@ -431,6 +451,7 @@ export class Grade {
         opacity: l.opacity,
         blend: l.blend,
         mask: { ...l.mask },
+        ...(l.mask.type === 'brush' && l.paintData ? { paint: l.paintData } : {}),
       })),
     };
   }

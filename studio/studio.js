@@ -116,6 +116,7 @@ const state = {
 // The grade chain is a page-wide treatment and lives outside the scene stack.
 const grade = new Grade(engine);
 engine.setGrade(grade);
+window.__grade = grade;
 let gradeUI = null;
 let registry;
 let staticMode = false;
@@ -364,7 +365,7 @@ async function applyScene(s, { quiet = false } = {}) {
   }
   state.selected = mounted.find((x) => x !== 'bloom-split') || null;
   state.look = null;
-  if (gradeUI) gradeUI.sync(s.grade);
+  if (gradeUI) await gradeUI.sync(s.grade);
   renderLooks();
   renderPalette();
   renderInspector();

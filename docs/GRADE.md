@@ -52,6 +52,15 @@ weather · photo · selective · invert (28)
 AI subject/sky/depth branches, which need a segmentation pass this kit does not
 have.
 
+Brush strokes are serialised with the layer (`paint`: a PNG data URL on the
+512² stroke sheet) and restored on load, so a masked layer survives a save,
+a scene load and a build. Clearing the mask re-stamps an empty sheet.
+
+Library cards carry a rendered preview: one shared 96×60 offscreen rig walks
+the visible rows (sweep, six per pass) and caches per look id. The row above the
+grid is `Recommends` — next filters from the last layer's group, never one
+already in the stack.
+
 ## Build
 
 `deploy_build` and `/compose` take `grade: { enabled, layers: [...] }`; the

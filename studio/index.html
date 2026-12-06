@@ -160,12 +160,15 @@
   .gtabs{display:flex;gap:4px;margin:2px 0 6px}
   .gtabs button{flex:1;border:1px solid var(--line);background:transparent;color:var(--ink2);font:8px var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:4px 5px;cursor:pointer;height:auto}
   .gtabs button.on{background:var(--ink);color:var(--ground);border-color:var(--ink)}
-  .gcats{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 8px}
+  .gcats{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 8px;max-height:86px;overflow:auto;scrollbar-width:thin}
+  #gradelooks{grid-template-columns:1fr 1fr}
   .gcat{border:1px solid var(--line);background:transparent;color:var(--ink2);font:8px var(--mono);letter-spacing:.06em;padding:3px 5px;text-transform:uppercase;cursor:pointer;height:auto}
   .gcat:hover{border-color:var(--line2);color:var(--ink)}
   .gcat.on{background:var(--ink);color:var(--ground);border-color:var(--ink)}
   .gtools{display:flex;gap:5px;margin:6px 0}
   .gtools .mini{flex:1}
+  .grec{flex:1;border:1px solid var(--line2);background:transparent;color:var(--ink2);font:8px var(--mono);letter-spacing:.06em;height:auto;padding:3px 4px;max-width:120px}
+  .gthumb{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--raise);border-bottom:1px solid var(--line)}
   .gsearch{width:100%;border:1px solid var(--line2);background:transparent;color:var(--ink);font:10px var(--sans);padding:5px 6px;margin-bottom:6px}
   .glook{border:1px solid var(--line);padding:6px 7px;cursor:pointer}
   .glook:hover{border-color:var(--ink);box-shadow:inset 2px 0 0 var(--amber)}
@@ -351,6 +354,7 @@
       <div id="gradelib">
         <div class="gtools">
           <button class="mini" id="gradeadd" type="button" title="Add a single filter layer">Add filter</button>
+          <select id="graderec" class="grec" aria-label="Suggested next filter" title="Next filter, by what is already in the stack"></select>
           <button class="mini" id="gradefav" type="button" aria-pressed="false" title="Show favourites only">★ Favs</button>
           <button class="mini" id="gradeclear" type="button" title="Remove every grade layer">Clear</button>
         </div>

@@ -3,7 +3,9 @@
 // The library is a translated corpus (plugin/registry/grade-looks.json): every
 // look is a real stack, so applying one is applying several ops at once. The
 // stack is the product surface: reorder, bypass, mask, blend and tune.
+import * as THREE from 'three';
 import { OPS } from '../kit/src/grade/ops/index.js';
+import { Grade } from '../kit/src/grade/grade.js';
 
 const FAV_KEY = 'immersive-grade-favourites-v1';
 const CAT_ORDER = [
@@ -33,6 +35,131 @@ function setFavourites(s) {
   try { localStorage.setItem(FAV_KEY, JSON.stringify([...s])); } catch { /* private mode */ }
 }
 
+/**
+ * One shared offscreen rig renders look thumbnails on demand. A renderer per
+ * card would be 711 WebGL contexts; this is one, at 96x60, walked in a queue.
+ */
+const THUMB_W = 96, THUMB_H = 60;
+const thumb = { ready: false, byId: new Map(), queue: Promise.resolve() };
+
+function thumbRig() {
+  if (thumb.ready === true) return thumb;
+  if (thumb.ready === 'failed') return thumb;
+  try {
+    const cv = document.createElement('canvas');
+    cv.width = THUMB_W; cv.height = THUMB_H;
+    const rnd = new THREE.WebGLRenderer({ canvas: cv, antialias: false, alpha: false });
+    rnd.setPixelRatio(1);
+    rnd.setSize(THUMB_W, THUMB_H, false);
+    rnd.outputColorSpace = THREE.LinearSRGBColorSpace;
+    rnd.autoClear = false;
+    THREE.ColorManagement.enabled = false;
+    const src = document.createElement('canvas');
+    src.width = THUMB_W; src.height = THUMB_H;
+    const ctx = src.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, THUMB_W, THUMB_H);
+    g.addColorStop(0, '#16323c'); g.addColorStop(0.45, '#b98f47'); g.addColorStop(0.75, '#e6dfcc'); g.addColorStop(1, '#241310');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, THUMB_W, THUMB_H);
+    ctx.fillStyle = '#fff8e6'; ctx.beginPath(); ctx.arc(26, 20, 11, 0, 7); ctx.fill();
+    ctx.fillStyle = '#0d0a08'; ctx.fillRect(62, 34, 26, 18);
+    const tex = new THREE.CanvasTexture(src);
+    tex.colorSpace = THREE.NoColorSpace;
+    const mat = new THREE.ShaderMaterial({
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+      fragmentShader: 'varying vec2 vUv; uniform sampler2D t; void main(){ gl_FragColor = texture2D(t, vUv); }',
+      uniforms: { t: { value: tex } }, depthTest: false, depthWrite: false,
+    });
+    const sc = new THREE.Scene();
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
+    quad.frustumCulled = false; sc.add(quad);
+    const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const gd = new Grade({ renderer: rnd });
+    gd.setSize(THUMB_W, THUMB_H);
+    const out = new THREE.WebGLRenderTarget(THUMB_W, THUMB_H, { depthBuffer: false });
+    Object.assign(thumb, { ready: true, rnd, sc, cam, gd, out, cv });
+    return thumb;
+  } catch (e) {
+    thumb.ready = 'failed';
+    thumb.err = String((e && e.message) || e);
+    return thumb;
+  }
+}
+
+function renderThumb(look) {
+  const rig = thumbRig();
+  if (rig.ready !== true) return Promise.resolve(null);
+  if (rig.byId.has(look.id)) return Promise.resolve(rig.byId.get(look.id));
+  const job = rig.queue.then(() => {
+    try {
+      rig.gd.layers.slice().forEach((l) => rig.gd.remove(l.id));
+      for (const s of look.stack) rig.gd.add(s.op, s.params);
+      if (look.opacity != null) for (const l of rig.gd.layers) rig.gd.setOpacity(l.id, look.opacity);
+      rig.rnd.setRenderTarget(rig.gd.source);
+      rig.rnd.clear(); rig.rnd.render(rig.sc, rig.cam);
+      rig.gd.render(rig.gd.source, rig.out);
+      const px = new Uint8Array(THUMB_W * THUMB_H * 4);
+      rig.rnd.readRenderTargetPixels(rig.out, 0, 0, THUMB_W, THUMB_H, px);
+      const img = new ImageData(new Uint8ClampedArray(px), THUMB_W, THUMB_H);
+      // readRenderTargetPixels is bottom-up; flip into the cache canvas.
+      const c2 = document.createElement('canvas');
+      c2.width = THUMB_W; c2.height = THUMB_H;
+      const x2 = c2.getContext('2d');
+      x2.putImageData(img, 0, 0);
+      const flip = document.createElement('canvas');
+      flip.width = THUMB_W; flip.height = THUMB_H;
+      const f2 = flip.getContext('2d');
+      f2.translate(0, THUMB_H); f2.scale(1, -1); f2.drawImage(c2, 0, 0);
+      const url = flip.toDataURL('image/png');
+      rig.byId.set(look.id, url);
+      return url;
+    } catch (e) {
+      thumb.err = String((e && e.message) || e);
+      return null;
+    }
+  });
+  rig.queue = job.catch(() => null);
+  return job;
+}
+
+// A visible-sweep instead of IntersectionObserver: the library re-renders on
+// boot restore and on every favourite, so observed nodes are replaced before
+// the observer can deliver. The sweep is a rect test, capped per pass.
+let sweepTimer = 0;
+function sweepThumbs() {
+  sweepTimer = 0;
+  thumb.passes = (thumb.passes || 0) + 1;
+  const host = document.getElementById('gradelooks');
+  if (!host) return;
+  let started = 0;
+  for (const card of host.querySelectorAll('.glook[data-look]')) {
+    const cv = card.querySelector('canvas.gthumb');
+    if (!cv || cv.dataset.done) continue;
+    const r = card.getBoundingClientRect();
+    if (r.bottom < -200 || r.top > innerHeight + 200) continue;
+    const look = libraryById.get(card.dataset.look);
+    if (!look) continue;
+    cv.dataset.done = '1';
+    started++;
+    renderThumb(look).then((url) => {
+      if (!url) { delete cv.dataset.done; return; }
+      const img = new Image();
+      img.onload = () => cv.getContext('2d').drawImage(img, 0, 0, THUMB_W, THUMB_H);
+      img.src = url;
+    });
+    if (started >= 6) break;
+  }
+  // Keep going while the sweep is still finding work; idle passes cost one
+  // querySelectorAll and stop.
+  if (started) scheduleSweep();
+}
+
+function scheduleSweep() {
+  if (sweepTimer) return;
+  sweepTimer = setTimeout(sweepThumbs, 60);
+}
+
+const libraryById = new Map();
+
 export function mountGrade({ engine, grade, state, canvas, toast, onChange }) {
   const rail = {
     box: document.getElementById('gradebox'),
@@ -48,6 +175,7 @@ export function mountGrade({ engine, grade, state, canvas, toast, onChange }) {
     favOnly: document.getElementById('gradefav'),
     picker: document.getElementById('gradepicker'),
     clear: document.getElementById('gradeclear'),
+    rec: document.getElementById('graderec'),
   };
   let library = { looks: [] };
   let tab = 'looks';
@@ -65,6 +193,8 @@ export function mountGrade({ engine, grade, state, canvas, toast, onChange }) {
       .then((j) => {
         if (j && Array.isArray(j.looks)) {
           library = j;
+          libraryById.clear();
+          for (const l of library.looks) libraryById.set(l.id, l);
           renderLibrary();
         }
       })
@@ -135,9 +265,10 @@ export function mountGrade({ engine, grade, state, canvas, toast, onChange }) {
       head.appendChild(star);
       card.appendChild(head);
       card.appendChild(el('span', 'glc', esc(l.category)));
-      const chain = el('span', 'gchain');
-      for (const s of l.stack.slice(0, 6)) chain.appendChild(el('i', null, (OPS[s.op]?.name || s.op).slice(0, 1)));
-      card.appendChild(chain);
+      const thumbCanvas = el('canvas', 'gthumb');
+      thumbCanvas.width = THUMB_W;
+      thumbCanvas.height = THUMB_H;
+      card.appendChild(thumbCanvas);
       const apply = (append) => {
         if (!append) grade.layers.slice().forEach((x) => grade.remove(x.id));
         for (const s of l.stack) {
@@ -152,11 +283,13 @@ export function mountGrade({ engine, grade, state, canvas, toast, onChange }) {
         onChange();
         toast((append ? 'Appended' : 'Applied') + ' “' + l.name + '” · ' + l.stack.length + (l.stack.length === 1 ? ' layer' : ' layers'));
       };
+      card.dataset.look = l.id;
       card.onclick = (e) => apply(e.shiftKey);
       card.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); apply(e.shiftKey); } };
       rail.looks.appendChild(card);
     }
     if (library.looks.length) rail.looks.appendChild(el('div', 'note', `${list.length} of ${library.looks.length} looks · shift-click appends`));
+    scheduleSweep();
   }
 
   // ------------------------------------------------------------------ op picker
@@ -196,12 +329,33 @@ export function mountGrade({ engine, grade, state, canvas, toast, onChange }) {
     rail.picker.appendChild(grid);
   }
 
+  /** Suggest a next filter from the last layer's group; never repeat one. */
+  function refreshRecommends() {
+    if (!rail.rec) return;
+    const last = grade.layers[grade.layers.length - 1];
+    const group = last ? last.spec.group : 'Essentials';
+    const have = new Set(grade.layers.map((l) => l.op));
+    const picks = Object.entries(OPS).filter(([id, s]) => !have.has(id) && s.group === group).slice(0, 5);
+    const extra = Object.entries(OPS).filter(([id, s]) => !have.has(id) && s.group !== group).slice(0, 3);
+    rail.rec.innerHTML = '';
+    const head = el('option', null, 'Recommends…');
+    head.value = '';
+    rail.rec.appendChild(head);
+    for (const [id, spec] of [...picks, ...extra]) {
+      const o = el('option', null, spec.name);
+      o.value = id;
+      rail.rec.appendChild(o);
+    }
+    rail.rec.value = '';
+  }
+
   // -------------------------------------------------------------------- stack
   function renderStack() {
     if (!rail.stack) return;
     rail.stack.innerHTML = '';
     const rows = grade.layers;
     rail.count.textContent = rows.length + (rows.length === 1 ? ' layer' : ' layers');
+    refreshRecommends();
     if (!rows.length) {
       rail.stack.appendChild(el('div', 'note', 'No grade layers. Add a filter, or apply a look from the library.'));
       return;
@@ -510,6 +664,16 @@ export function mountGrade({ engine, grade, state, canvas, toast, onChange }) {
     rail.picker.hidden = !rail.picker.hidden;
     if (!rail.picker.hidden) renderPicker();
   };
+  rail.rec.onchange = () => {
+    if (!rail.rec.value) return;
+    const id = grade.add(rail.rec.value, {});
+    state.gradeSelected = id;
+    state.grade = grade.toJSON();
+    grade.enabled = true;
+    markDirty(true);
+    renderStack();
+    onChange();
+  };
   rail.clear.onclick = () => {
     grade.layers.slice().forEach((l) => grade.remove(l.id));
     state.gradeSelected = null;
@@ -539,26 +703,31 @@ export function mountGrade({ engine, grade, state, canvas, toast, onChange }) {
   }
 
   // Public: called by the studio when a scene is loaded or cleared.
-  function sync(sceneGrade) {
+  async function sync(sceneGrade) {
     grade.layers.slice().forEach((l) => grade.remove(l.id));
+    const pending = [];
     for (const l of (sceneGrade && sceneGrade.layers) || []) {
       const id = grade.add(l.op, l.params, l);
-      if (l.mask && l.mask.type === 'brush') {
-        // Re-paint from the serialised strokes is not stored; a brush mask
-        // degrades to its saved fallback (full frame) rather than 0%.
-        grade.setMask(id, { type: 'radial' });
-      }
+      if (l.paint && l.mask && l.mask.type === 'brush') pending.push(grade.restorePaint(id, l.paint));
     }
+    await Promise.all(pending);
     grade.enabled = !sceneGrade || sceneGrade.enabled !== false;
     state.gradeSelected = null;
     renderStack();
     renderLibrary();
   }
 
+  // The library scrolls inside the rail; new rows need their thumbs too.
+  document.querySelector('.rail')?.addEventListener('scroll', scheduleSweep, { passive: true });
+  window.addEventListener('resize', scheduleSweep);
+  // Scroll events are unreliable when the rail is piloted programmatically;
+  // the sweep is cheap and exits immediately once the visible rows are done.
+  setInterval(scheduleSweep, 400);
+
   loadLibrary();
   renderStack();
   setTab('looks');
   setCompare('off');
 
-  return { sync, renderStack, renderInspector, renderLibrary, setTab, setCompare, get library() { return library; } };
+  return { sync, renderStack, renderInspector, renderLibrary, setTab, setCompare, thumb, sweepThumbs, get library() { return library; } };
 }
