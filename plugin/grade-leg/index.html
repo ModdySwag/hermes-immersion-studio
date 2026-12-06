@@ -1,0 +1,181 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>grade probe</title>
+<script type="importmap">{ "imports": { "three": "../../node_modules/three/build/three.module.js" } }</script>
+<style>body{margin:0;background:#111;color:#ddd;font:12px monospace}canvas{display:none}#out{white-space:pre-wrap;padding:8px}</style>
+</head><body>
+<canvas id="c" width="320" height="200"></canvas>
+<pre id="out">running…</pre>
+<script>
+window.__log = (m) => { const o = document.getElementById('out'); o.textContent = String(m).slice(0, 4000); };
+window.addEventListener('error', (e) => window.__log('PAGEERROR ' + (e.message || '') + ' @ ' + (e.filename || '') + ':' + e.lineno));
+window.addEventListener('unhandledrejection', (e) => window.__log('REJECT ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason)));
+setTimeout(() => { if (document.getElementById('out').textContent === 'running…') window.__log('TIMEOUT still running'); }, 14000);
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { Grade } from '../../kit/src/grade/grade.js';
+import { OPS, FRAGS } from '../../kit/src/grade/ops/index.js';
+
+const W = 320, H = 200;
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H, false);
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+renderer.autoClear = false;
+THREE.ColorManagement.enabled = false;
+
+// A test frame with tonal range, colour and fine detail (all the things an op
+// must be able to change). Drawn to a canvas texture, so no network.
+const src = document.createElement('canvas');
+src.width = W; src.height = H;
+const g = src.getContext('2d');
+const grd = g.createLinearGradient(0, 0, W, H);
+grd.addColorStop(0, '#123b4a'); grd.addColorStop(0.45, '#c9a24a'); grd.addColorStop(0.7, '#e8e2d0'); grd.addColorStop(1, '#2a1410');
+g.fillStyle = grd; g.fillRect(0, 0, W, H);
+for (let i = 0; i < 900; i++) {
+  g.fillStyle = `hsla(${(i * 37) % 360},70%,${20 + (i % 60)}%,0.5)`;
+  g.fillRect((i * 53) % W, (i * 97) % H, 3, 3);
+}
+g.fillStyle = '#fff'; g.beginPath(); g.arc(70, 60, 26, 0, 7); g.fill();
+g.fillStyle = '#000'; g.fillRect(220, 120, 70, 50);
+const tex = new THREE.CanvasTexture(src);
+tex.colorSpace = THREE.NoColorSpace;
+
+const engine = { renderer };
+const grade = new Grade(engine);
+grade.setSize(W, H);
+
+const srcRT = grade.source;
+const outRT = new THREE.WebGLRenderTarget(320, 200, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
+const plain = new THREE.ShaderMaterial({
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy,0.,1.); }',
+  fragmentShader: 'varying vec2 vUv; uniform sampler2D t; void main(){ gl_FragColor = texture2D(t, vUv); }',
+  uniforms: { t: { value: tex } }, depthTest: false, depthWrite: false,
+});
+const scene = new THREE.Scene();
+const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), plain);
+quad.frustumCulled = false; scene.add(quad);
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+function drawSrc() {
+  renderer.setRenderTarget(srcRT); renderer.clear(); renderer.render(scene, cam);
+  renderer.setRenderTarget(null);
+}
+function read() {
+  const px = new Uint8Array(W * H * 4);
+  renderer.readRenderTargetPixels(outRT, 0, 0, W, H, px);
+  return px;
+}
+function stats(px) {
+  let sum = 0, sum2 = 0, n = 0, centre = 0, cn = 0, corner = 0, kn = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4;
+    const l = 0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2];
+    sum += l; sum2 += l * l; n++;
+    const dx = (x - W / 2) / W, dy = (y - H / 2) / H;
+    if (dx * dx + dy * dy < 0.02) { centre += l; cn++; }
+    if (Math.abs(dx) > 0.42 || Math.abs(dy) > 0.4) { corner += l; kn++; }
+  }
+  const mean = sum / n;
+  return { mean, std: Math.sqrt(Math.max(0, sum2 / n - mean * mean)), centre: centre / Math.max(1, cn), corner: corner / Math.max(1, kn) };
+}
+function frame() { return new Promise((r) => setTimeout(r, 0)); }
+
+const results = {};
+const NEUTRAL = ['tone', 'sharpen'];
+const out = document.getElementById('out');
+
+try {
+  drawSrc();
+  renderer.setRenderTarget(outRT); renderer.clear(); renderer.render(scene, cam);
+  const base = stats(read());
+  results.__base = { mean: +base.mean.toFixed(1), active: grade.active, size: [grade.size.x, grade.size.y], rendererSize: [renderer.domElement.width, renderer.domElement.height] };
+
+  for (const [id, spec] of Object.entries(OPS)) {
+    const rec = {};
+    const lid = grade.add(id, {});
+    await frame();
+    drawSrc(); grade.render(srcRT, outRT);
+    const atDefault = stats(read());
+    const lay = grade.layer(lid);
+    rec.calls = renderer.info.render.calls;
+    rec.frag = (OPS[id].frag || '').length;
+    rec.prog = !!(lay.material.program);
+    rec.matFrag = (lay.material.fragmentShader || '').length;
+    rec.frags = Object.keys(FRAGS).length;
+    rec.diag = lay.material.program && lay.material.program.diagnostics ? String(lay.material.program.diagnostics.fragmentShader && lay.material.program.diagnostics.fragmentShader.log || '').slice(0, 160) : '';
+    rec.defaultDelta = +(Math.abs(atDefault.mean - base.mean) + Math.abs(atDefault.std - base.std)).toFixed(2);
+    rec.neutral = NEUTRAL.includes(id);
+    const maxP = {};
+    for (const [k, p] of Object.entries(spec.params)) {
+      if (p.type === 'bool') maxP[k] = true;
+      else if (p.type === 'colour') maxP[k] = p.default;
+      else maxP[k] = p.max;
+    }
+    for (const [k, v] of Object.entries(maxP)) grade.setParam(lid, k, v);
+    await frame();
+    drawSrc(); grade.render(srcRT, outRT);
+    const atMax = stats(read());
+    rec.maxDelta = +(Math.abs(atMax.mean - base.mean) + Math.abs(atMax.std - base.std)).toFixed(2);
+    // Mask isolation: the same params, masked, must differ from unmasked.
+    await frame();
+    drawSrc(); grade.render(srcRT, outRT);
+    const unmaskedPx = read();
+    grade.setMask(lid, { type: 'radial', cx: 0.5, cy: 0.5, rx: 0.3, ry: 0.3, feather: 0.1 });
+    await frame();
+    drawSrc(); grade.render(srcRT, outRT);
+    const maskedPx = read();
+    let md = 0;
+    for (let i = 0; i < maskedPx.length; i += 4) md += Math.abs(maskedPx[i] - unmaskedPx[i]) + Math.abs(maskedPx[i + 1] - unmaskedPx[i + 1]) + Math.abs(maskedPx[i + 2] - unmaskedPx[i + 2]);
+    rec.maskDelta = +(md / (maskedPx.length / 4)).toFixed(2);
+    // Blend: multiply must differ from normal at the same params.
+    grade.setMask(lid, { type: 'none' });
+    grade.setBlend(lid, 'normal');
+    await frame(); drawSrc(); grade.render(srcRT, outRT);
+    const normal = stats(read());
+    grade.setBlend(lid, 'multiply');
+    await frame(); drawSrc(); grade.render(srcRT, outRT);
+    const mult = stats(read());
+    rec.blendDelta = +(Math.abs(normal.mean - mult.mean)).toFixed(2);
+    grade.setBlend(lid, 'normal');
+    grade.remove(lid);
+    rec.ok = true;
+    results[id] = rec;
+    out.textContent = Object.entries(results).map(([k, v]) => k + ' ' + JSON.stringify(v)).join('\n');
+  }
+
+  // Compare: split wipe, left half must equal the base frame.
+  drawSrc(); renderer.setRenderTarget(outRT); renderer.clear(); renderer.render(scene, cam);
+  const bpx = read();
+  const l2 = grade.add('bw', { red: 0.9, green: 0, blue: 0, contrast: 0.5 });
+  grade.compare = 'split'; grade.splitX = 0.5;
+  await frame(); drawSrc(); grade.render(srcRT, outRT);
+  const px = read();
+  let leftDiff = 0, rightDiff = 0, ln = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4;
+    const l = 0.2126 * bpx[i] + 0.7152 * bpx[i + 1] + 0.0722 * bpx[i + 2];
+    const m = 0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2];
+    if (x < W / 2 - 4) { leftDiff += Math.abs(m - l); ln++; }
+    else if (x > W / 2 + 4) rightDiff += Math.abs(m - l);
+  }
+  results.__compare = { left: +(leftDiff / ln).toFixed(2), right: +(rightDiff / (W * H / 2)).toFixed(2) };
+
+  // No-grade identity: with zero layers the output is the source, pixel-exact.
+  grade.layers.slice().forEach((l) => grade.remove(l.id));
+  grade.compare = 'off';
+  drawSrc(); grade.render(srcRT, outRT);
+  const empty = read();
+  let maxd = 0;
+  for (let i = 0; i < empty.length; i++) maxd = Math.max(maxd, Math.abs(empty[i] - bpx[i]));
+  results.__identityMaxChannelDelta = maxd;
+
+  out.textContent = 'RESULT ' + JSON.stringify(results);
+  document.title = 'done';
+} catch (e) {
+  out.textContent = 'ERROR ' + (e && e.stack || e);
+  document.title = 'error';
+}
+</script>
+</body></html>

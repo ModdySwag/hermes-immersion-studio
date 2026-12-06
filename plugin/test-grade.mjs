@@ -2,7 +2,7 @@
 /**
  * Grade rig — every op in the chain, headless.
  *
- * Boots _probe/grade-probe.html in Edge with SwiftShader and reads the JSON the
+ * Boots plugin/grade-leg/index.html in Edge with SwiftShader and reads the JSON the
  * page prints. For each op four legs:
  *
  *   neutral   the default state does not shift the frame (only for ops whose
@@ -18,7 +18,7 @@
 import { spawnSync } from 'node:child_process';
 
 const EDGE = process.env.EDGE || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
-const URL = (process.env.BASE || 'http://127.0.0.1:8899') + '/_probe/grade-probe.html';
+const URL = (process.env.BASE || 'http://127.0.0.1:8899') + '/plugin/grade-leg/index.html';
 
 const r = spawnSync(EDGE, [
   '--headless=new', '--disable-gpu-sandbox', '--enable-unsafe-swiftshader',
