@@ -1801,13 +1801,29 @@ document.getElementById('model-file').onchange = async (e) => {
   if (f) await loadModelFile(f);
 };
 document.getElementById('scene-link').onclick = async () => {
-  const url = location.origin + location.pathname + '#scene=' + b64url(JSON.stringify(sceneState({ cards: false })));
+  // Stroke sheets are tens of kB each and a link is a URL, not a file. If the
+  // encoded scene gets long, brushes fall back to their radial shape — a link
+  // that silently loses the mask entirely would be worse than a soft one.
+  const build = () => {
+    const s = sceneState({ cards: false });
+    let enc = b64url(JSON.stringify(s));
+    if (enc.length <= 55000) return { enc, stripped: false };
+    for (const l of (s.grade && s.grade.layers) || []) {
+      if (l.mask && l.mask.type === 'brush') {
+        delete l.paint;
+        l.mask = { ...l.mask, type: 'radial' };
+      }
+    }
+    return { enc: b64url(JSON.stringify(s)), stripped: true };
+  };
+  const { enc, stripped } = build();
+  const url = location.origin + location.pathname + '#scene=' + enc;
   try {
     await navigator.clipboard.writeText(url);
-    toast('Scene link copied');
+    toast('Scene link copied' + (stripped ? ' · brush masks sent as radial' : ''));
   } catch {
-    location.hash = 'scene=' + b64url(JSON.stringify(sceneState()));
-    toast('Scene link is in the address bar');
+    location.hash = 'scene=' + enc;
+    toast('Scene link is in the address bar' + (stripped ? ' · brush masks sent as radial' : ''));
   }
 };
 document.getElementById('scene-look').onclick = async () => {
