@@ -18,7 +18,7 @@ product (1,114 presets parsed out of `C:\ProgramData\ON1\ON1 Effects 2026\Preset
 | `kit/src/grade/ops/<id>.js` | one op = `spec` (params/styles) + `frag` |
 | `kit/src/grade/ops/index.js` | catalogue order; `OPS` and `FRAGS` tables |
 | `studio/grade-ui.js` | library, stack, inspector, masks, compare |
-| `plugin/registry/grade-looks.json` | 714 translated looks (generated) |
+| `plugin/registry/grade-looks.json` | 711 translated looks (generated) |
 | `plugin/test-grade.mjs` | the gate: 90 legs |
 
 ## Invariants
