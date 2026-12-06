@@ -58,6 +58,7 @@ export class Grade {
         uLineP0: { value: new THREE.Vector2(0.15, 0.5) },
         uLineP1: { value: new THREE.Vector2(0.5, 0.5) },
         uAspect: { value: 1 },
+        uTexel: { value: new THREE.Vector2(1 / 512, 1 / 512) },
       },
       depthTest: false,
       depthWrite: false,
@@ -347,7 +348,7 @@ export class Grade {
     const u = this.maskMat.uniforms;
     u.tSrc.value = src.texture;
     u.tPaint.value = l.paint || null;
-    u.uType.value = { none: 0, radial: 1, linear: 2, luminance: 3, range: 4, brush: 5, sky: 6, background: 7 }[m.type] ?? 0;
+    u.uType.value = { none: 0, radial: 1, linear: 2, luminance: 3, range: 4, brush: 5, sky: 6, background: 7, depth: 8 }[m.type] ?? 0;
     u.uCentre.value.set(m.cx, m.cy);
     u.uRadii.value.set(Math.max(0.01, m.rx), Math.max(0.01, m.ry));
     u.uAngle.value = (m.angle || 0) * Math.PI / 180;
@@ -360,6 +361,7 @@ export class Grade {
     u.uTarget.value.set(c.r, c.g, c.b);
     u.uLineP0.value.set(m.p0.x, m.p0.y);
     u.uLineP1.value.set(m.p1.x, m.p1.y);
+    u.uTexel.value.set(1 / this.size.x, 1 / this.size.y);
     this._blit(this.maskMat, this.rtMask);
     l.dirty = false;
     return this.rtMask;

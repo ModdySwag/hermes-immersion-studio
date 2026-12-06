@@ -69,7 +69,42 @@ function sanitiseStack(stack) {
  * card would be 711 WebGL contexts; this is one, at 96x60, walked in a queue.
  */
 const THUMB_W = 96, THUMB_H = 60;
-const thumb = { ready: false, byId: new Map(), queue: Promise.resolve() };
+const thumb = { ready: false, byId: new Map(), queue: Promise.resolve(), source: null, sourceFor: null };
+
+function paintSynthetic(ctx) {
+  const g = ctx.createLinearGradient(0, 0, THUMB_W, THUMB_H);
+  g.addColorStop(0, '#16323c'); g.addColorStop(0.45, '#b98f47'); g.addColorStop(0.75, '#e6dfcc'); g.addColorStop(1, '#241310');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, THUMB_W, THUMB_H);
+  ctx.fillStyle = '#fff8e6'; ctx.beginPath(); ctx.arc(26, 20, 11, 0, 7); ctx.fill();
+  ctx.fillStyle = '#0d0a08'; ctx.fillRect(62, 34, 26, 18);
+}
+
+/** Cover-crop the pack's own art into the preview source; synthetic if absent. */
+function ensureSource(pack) {
+  if (thumb.sourceFor === pack) return thumb.sourceReady || Promise.resolve();
+  thumb.sourceFor = pack;
+  thumb.byId.clear();
+  const src = thumb.srcCanvas || (thumb.srcCanvas = document.createElement('canvas'));
+  src.width = THUMB_W; src.height = THUMB_H;
+  const ctx = src.getContext('2d');
+  paintSynthetic(ctx);
+  const url = pack ? String(pack).replace(/\/+$/, '') + '/albedo.webp' : '/kit/assets/card-a.webp';
+  thumb.sourceReady = new Promise((res) => {
+    const img = new Image();
+    const done = () => { if (thumb.tex) thumb.tex.needsUpdate = true; res(); };
+    img.onload = () => {
+      try {
+        const r = Math.max(THUMB_W / img.width, THUMB_H / img.height);
+        const w = img.width * r, h = img.height * r;
+        ctx.drawImage(img, (THUMB_W - w) / 2, (THUMB_H - h) / 2, w, h);
+      } catch { /* keep synthetic */ }
+      done();
+    };
+    img.onerror = done;
+    img.src = url;
+  });
+  return thumb.sourceReady;
+}
 
 function thumbRig() {
   if (thumb.ready === true) return thumb;
@@ -83,15 +118,11 @@ function thumbRig() {
     rnd.outputColorSpace = THREE.LinearSRGBColorSpace;
     rnd.autoClear = false;
     THREE.ColorManagement.enabled = false;
-    const src = document.createElement('canvas');
+    const src = thumb.srcCanvas || (thumb.srcCanvas = document.createElement('canvas'));
     src.width = THUMB_W; src.height = THUMB_H;
-    const ctx = src.getContext('2d');
-    const g = ctx.createLinearGradient(0, 0, THUMB_W, THUMB_H);
-    g.addColorStop(0, '#16323c'); g.addColorStop(0.45, '#b98f47'); g.addColorStop(0.75, '#e6dfcc'); g.addColorStop(1, '#241310');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, THUMB_W, THUMB_H);
-    ctx.fillStyle = '#fff8e6'; ctx.beginPath(); ctx.arc(26, 20, 11, 0, 7); ctx.fill();
-    ctx.fillStyle = '#0d0a08'; ctx.fillRect(62, 34, 26, 18);
+    paintSynthetic(src.getContext('2d'));
     const tex = new THREE.CanvasTexture(src);
+    thumb.tex = tex;
     tex.colorSpace = THREE.NoColorSpace;
     const mat = new THREE.ShaderMaterial({
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
@@ -118,8 +149,9 @@ function renderThumb(look) {
   const rig = thumbRig();
   if (rig.ready !== true) return Promise.resolve(null);
   if (rig.byId.has(look.id)) return Promise.resolve(rig.byId.get(look.id));
-  const job = rig.queue.then(() => {
+  const job = rig.queue.then(async () => {
     try {
+      await ensureSource(thumb.pack);
       rig.gd.layers.slice().forEach((l) => rig.gd.remove(l.id));
       for (const s of look.stack) rig.gd.add(s.op, s.params);
       if (look.opacity != null) for (const l of rig.gd.layers) rig.gd.setOpacity(l.id, look.opacity);
@@ -271,6 +303,7 @@ export function mountGrade({ engine, grade, state, canvas, toast, onChange }) {
 
   function renderLibrary() {
     if (!rail.looks) return;
+    thumb.pack = state.pack;
     renderCats();
     rail.looks.innerHTML = '';
     const mine = myLooks();
@@ -532,7 +565,7 @@ export function mountGrade({ engine, grade, state, canvas, toast, onChange }) {
   const MASKS = [
     ['none', 'Everything'], ['radial', 'Radial'], ['linear', 'Linear'],
     ['luminance', 'Luminance'], ['range', 'Colour range'], ['brush', 'Brush'],
-    ['sky', 'Sky (heuristic)'], ['background', 'Background'],
+    ['sky', 'Sky (heuristic)'], ['background', 'Background'], ['depth', 'Depth (heuristic)'],
   ];
 
   function renderInspector(host) {
@@ -654,6 +687,10 @@ export function mountGrade({ engine, grade, state, canvas, toast, onChange }) {
         mk.appendChild(num('Radius X', 'rx', 0.05, 1, 0.01));
         mk.appendChild(num('Radius Y', 'ry', 0.05, 1, 0.01));
         mk.appendChild(num('Feather', 'feather', 0.01, 1, 0.01));
+      } else if (mp.type === 'depth') {
+        mk.appendChild(el('div', 'note', 'Heuristic: lower frame and fine detail read as near.'));
+        mk.appendChild(num('Far', 'lo', 0, 0.95, 0.01));
+        mk.appendChild(num('Near', 'hi', 0.05, 1, 0.01));
       } else if (mp.type === 'brush') {
         mk.appendChild(el('div', 'note', 'Drag on the stage to paint the mask. Shift-drag erases.'));
         const cb = el('button', 'mini', 'Clear mask');

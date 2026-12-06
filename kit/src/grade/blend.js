@@ -78,6 +78,7 @@ precision highp float;
 varying vec2 vUv;
 uniform sampler2D tSrc;
 uniform sampler2D tPaint;
+uniform vec2 uTexel;
 uniform float uType;      // 1 radial, 2 linear, 3 luminance, 4 colour range, 5 brush
 uniform vec2 uCentre;
 uniform vec2 uRadii;
@@ -93,6 +94,16 @@ uniform vec2 uLineP1;
 uniform float uAspect;
 
 const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
+
+// Local detail weight (Sobel-lite). The mask shader has no ops/_lib include.
+float edgeAt(sampler2D t, vec2 uv, vec2 texel) {
+  float c = dot(texture2D(t, uv).rgb, LUMA);
+  float a = dot(texture2D(t, uv + vec2(texel.x, 0.0)).rgb, LUMA);
+  float b = dot(texture2D(t, uv - vec2(texel.x, 0.0)).rgb, LUMA);
+  float d = dot(texture2D(t, uv + vec2(0.0, texel.y)).rgb, LUMA);
+  float e = dot(texture2D(t, uv - vec2(0.0, texel.y)).rgb, LUMA);
+  return abs(a + b + d + e - 4.0 * c);
+}
 
 // Signed distance to an ellipse, rotated by uAngle. Negative inside.
 float ellipse(vec2 p, vec2 c, vec2 r, float a) {
@@ -135,7 +146,13 @@ void main() {
     float blue = smoothstep(0.02, 0.22, col.b - max(col.r, col.g) * 0.55);
     float bright = smoothstep(0.25, 0.65, dot(col, LUMA));
     m = height * mix(1.0, blue, uHi) * mix(0.55, 1.0, bright);
-  } else if (uType > 6.5) {
+  } else if (uType > 7.5) {
+    // Depth, heuristic: the lower frame and detailed areas read as near. A
+    // real depth buffer is not in this chain; this is a proxy, labelled so.
+    float edge = clamp(edgeAt(tSrc, vUv, uTexel) * 6.0, 0.0, 1.0);
+    float d = (1.0 - vUv.y) * 0.68 + edge * 0.32;
+    m = smoothstep(uLo, max(uHi, uLo + 1e-3), d);
+  } else if (uType > 6.5 && uType < 7.5) {
     // Background, heuristic: everything outside a soft centre ellipse standing
     // in for "subject".
     float d = ellipse(vUv, uCentre, uRadii, uAngle);

@@ -40,6 +40,9 @@ try {
   grade.setMask(id, { type: 'background', cx: 0.5, cy: 0.35, rx: 0.12, ry: 0.2, feather: 0.1 });
   const blob = maskAt(W / 2, 78);    // the "subject"
   const outside = maskAt(10, 20);    // far corner
-  out('RESULT ' + JSON.stringify({ sky, ground, blob, outside }));
+  grade.setMask(id, { type: 'depth', lo: 0.35, hi: 0.8 });
+  const near = maskAt(20, 112);   // bottom of frame
+  const far = maskAt(20, 6);      // top of frame
+  out('RESULT ' + JSON.stringify({ sky, ground, blob, outside, near, far }));
 } catch (e) { out('ERROR ' + (e.stack || e)); }
 </script></body></html>

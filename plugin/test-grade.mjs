@@ -74,6 +74,8 @@ else {
   leg(mk.ground <= 60, 'mask sky · leaves the ground alone', String(mk.ground));
   leg(mk.blob <= 60, 'mask background · keeps the subject', String(mk.blob));
   leg(mk.outside >= 140, 'mask background · takes the surround', String(mk.outside));
+  leg(mk.near >= 140, 'mask depth · near edge is the bottom', String(mk.near));
+  leg(mk.far <= 80, 'mask depth · far edge is the top', String(mk.far));
 }
 
 console.log(`\n${pass}/${pass + fail} legs pass`);
