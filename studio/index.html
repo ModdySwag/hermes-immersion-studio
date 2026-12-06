@@ -520,6 +520,7 @@
     <h3>Grade</h3>
     <p>A grade layer is outer-page post: it never changes the scene, only the finished frame. <b>Apply to</b> masks a layer — radial and linear masks draw handles on the stage (drag the ring, or Tab to a handle and nudge with the arrows; Shift is coarse). Brush masks paint with a drag and erase with Shift-drag. <b>A/B</b> holds the untreated frame; <b>Split</b> wipes at the stage centre. A phone renders the first four enabled layers at reduced resolution and holds the rest, so reorder the stack rather than piling layers on.</p>
     <p><b>Sky, Background and Depth</b> are masks. With a pack that carries segmentation maps they follow the real sky, subject and distance; without maps they fall back to the frame heuristics and say so in the inspector.</p>
+    <p><b>Dropping a photo</b> bakes a pack and then asks you to click the subject — that click is a SAM point prompt and writes a real subject mask. Esc keeps the automatic one.</p>
     <h3>Keys</h3>
     <p><kbd>P</kbd> preview · <kbd>Esc</kbd> leave preview or close this panel · <kbd>?</kbd> open this panel · <kbd>G</kbd> split compare</p>
     <p>In the stack: <kbd>↑</kbd>/<kbd>↓</kbd> reorder, <kbd>B</kbd> bypass, <kbd>Delete</kbd> remove. On a mask handle: arrows nudge, <kbd>Shift</kbd>+arrow is coarse.</p>

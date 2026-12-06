@@ -1414,6 +1414,47 @@ async function rebuildCards() {
   dropLabel();
 }
 
+// A dropped photo gets a subject, not a guess: one click, SAM writes the mask.
+// Esc keeps the saliency map the packer already made.
+function pickSubject(pack) {
+  if (staticMode) return Promise.resolve();
+  const base = String(pack).replace(/^\/+/, '');
+  return new Promise((resolve) => {
+    const dlg = document.createElement('div');
+    dlg.setAttribute('role', 'dialog');
+    dlg.setAttribute('aria-label', 'Pick the subject');
+    dlg.style.cssText = 'position:fixed;inset:0;z-index:40;background:rgba(10,12,11,.72);display:grid;place-items:center;padding:24px';
+    const box = document.createElement('div');
+    box.style.cssText = 'width:min(720px,92vw);background:var(--panel);border:1px solid var(--line2);padding:12px;display:grid;gap:8px';
+    box.appendChild(Object.assign(document.createElement('b'), {
+      textContent: 'CLICK THE SUBJECT — ESC KEEPS THE SALIENCY MAP',
+      style: 'font:9px var(--mono);letter-spacing:.14em',
+    }));
+    const img = new Image();
+    img.src = '/' + base + '/albedo.webp?cb=' + Date.now();
+    img.alt = 'Dropped photo — click the subject';
+    img.style.cssText = 'width:100%;max-height:62vh;object-fit:contain;display:block;cursor:crosshair;background:var(--ground)';
+    box.appendChild(img);
+    dlg.appendChild(box);
+    document.body.appendChild(dlg);
+    const done = () => { dlg.remove(); document.removeEventListener('keydown', esc); resolve(); };
+    const esc = (e) => { if (e.key === 'Escape') done(); };
+    document.addEventListener('keydown', esc);
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) done(); });
+    img.addEventListener('click', async (e) => {
+      const r = img.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top) / r.height;
+      toast('segmenting the subject…');
+      const out = await api('/segment', { pack: base.split('/').pop(), x, y });
+      if (out.error) { toast('subject failed: ' + String(out.error).slice(0, 90)); return; }
+      grade.setMapsFromPack('/' + base);
+      toast('subject mask set');
+      done();
+    });
+  });
+}
+
 async function packArt(file) {
   if (staticMode) return toast('art packing needs the local API');
   if (!file) return;
@@ -1431,6 +1472,7 @@ async function packArt(file) {
     renderPalette();
     renderInspector();
     toast('packed → ' + out.pack);
+    await pickSubject(out.pack);
   } catch (e) {
     toast('pack failed: ' + String(e.message || e).slice(0, 90));
   }

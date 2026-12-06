@@ -41,3 +41,6 @@ node_modules/
 
 # local junction so the film-page check can reach /surfaces/assets
 /surfaces/
+
+# MobileSAM weights (Apache-2.0), fetched by packer/seg-setup.py
+/packer/weights/

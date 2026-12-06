@@ -296,6 +296,48 @@ const restored = await page.evaluate(() => ({
 record('grade: reload keeps stack+selection', restored.count >= 2 && restored.sel, JSON.stringify(restored));
 await page.evaluate(() => document.getElementById('gradeclear').click());
 
+// ---- segmentation prompt (needs the local API + packer/.venv) -------------
+// The pack-seg-test albedo is the relief: click a point on the bird and the
+// subject map must change from the saliency pass's answer.
+const seg = await page.evaluate(async () => {
+  const api = 'http://127.0.0.1:8898';
+  const mean = async () => {
+    const img = new Image();
+    img.src = '/assets/packs/pack-seg-test/subject.png?cb=' + Date.now();
+    await img.decode().catch(() => {});
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 64;
+    const x = c.getContext('2d');
+    x.drawImage(img, 0, 0, 64, 64);
+    const d = x.getImageData(0, 0, 64, 64).data;
+    let s = 0;
+    for (let i = 0; i < d.length; i += 4) s += d[i];
+    return +(s / (d.length / 4) / 255).toFixed(3);
+  };
+  const before = await mean();
+  const out = await fetch(api + '/segment', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ pack: 'pack-seg-test', x: 0.2, y: 0.55 }),
+  }).then((r) => r.json()).catch((e) => ({ error: String(e) }));
+  if (out.error) return { error: out.error };
+  const after = await mean();
+  const img = new Image();
+  img.src = '/assets/packs/pack-seg-test/subject.png?cb=' + Date.now() + 'b';
+  await img.decode().catch(() => {});
+  const c = document.createElement('canvas');
+  c.width = img.naturalWidth; c.height = img.naturalHeight;
+  const x2 = c.getContext('2d');
+  x2.drawImage(img, 0, 0);
+  const pt = x2.getImageData(Math.round(img.naturalWidth * 0.2), Math.round(img.naturalHeight * 0.55), 1, 1).data[0];
+  return { before, after, pt };
+});
+// State-independent: the point must be inside the returned mask and the mask
+// must be a real region, not the whole frame. (An already-segmented pack makes
+// a before/after delta read 0.)
+record('segment: point prompt writes a subject', !seg.error && seg.pt === 255 && seg.after > 0.05 && seg.after < 0.9, JSON.stringify(seg));
+
+
 await browser.close();
 const failed = results.filter((r) => !r.ok);
 console.log(`\n${results.length - failed.length}/${results.length} pass`);

@@ -2200,6 +2200,40 @@ if (process.argv.includes('--http')) {
       });
       return;
     }
+    if (req.method === 'POST' && url.pathname === '/segment') {
+      // Point-prompted subject mask: the studio posts where the user clicked on
+      // the dropped photo and the SAM pass writes subject.png into that pack.
+      let body = '';
+      req.on('data', (c) => (body += c));
+      req.on('end', () => {
+        try {
+          const { pack, x, y } = JSON.parse(body);
+          if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(String(pack || ''))) {
+            return send(res, 400, { error: 'pack must be a simple folder name' });
+          }
+          const dir = path.join(ROOT, 'assets', 'packs', pack);
+          const src = path.join(dir, 'albedo.webp');
+          if (!fs.existsSync(src)) return send(res, 404, { error: 'no albedo in that pack' });
+          const segPy = path.join(ROOT, 'packer', 'point_segment.py');
+          const venvPy = path.join(ROOT, 'packer', '.venv', 'Scripts', 'python.exe');
+          if (!fs.existsSync(segPy) || !fs.existsSync(venvPy)) {
+            return send(res, 503, { error: 'point segmentation is not set up (packer/point_segment.py + .venv)' });
+          }
+          const nx = Math.min(1, Math.max(0, Number(x)));
+          const ny = Math.min(1, Math.max(0, Number(y)));
+          const r = spawnSync(venvPy, [segPy, src, String(nx), String(ny), '--out', path.join(dir, 'subject.png')], { encoding: 'utf8' });
+          if (r.status !== 0) return send(res, 500, { error: (r.stderr || r.stdout || 'segment failed').slice(-400) });
+          const metaPath = path.join(dir, 'meta.json');
+          const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
+          meta.subject = 'subject.png';
+          fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2));
+          return send(res, 200, { subject: 'subject.png', log: (r.stdout || '').slice(-200) });
+        } catch (e) {
+          return send(res, 500, { error: String(e.message || e) });
+        }
+      });
+      return;
+    }
     if (req.method === 'POST' && url.pathname === '/asset') {
       // Studio art drop for glb-card. Binary GLB only: a .gltf JSON points at a
       // .bin and a texture folder, and half of that arriving alone is a card
