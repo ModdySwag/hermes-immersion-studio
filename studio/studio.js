@@ -985,8 +985,11 @@ function inspectorSection(e, label, entries, sub) {
 }
 
 function renderInspector() {
-  if (state.gradeSelected && gradeUI) {
-    const layer = grade.layer(state.gradeSelected);
+  // Only take the grade branch when the layer still exists: a stale id would
+  // otherwise blank the whole inspector for a scene chip.
+  const gradeLayer = state.gradeSelected ? grade.layer(state.gradeSelected) : null;
+  if (gradeLayer && gradeUI) {
+    const layer = gradeLayer;
     const nameEl = document.getElementById('insp-name');
     const metaEl = document.getElementById('insp-meta');
     const eyeEl = document.getElementById('insp-eyebrow');
