@@ -1,0 +1,30 @@
+{
+  "name": "hermes-immersion-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WebGL effect stack, browser studio and MCP server for building immersive pages: a shared flow field, bas-relief material, ink, type, video and a tagged 3D footer.",
+  "author": "Moddy",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ModdySwag/hermes-immersion-studio.git"
+  },
+  "homepage": "https://moddys.net/studio/",
+  "scripts": {
+    "check": "node plugin/registry-build.mjs --check",
+    "test": "node plugin/test-effects.mjs",
+    "studio": "node plugin/server.mjs --http 8898"
+  },
+  "keywords": [
+    "webgl",
+    "three",
+    "shader",
+    "effects",
+    "studio",
+    "mcp"
+  ],
+  "dependencies": {
+    "esbuild": "^0.25.5",
+    "three": "0.180.0"
+  }
+}

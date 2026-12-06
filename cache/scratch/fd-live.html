@@ -1,0 +1,707 @@
+<!doctype html>
+<!-- MODDYS front door — RACK · live 2026-10-30 · six units, one monitor, six finishes -->
+<!-- source of truth: moddys-landing/frontdoor-2026-10-30/v1-rack.html (publish copy, not a draft) -->
+<html lang="en" data-theme="black">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MODDYS — Everything here plays</title>
+<meta name="description" content="Eight machines and a world radio directory. 71,577 stations, 58,795 podcasts, no accounts.">
+<meta name="theme-color" id="meta-tc" content="#0B0C0E">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://moddys.net/">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" as="image" href="frontdoor/globe.webp">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MODDYS">
+<meta property="og:title" content="MODDYS — Everything here plays">
+<meta property="og:description" content="Eight machines built for the browser, and a world radio directory. No accounts, no installs.">
+<meta property="og:image" content="https://moddys.net/frontdoor/globe.webp">
+<meta property="og:url" content="https://moddys.net/">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "MODDYS",
+    "url": "https://moddys.net/",
+    "logo": "https://moddys.net/apple-touch-icon.png",
+    "sameAs": ["https://github.com/ModdySwag"],
+    "description": "Browser instruments and directories: World Radio & Podcasts, Resonance, Pattern Forge, Anvil, SynthHub, Comic Foundry."
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "MODDYS",
+    "url": "https://moddys.net/"
+  }
+]
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='5' fill='%23ffb454'/%3E%3C/svg%3E">
+<script>/* finish before first paint */
+(function(){try{var t=localStorage.getItem('moddys-theme')||'black';
+document.documentElement.dataset.theme=t;
+var c={black:'#0B0C0E',chrome:'#D9DDE1',valve:'#15100A',ice:'#070F14',oxblood:'#14090B',moss:'#0C110D',spray:'#120E18',paper:'#F4F1E8',blueprint:'#0A1626',observatory:'#0D0F1A',arcade:'#141B33'};
+var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',c[t]||'#0B0C0E');}catch(e){}})();
+</script>
+<style>
+@font-face{font-family:Archivo;src:url(fonts/archivo-var.woff2) format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Plex Mono";src:url(fonts/plex-mono-400.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Plex Mono";src:url(fonts/plex-mono-500.woff2) format('woff2');font-weight:500;font-style:normal;font-display:swap}
+
+/* ---------- finishes: surface, accent and texture per position ---------- */
+:root, :root[data-theme="black"]{
+  color-scheme:dark;
+  --bg:#0B0C0E; --panel:#131519; --panel2:#191C21; --line:#2A2F37; --line-soft:#1E2228;
+  --ink:#ECEBE6; --mut:#9AA0AA; --dim:#757C84;
+  --accent:#FFB454; --led:#7DFF9E;
+  --metal:linear-gradient(180deg,#1B1E24 0%,#15181D 42%,#101317 100%);
+  --brushed:repeating-linear-gradient(90deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px);
+  --sheen:.10; --shadow:0 24px 60px rgba(0,0,0,.55);
+}
+:root[data-theme="chrome"]{
+  color-scheme:light;
+  --bg:#D9DDE1; --panel:#E9ECEF; --panel2:#F3F5F7; --line:#B2BAC3; --line-soft:#C8CFD6;
+  --ink:#14171B; --mut:#4E565F; --dim:#5A6068;
+  --accent:#0B6774; --led:#1B8F5A;
+  --metal:linear-gradient(180deg,#FBFCFD 0%,#EDF0F3 46%,#DDE2E7 100%);
+  --brushed:repeating-linear-gradient(90deg,rgba(0,0,0,.018) 0 1px,transparent 1px 3px);
+  --sheen:.06; --shadow:0 22px 44px rgba(20,30,40,.18);
+}
+:root[data-theme="valve"]{
+  color-scheme:dark;
+  --bg:#15100A; --panel:#1F1810; --panel2:#271E15; --line:#3E3123; --line-soft:#2C2318;
+  --ink:#F3E7D3; --mut:#C4B096; --dim:#8E7C63;
+  --accent:#FF9F43; --led:#FFD166;
+  --metal:linear-gradient(180deg,#2A2118 0%,#211A12 44%,#19130C 100%);
+  --brushed:repeating-linear-gradient(90deg,rgba(255,214,150,.03) 0 1px,transparent 1px 3px);
+  --sheen:.12; --shadow:0 24px 60px rgba(0,0,0,.6);
+}
+:root[data-theme="ice"]{
+  color-scheme:dark;
+  --bg:#070F14; --panel:#0C1922; --panel2:#11222C; --line:#1D3442; --line-soft:#142834;
+  --ink:#E7F4FB; --mut:#9DBECD; --dim:#6E93A3;
+  --accent:#5FD0FF; --led:#6EFFC0;
+  --metal:linear-gradient(180deg,#112430 0%,#0D1E28 44%,#09161E 100%);
+  --brushed:repeating-linear-gradient(90deg,rgba(160,230,255,.03) 0 1px,transparent 1px 3px);
+  --sheen:.11; --shadow:0 24px 60px rgba(0,0,0,.6);
+}
+:root[data-theme="oxblood"]{
+  color-scheme:dark;
+  --bg:#14090B; --panel:#1E0E11; --panel2:#271317; --line:#40202A; --line-soft:#2D161C;
+  --ink:#F6E9E4; --mut:#CBA9A4; --dim:#98736F;
+  --accent:#F0C987; --led:#FF8F6B;
+  --metal:linear-gradient(180deg,#2A1519 0%,#211014 44%,#180A0D 100%);
+  --brushed:repeating-linear-gradient(90deg,rgba(255,180,160,.03) 0 1px,transparent 1px 3px);
+  --sheen:.11; --shadow:0 24px 60px rgba(0,0,0,.6);
+}
+:root[data-theme="moss"]{
+  color-scheme:dark;
+  --bg:#0C110D; --panel:#151D16; --panel2:#1B251C; --line:#2C3A2E; --line-soft:#202B21;
+  --ink:#EAF3EA; --mut:#A7BCA8; --dim:#7A8F7B;
+  --accent:#B6FF9A; --led:#B6FF9A;
+  --metal:linear-gradient(180deg,#1D281E 0%,#172118 44%,#111A12 100%);
+  --brushed:repeating-linear-gradient(90deg,rgba(200,255,190,.025) 0 1px,transparent 1px 3px);
+  --sheen:.09; --shadow:0 24px 60px rgba(0,0,0,.55);
+}
+
+:root[data-theme="spray"]{
+  color-scheme:dark;
+  --bg:#120E18; --panel:#1B1424; --panel2:#241A30; --line:#4A2B5C; --line-soft:#2E2038;
+  --ink:#FFF3E9; --mut:#D9C3E4; --dim:#A98FBB;
+  --accent:#FF2E93; --accent-ink:#120E18; --led:#22E3FF;
+  --metal:linear-gradient(180deg,#241A30 0%,#1B1424 44%,#120E18 100%);
+  --brushed:repeating-linear-gradient(90deg,rgba(255,46,147,.03) 0 1px,transparent 1px 3px);
+  --sheen:.12; --shadow:0 24px 60px rgba(0,0,0,.62);
+}
+
+/* ---- SPRAY: the personal position. A 1980s wall, faded behind the page ----
+   Every layer is the wall, never the content: sprays sit at 0.12-0.28 alpha,
+   the brick and halftone at a hair, and the whole thing is screened under the
+   page so nothing it does can lower the text contrast underneath. */
+html[data-theme="spray"] body::after{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;mix-blend-mode:screen;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='60'><g stroke='%23ffffff' stroke-opacity='0.045' stroke-width='1' fill='none'><path d='M0 30h120M0 60h120M30 0v30M90 0v30M0 30v30M60 30v30'/></g></svg>"),
+    radial-gradient(38% 30% at 12% 8%, rgba(255,46,147,.30), transparent 70%),
+    radial-gradient(34% 28% at 88% 14%, rgba(34,227,255,.24), transparent 72%),
+    radial-gradient(30% 26% at 74% 86%, rgba(255,233,74,.18), transparent 76%),
+    radial-gradient(26% 22% at 20% 88%, rgba(255,122,24,.18), transparent 78%),
+    conic-gradient(from 205deg at 78% 32%, rgba(255,46,147,.18) 0 7deg, transparent 7deg 22deg,
+      rgba(255,233,74,.14) 22deg 28deg, transparent 28deg 46deg,
+      rgba(34,227,255,.14) 46deg 51deg, transparent 51deg 70deg);
+}
+/* the wall itself: bricks, tag, boombox, splats - faded, fixed, behind the page */
+html[data-theme="spray"] body::after{
+  background:url("/frontdoor/spray-wall.svg") center/cover no-repeat;
+  opacity:.55; mix-blend-mode:normal;
+  -webkit-mask-image:radial-gradient(115% 88% at 50% 42%, transparent 0 36%, rgba(0,0,0,.5) 60%, #000 86%);
+  mask-image:radial-gradient(115% 88% at 50% 42%, transparent 0 36%, rgba(0,0,0,.5) 60%, #000 86%);
+}
+html[data-theme="spray"] body::before{opacity:.30}
+html[data-theme="spray"] h1{text-shadow:3px 3px 0 rgba(34,227,255,.5),7px 7px 0 rgba(0,0,0,.35)}
+html[data-theme="spray"] .brand i{box-shadow:0 0 0 3px rgba(255,46,147,.25),0 0 14px rgba(255,46,147,.8)}
+html[data-theme="spray"] .dl{box-shadow:4px 4px 0 rgba(34,227,255,.55),inset 0 -2px 0 rgba(0,0,0,.18)}
+html[data-theme="spray"] .open{box-shadow:4px 4px 0 rgba(34,227,255,.5),inset 0 -2px 0 rgba(0,0,0,.2)}
+html[data-theme="spray"] .monitor{box-shadow:0 0 0 1px rgba(255,46,147,.45),0 0 42px rgba(255,46,147,.16),var(--shadow)}
+html[data-theme="spray"] .unit[aria-current="true"]{box-shadow:inset 3px 0 0 var(--led)}
+html[data-theme="spray"] .plate b{color:#22E3FF}
+:root[data-theme="paper"]{
+  color-scheme:light;
+  --bg:#F4F1E8; --panel:#EDE9DD; --panel2:#E3DED0; --line:#C9C2B0; --line-soft:#D8D2C2;
+  --ink:#1C2620; --mut:#4C5C53; --dim:#66746B;
+  --accent:#B5482A; --accent-ink:#FFFFFF; --led:#2F7D57;
+  --metal:linear-gradient(180deg,#FBF8F0 0%,#F1EDE2 46%,#E5E0D2 100%);
+  --brushed:repeating-linear-gradient(90deg,rgba(0,0,0,.02) 0 1px,transparent 1px 3px);
+  --sheen:.05; --shadow:0 20px 44px rgba(40,34,20,.16);
+}
+:root[data-theme="blueprint"]{
+  color-scheme:dark;
+  --bg:#0A1626; --panel:#102036; --panel2:#162A44; --line:#24405C; --line-soft:#1A3048;
+  --ink:#E6F1F8; --mut:#A3C1D2; --dim:#7FA0B2;
+  --accent:#7FD6FF; --accent-ink:#0B0B0C; --led:#7FD6FF;
+  --metal:linear-gradient(180deg,#162A44 0%,#102036 44%,#091422 100%);
+  --brushed:repeating-linear-gradient(90deg,rgba(160,220,255,.028) 0 1px,transparent 1px 3px);
+  --sheen:.11; --shadow:0 24px 60px rgba(0,0,0,.62);
+}
+:root[data-theme="observatory"]{
+  color-scheme:dark;
+  --bg:#0D0F1A; --panel:#141827; --panel2:#1B2033; --line:#2C3252; --line-soft:#20253A;
+  --ink:#EDEBF5; --mut:#B3B0C4; --dim:#8A879C;
+  --accent:#FFE6A7; --accent-ink:#0B0B0C; --led:#FFE6A7;
+  --metal:linear-gradient(180deg,#1B2033 0%,#141827 44%,#0A0C14 100%);
+  --brushed:repeating-linear-gradient(90deg,rgba(255,240,200,.022) 0 1px,transparent 1px 3px);
+  --sheen:.09; --shadow:0 26px 62px rgba(0,0,0,.62);
+}
+:root[data-theme="arcade"]{
+  color-scheme:dark;
+  --bg:#141B33; --panel:#1B2340; --panel2:#232C4F; --line:#33406B; --line-soft:#26304F;
+  --ink:#EAF0FF; --mut:#A9B4D0; --dim:#7E89A8;
+  --accent:#FFD23F; --accent-ink:#0B0B0C; --led:#FFD23F;
+  --metal:linear-gradient(180deg,#232C4F 0%,#1B2340 44%,#10162B 100%);
+  --brushed:repeating-linear-gradient(90deg,rgba(200,220,255,.03) 0 1px,transparent 1px 3px);
+  --sheen:.12; --shadow:0 24px 60px rgba(0,0,0,.6);
+}
+
+/* ---------- base ---------- */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,'Segoe UI',system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.055'/%3E%3C/svg%3E")}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.wrap{position:relative;z-index:1;max-width:1360px;margin:0 auto;padding:0 clamp(16px,3vw,36px)}
+.mono{font-family:"Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+
+/* ---------- bar ---------- */
+.bar{position:sticky;top:0;z-index:40;height:56px;display:flex;align-items:center;gap:20px;
+  padding:0 clamp(16px,3vw,36px);border-bottom:1px solid var(--line);
+  background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px)}
+.brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;font-weight:900;font-size:13px;
+  letter-spacing:.22em;text-transform:uppercase;white-space:nowrap}
+.brand i{width:7px;height:7px;border-radius:50%;background:var(--led);box-shadow:0 0 0 3px color-mix(in srgb,var(--led) 16%,transparent),0 0 12px color-mix(in srgb,var(--led) 55%,transparent)}
+.bar nav{display:flex;gap:clamp(10px,1.5vw,20px);flex-wrap:wrap}
+.bar nav a{font:400 10.5px/1 "Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;
+  text-decoration:none;color:var(--mut);padding:6px 0;border-bottom:1px solid transparent}
+.bar nav a:hover{color:var(--ink);border-bottom-color:var(--accent)}
+/* the one loud link in the bar: the app builds */
+.dl{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:0 13px;margin-left:auto;
+  text-decoration:none;background:var(--accent);color:var(--bg);border:1px solid var(--accent);border-radius:2px;
+  font:500 9.5px/1 "Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;
+  box-shadow:inset 0 -2px 0 rgba(0,0,0,.18);transition:filter .12s,transform .12s}
+.dl:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.dl i{font-style:normal;font-size:11px;line-height:1}
+.finish{display:flex;align-items:center;gap:6px;padding-left:16px;border-left:1px solid var(--line);margin-left:12px}
+.finish .lab{font:400 9.5px/1 "Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-right:2px}
+.finish button{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 9px;
+  border:1px solid var(--line);border-radius:2px;background:var(--panel);color:var(--mut);
+  font:400 9.5px/1 "Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.finish button:hover{color:var(--ink);border-color:var(--accent)}
+.finish button[aria-pressed="true"]{border-color:var(--accent);color:var(--ink);background:var(--panel2)}
+.finish .sw{width:8px;height:8px;border-radius:1px;display:block}
+.finish button[data-finish="black"] .sw{background:#0B0C0E;box-shadow:inset 0 0 0 1px #454b55}
+.finish button[data-finish="chrome"] .sw{background:#D9DDE1;box-shadow:inset 0 0 0 1px #fff}
+.finish button[data-finish="valve"] .sw{background:#3A2A18;box-shadow:inset 0 0 0 1px #6b5233}
+.finish button[data-finish="ice"] .sw{background:#0C2C3C;box-shadow:inset 0 0 0 1px #3b7f99}
+.finish button[data-finish="oxblood"] .sw{background:#3A141B;box-shadow:inset 0 0 0 1px #7a3a44}
+.finish button[data-finish="moss"] .sw{background:#1E3320;box-shadow:inset 0 0 0 1px #4d7a52}
+.finish-mobile{display:none}
+.finish-mobile select{min-height:36px;padding:0 10px;border:1px solid var(--line);border-radius:2px;
+  background:var(--panel);color:var(--ink);font:400 9.5px/1 "Plex Mono",monospace;letter-spacing:.14em;
+  text-transform:uppercase}
+
+/* ---------- the theme picker: eleven positions behind one popover ---------- */
+.finish{position:relative}
+.finish summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:32px;
+  padding:0 10px;border:1px solid var(--line);border-radius:2px;background:var(--panel);color:var(--ink);
+  font:400 9.5px/1 "Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase}
+.finish summary::-webkit-details-marker{display:none}
+.finish summary:hover{border-color:var(--accent)}
+.finish summary .sw{width:9px;height:9px;border-radius:1px;display:block;box-shadow:inset 0 0 0 1px rgba(128,128,128,.45)}
+.finish-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;display:grid;grid-template-columns:1fr 1fr;
+  gap:2px;min-width:252px;padding:6px;background:var(--panel);border:1px solid var(--line);
+  box-shadow:0 18px 44px rgba(0,0,0,.45)}
+.finish-menu button{display:flex;align-items:center;gap:8px;min-height:34px;padding:0 8px;border:1px solid transparent;
+  background:none;color:var(--mut);font:400 9.5px/1 "Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  cursor:pointer;text-align:left}
+.finish-menu button:hover{background:var(--panel2);color:var(--ink)}
+.finish-menu button[aria-pressed="true"]{border-color:var(--accent);color:var(--ink)}
+.finish-menu .sw{width:9px;height:9px;border-radius:1px;display:block;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)}
+
+/* ---------- mast ---------- */
+.mast{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(24px,4vw,64px);
+  align-items:end;padding:clamp(28px,5vh,52px) 0 clamp(18px,2.6vh,28px)}
+.kicker{display:flex;align-items:center;gap:9px;margin:0 0 14px;font:400 10px/1 "Plex Mono",monospace;
+  letter-spacing:.22em;text-transform:uppercase;color:var(--mut)}
+.kicker::before{content:"";width:22px;height:1px;background:var(--accent)}
+h1{margin:0;font-size:clamp(2.7rem,5vw,4.7rem);line-height:.86;font-weight:900;letter-spacing:-.035em;
+  text-transform:uppercase;text-wrap:balance;max-width:12ch}
+h1 em{font-style:normal;color:var(--accent)}
+.sub{margin:0 0 22px;max-width:44ch;font-size:clamp(.95rem,1.1vw,1.05rem);line-height:1.55;color:var(--mut)}
+.sub strong{color:var(--ink);font-weight:600}
+.figs{display:flex;gap:0;margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.figs div{flex:1;padding:11px 12px 0 0;min-width:0}
+.figs div + div{border-left:1px solid var(--line-soft);padding-left:12px}
+.figs dt{font:400 9px/1 "Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:7px}
+.figs dd{margin:0;font:500 clamp(1.15rem,1.9vw,1.55rem)/1 "Plex Mono",monospace;letter-spacing:-.03em}
+.mast-right{padding-bottom:2px}
+
+/* ---------- rack stage ---------- */
+.stage{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(18px,2.6vw,34px);
+  align-items:start;padding-bottom:clamp(32px,5vh,60px)}
+.rackcol{min-width:0;display:flex;flex-direction:column}
+.rack{border:1px solid var(--line);border-radius:3px;background:var(--metal);box-shadow:var(--shadow);
+  position:relative;overflow:hidden}
+.rack::before{content:"";position:absolute;inset:0;background:var(--brushed);pointer-events:none;opacity:.9}
+.rail{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 13px;
+  border-bottom:1px solid var(--line);font:400 9px/1 "Plex Mono",monospace;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--dim);background:rgba(0,0,0,.12)}
+.rail .screw{width:6px;height:6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.5),rgba(0,0,0,.55) 60%);
+  box-shadow:0 1px 1px rgba(0,0,0,.4)}
+.rail .grp{display:flex;align-items:center;gap:8px}
+.units{list-style:none;margin:0;padding:0}
+.unit{position:relative;display:grid;grid-template-columns:34px minmax(0,1fr) 96px 14px;align-items:center;gap:10px;
+  padding:7px 13px;min-height:clamp(48px,5.6vh,58px);text-decoration:none;color:var(--mut);
+  border-bottom:1px solid var(--line-soft);transition:background .16s ease,color .16s ease}
+.unit:last-child{border-bottom:0}
+.unit::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--accent);opacity:0;transition:opacity .16s}
+.unit:hover,.unit[aria-current="true"]{background:color-mix(in srgb,var(--accent) 7%,transparent);color:var(--ink)}
+.unit:hover::before,.unit[aria-current="true"]::before{opacity:1}
+.unit .no{font:400 10px/1 "Plex Mono",monospace;letter-spacing:.08em;color:var(--dim)}
+.unit .nm{font-weight:700;font-size:clamp(.95rem,1.35vw,1.12rem);letter-spacing:-.01em;line-height:1.1;
+  display:flex;flex-direction:column;gap:4px;min-width:0}
+.unit .nm small{font:400 9px/1 "Plex Mono",monospace;letter-spacing:.17em;text-transform:uppercase;color:var(--dim);font-weight:400}
+.unit .nm .newrel{color:var(--led);font-weight:700;letter-spacing:.14em;white-space:nowrap}
+.unit .arrow{font:400 12px/1 "Plex Mono",monospace;color:var(--dim);transition:transform .16s,color .16s}
+.unit:hover .arrow,.unit[aria-current="true"] .arrow{color:var(--accent);transform:translateX(2px)}
+.unit .led{width:6px;height:6px;border-radius:50%;background:var(--line);justify-self:end;transition:.2s}
+.unit[aria-current="true"] .led{background:var(--led);box-shadow:0 0 9px color-mix(in srgb,var(--led) 70%,transparent)}
+.rack-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 13px;
+  border-top:1px solid var(--line);font:400 9px/1 "Plex Mono",monospace;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--dim);background:rgba(0,0,0,.12)}
+
+/* monitor */
+.monitor{border:1px solid var(--line);border-radius:3px;background:var(--metal);box-shadow:var(--shadow);
+  padding:12px;position:relative}
+.monitor::before{content:"";position:absolute;inset:0;background:var(--brushed);pointer-events:none;border-radius:3px}
+.screen{position:relative;aspect-ratio:16/10;background:#05070a;overflow:hidden;border:1px solid #000;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),inset 0 0 60px rgba(0,0,0,.8)}
+.screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;
+  transition:opacity .2s cubic-bezier(.2,.7,.2,1);filter:saturate(.94);will-change:opacity}
+.screen img.on{opacity:1}
+.screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;
+  transition:opacity .25s cubic-bezier(.2,.7,.2,1);z-index:3;pointer-events:none;background:#05070a}
+.screen video.on{opacity:1}
+.screen .glass{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(112deg,rgba(255,255,255,var(--sheen)) 0%,transparent 38%,transparent 62%,rgba(0,0,0,.22) 100%)}
+.screen .scan{position:absolute;left:0;right:0;height:28%;top:-30%;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(255,255,255,.045),transparent);animation:scan 9s linear infinite}
+@keyframes scan{to{top:110%}}
+.screen .plate{position:absolute;top:10px;left:10px;display:flex;align-items:center;gap:7px;
+  padding:5px 8px;background:rgba(6,8,11,.78);border:1px solid rgba(255,255,255,.14);
+  font:400 9px/1 "Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:#F2F0EA;
+  backdrop-filter:blur(4px)}
+.screen .plate b{color:#FFB454;font-weight:500}
+.screen .tag{position:absolute;right:10px;bottom:10px;padding:4px 7px;background:rgba(6,8,11,.78);
+  border:1px solid rgba(255,255,255,.12);font:400 9px/1 "Plex Mono",monospace;letter-spacing:.14em;
+  text-transform:uppercase;color:#CFCCC4}
+.caption{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 2px 2px}
+.caption h2{margin:0 0 5px;font-size:clamp(1.1rem,1.7vw,1.38rem);font-weight:800;letter-spacing:-.015em}
+.caption p{margin:0;color:var(--mut);font-size:13.5px;line-height:1.45;max-width:52ch}
+.open{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;text-decoration:none;
+  border:1px solid var(--accent);border-radius:2px;color:var(--bg);background:var(--accent);
+  font:500 10px/1 "Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;
+  box-shadow:inset 0 -2px 0 rgba(0,0,0,.22);transition:transform .12s,filter .12s}
+.open:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.open span{font-size:12px}
+
+/* ---------- downloads panel under the rack ---------- */
+.offline{margin-top:clamp(16px,2.2vw,22px);border:1px solid var(--line);border-radius:3px;
+  background:var(--panel);overflow:hidden}
+.offline .off-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 13px;
+  border-bottom:1px solid var(--line-soft);font:400 9px/1 "Plex Mono",monospace;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--dim)}
+.off-head a{color:var(--mut);text-decoration:none;padding-bottom:2px;border-bottom:1px solid var(--accent);
+  letter-spacing:.16em}
+.off-head a:hover{color:var(--ink)}
+.offline a{display:grid;grid-template-columns:74px minmax(0,1fr) 14px;gap:10px;align-items:center;
+  padding:10px 13px;text-decoration:none;color:var(--mut);border-bottom:1px solid var(--line-soft);
+  font:400 11px/1.3 "Plex Mono",monospace;letter-spacing:.02em}
+.offline a:last-child{border-bottom:0}
+.offline a:hover{background:var(--panel2);color:var(--ink)}
+.offline a .p{font-family:Archivo,sans-serif;font-weight:700;font-size:12.5px;letter-spacing:0;color:var(--ink)}
+.offline a .arrow{color:var(--dim);justify-self:end}
+.offline a:hover .arrow{color:var(--accent)}
+
+/* ---------- foot ---------- */
+footer{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding:0 0 46px;
+  font:400 10px/1.5 "Plex Mono",monospace;letter-spacing:.06em;color:var(--dim)}
+footer .r{flex:1}
+footer a{color:var(--dim);text-decoration:none}
+footer a:hover{color:var(--ink)}
+.mobile-note{display:none}
+
+/* ---------- smaller screens ---------- */
+@media(max-width:1120px){
+  .finish .lab{display:none}
+  .finish button span.n{display:none}
+  .finish button{padding:0 8px}
+}
+@media(max-width:940px){
+  .mast{grid-template-columns:1fr;gap:0;padding-top:34px}
+  h1{max-width:none}
+  .stage{grid-template-columns:1fr}
+  .monitor{order:-1}
+  .caption{padding-bottom:6px}
+}
+@media(max-width:720px){
+  .bar{height:auto;flex-wrap:wrap;gap:8px 16px;padding:10px 16px}
+  .bar nav{order:3;width:100%;gap:16px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px;scrollbar-width:none}
+  .bar nav::-webkit-scrollbar{display:none}
+  .finish{margin-left:0;border:0;padding-left:0}
+  .finish button{min-height:36px}
+  .finish button span.n{display:inline}
+  .mast{padding:26px 0 20px}
+  .unit{grid-template-columns:26px minmax(0,1fr) 70px 10px;gap:8px;min-height:60px}
+  .unit .nm small{font-size:8px}
+  .open{min-height:46px}
+  .screen .tag{display:none}
+}
+@media(max-width:460px){
+  .finish .lab,.finish button span.n{display:none}
+  .finish button{padding:0 6px}
+  .caption{grid-template-columns:1fr}
+  .figs div + div{padding-left:10px}
+  .figs dd{font-size:1rem}
+}
+@media(max-width:430px){
+  .finish{margin-left:auto;border:0;padding-left:0}
+  .finish summary{padding:0 8px}
+  .finish-menu{min-width:min(232px,calc(100vw - 20px));right:0}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .screen .scan{display:none}
+}
+</style>
+<link rel="stylesheet" href="/site-chrome.css?v=3">
+<script src="/site-chrome.js?v=5" defer></script>
+</head>
+<body>
+
+<div class="bar">
+  <a class="brand" href="/"><i aria-hidden="true"></i>MODDYS</a>
+  <nav aria-label="Machines">
+    <a href="https://moddys.net/radio.html">Radio</a>
+    <a href="https://moddys.net/resonance/">Resonance</a>
+    <a href="https://moddys.net/forge/">Forge</a>
+    <a href="https://moddys.net/anvil/">Anvil</a>
+    <a href="https://moddys.net/synthhub/">SynthHub</a>
+    <a href="https://moddys.net/comicfoundry/">Comics</a>
+    <a href="https://moddys.net/studio/">Studio</a>
+    <a href="https://moddys.net/ssh-it/">SSH-it</a>
+  </nav>
+  <a class="dl" href="https://moddys.net/moddys-downloads.html">Downloads <i aria-hidden="true">↓</i></a>
+  <details class="finish" id="finishPick">
+    <summary aria-label="Theme"><i class="sw" id="finishSw" aria-hidden="true"></i><span id="finishName">Black</span></summary>
+    <div class="finish-menu" role="group" aria-label="Theme">
+      <button type="button" data-finish="black" aria-pressed="true"><i class="sw" aria-hidden="true"></i>Black</button>
+      <button type="button" data-finish="chrome" aria-pressed="false"><i class="sw" aria-hidden="true"></i>Chrome</button>
+      <button type="button" data-finish="valve" aria-pressed="false"><i class="sw" aria-hidden="true"></i>Valve</button>
+      <button type="button" data-finish="ice" aria-pressed="false"><i class="sw" aria-hidden="true"></i>Ice</button>
+      <button type="button" data-finish="oxblood" aria-pressed="false"><i class="sw" aria-hidden="true"></i>Oxblood</button>
+      <button type="button" data-finish="moss" aria-pressed="false"><i class="sw" aria-hidden="true"></i>Moss</button>
+      <button type="button" data-finish="spray" aria-pressed="false"><i class="sw" style="background:#FF2E93;box-shadow:inset 0 0 0 1px #22E3FF" aria-hidden="true"></i>Spray</button>
+      <button type="button" data-finish="paper" aria-pressed="false"><i class="sw" style="background:#F4F1E8;box-shadow:inset 0 0 0 1px #b9b2a0" aria-hidden="true"></i>Paper</button>
+      <button type="button" data-finish="blueprint" aria-pressed="false"><i class="sw" style="background:#0A1626;box-shadow:inset 0 0 0 1px #2f5878" aria-hidden="true"></i>Blueprint</button>
+      <button type="button" data-finish="observatory" aria-pressed="false"><i class="sw" style="background:#0D0F1A;box-shadow:inset 0 0 0 1px #3b4166" aria-hidden="true"></i>Observatory</button>
+      <button type="button" data-finish="arcade" aria-pressed="false"><i class="sw" style="background:#141B33;box-shadow:inset 0 0 0 1px #445282" aria-hidden="true"></i>Arcade</button>
+    </div>
+  </details>
+</div>
+
+<main class="wrap">
+  <section class="mast" aria-labelledby="h">
+    <div class="mast-left">
+      <p class="kicker">Instruments &amp; directories</p>
+      <h1 id="h">Everything<br>here <em>plays</em>.</h1>
+    </div>
+    <div class="mast-right">
+      <p class="sub">Eight machines built for the browser, and a radio directory that reaches <strong>every country on the map</strong>. No accounts. No installs.</p>
+      <dl class="figs mono">
+        <div><dt>Stations</dt><dd>71,577</dd></div>
+        <div><dt>Podcasts</dt><dd>58,795</dd></div>
+        <div><dt>Countries</dt><dd>226</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="stage" aria-label="The rack">
+    <div class="rackcol">
+    <div class="rack">
+      <div class="rail"><span class="grp"><i class="screw" aria-hidden="true"></i>RACK / 8 UNITS</span><span>MODDYS</span><i class="screw" aria-hidden="true"></i></div>
+      <ul class="units" id="units">
+        <li><a class="unit" href="https://moddys.net/radio.html" data-shot="frontdoor/globe.webp" aria-current="true"
+               data-name="World Radio &amp; Podcasts" data-line="71,577 stations across 226 countries, plus 58,795 podcasts — search it, fly the globe, listen." data-tag="DIRECTORY">
+          <span class="no">01</span>
+          <span class="nm">World Radio &amp; Podcasts<small>Directory</small></span>
+          <span class="led" aria-hidden="true"></span>
+          <span class="arrow">→</span>
+        </a></li>
+        <li><a class="unit" href="https://moddys.net/resonance/" data-shot="frontdoor/resonance.webp"
+               data-name="Resonance Studio" data-line="Binaural beats, isochronic pulses and noise banks. 124 sessions, from gamma focus to deep sleep." data-tag="STUDIO">
+          <span class="no">02</span>
+          <span class="nm">Resonance Studio<small>Studio</small></span>
+          <span class="led" aria-hidden="true"></span>
+          <span class="arrow">→</span>
+        </a></li>
+        <li><a class="unit" href="https://moddys.net/forge/" data-shot="frontdoor/forge.webp"
+               data-name="Pattern Forge" data-line="A Strudel workstation: tracks, step sequencer, presets and live code in one window." data-tag="SEQUENCER">
+          <span class="no">03</span>
+          <span class="nm">Pattern Forge<small>Sequencer</small></span>
+          <span class="led" aria-hidden="true"></span>
+          <span class="arrow">→</span>
+        </a></li>
+        <li><a class="unit" href="https://moddys.net/anvil/" data-shot="frontdoor/anvil.webp"
+               data-name="Anvil" data-line="VA and FM engines, drums, sampler and sequencer — the Foundry's own synthesizer." data-tag="SYNTHESIZER">
+          <span class="no">04</span>
+          <span class="nm">Anvil<small>Synthesizer</small></span>
+          <span class="led" aria-hidden="true"></span>
+          <span class="arrow">→</span>
+        </a></li>
+        <li><a class="unit" href="https://moddys.net/synthhub/" data-shot="frontdoor/synthhub.webp"
+               data-name="SynthHub" data-line="71 Behringer synthesizers, found over WebUSB and played over WebMIDI. No drivers." data-tag="HARDWARE">
+          <span class="no">05</span>
+          <span class="nm">SynthHub<small>Hardware</small></span>
+          <span class="led" aria-hidden="true"></span>
+          <span class="arrow">→</span>
+        </a></li>
+        <li><a class="unit" href="https://moddys.net/comicfoundry/" data-shot="frontdoor/comic.webp"
+               data-name="Comic Foundry" data-line="Feed it a novel. It builds the story bible, the script, the panel plan and the pages." data-tag="PRESS">
+          <span class="no">06</span>
+          <span class="nm">Comic Foundry<small>Press</small></span>
+          <span class="led" aria-hidden="true"></span>
+          <span class="arrow">→</span>
+        </a></li>
+        <li><a class="unit" href="https://moddys.net/studio/" data-shot="frontdoor/studio.webp"
+               data-name="Immersion Studio" data-line="A live effect stack for pages — pick a look, tune it, build the project. Five worked surfaces to walk through." data-tag="DESIGN">
+          <span class="no">07</span>
+          <span class="nm">Immersion Studio<small>Web design</small></span>
+          <span class="led" aria-hidden="true"></span>
+          <span class="arrow">→</span>
+        </a></li>
+        <li><a class="unit" href="https://moddys.net/ssh-it/" data-shot="frontdoor/ssh-it.webp"
+               data-name="SSH-it" data-line="A native Windows SSH workspace on the real OpenSSH client: command blocks, a signed evidence chain, jump keys, tmux control mode." data-tag="TOOL"
+               data-cta="Download SSH-it">
+          <span class="no">08</span>
+          <span class="nm">SSH-it<small>Tool · <span class="newrel">new release</span></small></span>
+          <span class="led" aria-hidden="true"></span>
+          <span class="arrow">→</span>
+        </a></li>
+      </ul>
+      <div class="rack-foot"><span>IN / OUT</span><span>NO ACCOUNTS</span></div>
+    </div>
+
+    <div class="offline" aria-label="Downloads">
+      <div class="off-head"><span>Off the browser</span><a href="https://moddys.net/moddys-downloads.html">All builds <i aria-hidden="true">→</i></a></div>
+      <a href="https://moddys.net/moddys-downloads.html"><span class="p">Windows</span><span>Resonance · Forge · Anvil</span><span class="arrow" aria-hidden="true">→</span></a>
+      <a href="https://moddys.net/moddys-downloads.html"><span class="p">Android</span><span>Radio · Resonance</span><span class="arrow" aria-hidden="true">→</span></a>
+      <a href="https://moddys.net/moddys-downloads.html"><span class="p">iOS</span><span>Radio · podcasts</span><span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+    </div>
+
+    <div class="monitor" aria-live="polite">
+      <div class="screen" id="screen">
+        <img class="on" id="shot-a" src="frontdoor/globe.webp" alt="" width="1600" height="1000" fetchpriority="high" decoding="async">
+        <img id="shot-b" src="frontdoor/globe.webp" alt="" width="1600" height="1000" fetchpriority="low" decoding="async">
+        <video id="shot-v" muted playsinline loop preload="none" aria-hidden="true"></video>
+        <span class="glass" aria-hidden="true"></span>
+        <span class="scan" aria-hidden="true"></span>
+        <span class="plate"><b>01</b><span id="plate-name">WORLD RADIO &amp; PODCASTS</span></span>
+        <span class="tag" id="plate-tag">DIRECTORY</span>
+      </div>
+      <div class="caption">
+        <div>
+          <h2 id="cap-name">World Radio &amp; Podcasts</h2>
+          <p id="cap-line">71,577 stations across 226 countries, plus 58,795 podcasts — search it, fly the globe, listen.</p>
+        </div>
+        <a class="open" id="cap-open" href="https://moddys.net/radio.html">Open <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>© 2026 MODDYS</span>
+    <span>NO ACCOUNTS · NO TRACKING · NO THIRD-PARTY REQUESTS</span>
+    <span class="r"></span>
+    <a href="https://moddys.net/radio.html">radio</a>
+    <a href="https://moddys.net/moddys-downloads.html">downloads</a>
+    <a href="https://github.com/ModdySwag">github</a>
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---- finish switch ---- */
+  var COLORS={black:'#0B0C0E',chrome:'#D9DDE1',valve:'#15100A',ice:'#070F14',oxblood:'#14090B',moss:'#0C110D',
+              spray:'#120E18',paper:'#F4F1E8',blueprint:'#0A1626',observatory:'#0D0F1A',arcade:'#141B33'};
+  var NAMES={black:'Black',chrome:'Chrome',valve:'Valve',ice:'Ice',oxblood:'Oxblood',moss:'Moss',
+             spray:'Spray',paper:'Paper',blueprint:'Blueprint',observatory:'Observatory',arcade:'Arcade'};
+  var picks=[].slice.call(document.querySelectorAll('.finish button'));
+  var fName=document.getElementById('finishName'), fSw=document.getElementById('finishSw'),
+      fPick=document.getElementById('finishPick');
+  function setFinish(t){
+    if(!COLORS[t]) t='black';
+    document.documentElement.dataset.theme=t;
+    var mt=document.getElementById('meta-tc'); if(mt) mt.setAttribute('content',COLORS[t]);
+    picks.forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.finish===t)); });
+    if(fName) fName.textContent=NAMES[t]||'Black';
+    if(fSw) fSw.style.background=COLORS[t];
+    try{ localStorage.setItem('moddys-theme',t); }catch(e){}
+  }
+  picks.forEach(function(b){ b.addEventListener('click', function(){
+    setFinish(b.dataset.finish);
+    if(fPick) fPick.removeAttribute('open');
+  }); });
+  /* the strip's picker can change the position too: keep this chip honest when it does */
+  if(window.MutationObserver) new MutationObserver(function(){
+    var t=document.documentElement.dataset.theme||'black';
+    picks.forEach(function(b){ b.setAttribute('aria-pressed',String(b.dataset.finish===t)); });
+    if(fName) fName.textContent=NAMES[t]||'Black';
+    if(fSw) fSw.style.background=COLORS[t];
+  }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  if(fPick) document.addEventListener('click', function(e){
+    if(!fPick.contains(e.target)) fPick.removeAttribute('open');
+  });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape' && fPick) fPick.removeAttribute('open'); });
+  setFinish(document.documentElement.dataset.theme||'black');
+
+  /* ---- rack monitor ---- */
+  var units=[].slice.call(document.querySelectorAll('.unit'));
+  var layers=[document.getElementById('shot-a'), document.getElementById('shot-b')];
+  var front=0;
+  var capName=document.getElementById('cap-name'), capLine=document.getElementById('cap-line');
+  var capOpen=document.getElementById('cap-open'), plateName=document.getElementById('plate-name'), plateTag=document.getElementById('plate-tag');
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var SHORT=['radio','resonance','forge','anvil','synthhub','comics','the studio','SSH-it'];
+  var decoded={}, held=[], token=0;
+
+  /* fetch and decode every still once; a hover then swaps paint-free, with no wait */
+  function warm(){
+    units.forEach(function(u){
+      var src=u.dataset.shot, img=new Image();
+      img.decoding='async';
+      img.src=src;
+      held.push(img);                       /* keep the reference: a dropped Image is collectable */
+      if(img.decode){ img.decode().then(function(){ decoded[src]=true; }).catch(function(){}); }
+      else { img.onload=function(){ decoded[src]=true; }; }
+    });
+  }
+  if(reduce){ warm(); }
+  else if('requestIdleCallback' in window){ requestIdleCallback(warm,{timeout:900}); }
+  else { setTimeout(warm,120); }
+
+  function show(u){
+    var src=u.dataset.shot, href=u.getAttribute('href');
+    var myToken=++token;                     /* invalidates any swap still in flight */
+    units.forEach(function(x){ x.setAttribute('aria-current', String(x===u)); });
+    capName.textContent=u.dataset.name;
+    capLine.textContent=u.dataset.line;
+    plateName.textContent=u.dataset.name.toUpperCase();
+    plateTag.textContent=u.dataset.tag;
+    capOpen.setAttribute('href',u.dataset.ctaHref || href);
+    var idx=units.indexOf(u), shortName=SHORT[idx] || String(u.dataset.name||'').toLowerCase();
+    /* a unit may name its own call to action (data-cta): SSH-it's says Download, the page it opens is the product page */
+    capOpen.innerHTML=(u.dataset.cta || ('Open '+shortName))+' <span aria-hidden="true">→</span>';
+    playLoop(u);
+    if(layers[front].getAttribute('src')===src){ return; }
+
+    var back=layers[1-front];
+    if(back.getAttribute('src')!==src){ back.src=src; }
+    function apply(){
+      if(myToken!==token){ return; }         /* a newer hover already won */
+      back.style.zIndex='2';                 /* the incoming frame fades in ON TOP */
+      layers[front].style.zIndex='1';
+      back.classList.add('on');
+      layers[front].classList.remove('on');
+      front=1-front;
+    }
+    if(reduce || decoded[src] || (back.complete && back.naturalWidth>0)){
+      decoded[src]=true;
+      apply();
+      return;
+    }
+    back.onload=function(){ decoded[src]=true; apply(); };
+    back.onerror=function(){ /* keep the frame that is already up */ };
+  }
+
+  /* ---- the moving preview ------------------------------------------------
+     A short muted loop laid over the still, only where a pointer can hover
+     and motion is allowed. The still underneath is already correct, so a
+     missing loop or a refused play costs nothing: the video only fades in
+     once it is actually running. */
+  var vid=document.getElementById('shot-v');
+  var LOOPS=['loop-radio','loop-resonance','loop-forge','loop-anvil','loop-synthhub','loop-comic','','loop-ssh-it'];
+  var motionOK = !reduce && window.matchMedia('(hover: hover)').matches &&
+                 !(navigator.connection && navigator.connection.saveData);
+  function loopFor(u){
+    var i=units.indexOf(u); if(i<0 || !u.dataset.shot) return null;
+    if(!LOOPS[i]) return null;                 /* a unit without a loop keeps its still */
+    return u.dataset.shot.replace(/[^\/]+$/, '') + LOOPS[i] + '.mp4';
+  }
+  function playLoop(u){
+    if(!vid || !motionOK) return;
+    var src=loopFor(u); if(!src){ stopLoop(); return; }   /* a unit without a loop must not leave the last clip up */
+    if(vid.getAttribute('src')!==src){ vid.setAttribute('src', src); }
+    var p=vid.play();
+    if(p && p.then){ p.then(function(){ vid.classList.add('on'); }).catch(function(){ vid.classList.remove('on'); }); }
+    else { vid.classList.add('on'); }
+  }
+  function stopLoop(){
+    if(!vid) return;
+    try{ vid.pause(); }catch(e){}
+    vid.classList.remove('on');
+  }
+  if(vid){ vid.addEventListener('error', function(){ vid.classList.remove('on'); }); }
+
+  units.forEach(function(u){
+    u.addEventListener('mouseenter', function(){ show(u); });
+    u.addEventListener('focus', function(){ show(u); });
+  });
+  var rack=document.getElementById('units');
+  if(rack){
+    rack.addEventListener('mouseleave', stopLoop);
+    rack.addEventListener('focusout', function(e){
+      if(!rack.contains(e.relatedTarget)) stopLoop();
+    });
+  }
+  show(units[0]);
+})();
+</script>
+</body>
+</html>

@@ -28,6 +28,8 @@ import { createLoader } from '../kit/src/ui/loader.js';
 import { createTitle } from '../kit/src/ui/title.js';
 import { createChapters } from '../kit/src/ui/chapters.js';
 import { initFinish } from '../kit/src/ui/finish.js';
+import { Grade } from '../kit/src/grade/grade.js';
+import { mountGrade } from './grade-ui.js';
 
 const API = 'http://127.0.0.1:8898';
 const canvas = document.getElementById('stage');
@@ -108,8 +110,13 @@ const state = {
   layers: {},
   params: {},
   selected: null,
+  gradeSelected: null,
   look: null,
 };
+// The grade chain is a page-wide treatment and lives outside the scene stack.
+const grade = new Grade(engine);
+engine.setGrade(grade);
+let gradeUI = null;
 let registry;
 let staticMode = false;
 // The studio API only exists on the author's machine. On a deployed copy the
@@ -295,6 +302,7 @@ function sceneState({ cards = true } = {}) {
     tokens: currentTokens(),
     pack: state.pack,
     page: pageFields(),
+    grade: grade.toJSON(),
   };
   // Dropped card sets are data URLs. Keep them in saves and autosaves while the
   // encoded size is sane; a link never carries them (URL limits), and a scene
@@ -356,6 +364,7 @@ async function applyScene(s, { quiet = false } = {}) {
   }
   state.selected = mounted.find((x) => x !== 'bloom-split') || null;
   state.look = null;
+  if (gradeUI) gradeUI.sync(s.grade);
   renderLooks();
   renderPalette();
   renderInspector();
@@ -808,6 +817,7 @@ const paramsEl = document.getElementById('params');
 /** Pick a layer for the inspector (the chip handler adds/removes; a probe or
  *  a future inspector link only needs to select). */
 function selectEffect(id) {
+  state.gradeSelected = null;
   state.selected = id;
   renderPalette();
   renderInspector();
@@ -974,6 +984,18 @@ function inspectorSection(e, label, entries, sub) {
 }
 
 function renderInspector() {
+  if (state.gradeSelected && gradeUI) {
+    const layer = grade.layer(state.gradeSelected);
+    const nameEl = document.getElementById('insp-name');
+    const metaEl = document.getElementById('insp-meta');
+    const eyeEl = document.getElementById('insp-eyebrow');
+    if (nameEl) nameEl.textContent = layer ? layer.spec.name : 'Grade';
+    if (metaEl) metaEl.textContent = layer ? layer.spec.group.toUpperCase() + ' · GRADE LAYER' : 'GRADE';
+    if (eyeEl) eyeEl.textContent = 'GRADE';
+    document.getElementById('params').innerHTML = '';
+    gradeUI.renderInspector(document.getElementById('params'));
+    return;
+  }
   const e = effects.find((x) => x.id === state.selected);
   const nameEl = document.getElementById('insp-name');
   const metaEl = document.getElementById('insp-meta');
@@ -1600,6 +1622,7 @@ document.getElementById('build').onclick = async () => {
       else toast('Chapters ignored — add Chapter numbers first');
     }
     if (document.getElementById('p-hud')?.checked) opts.hud = true;
+    if (grade.active) opts.grade = grade.toJSON();
     const out = await api('/compose', { effects: [...state.active], options: opts, target, title });
     if (out.error) return toast('build failed: ' + out.error.slice(0, 90));
     rememberBuild(out, name);
@@ -1819,6 +1842,7 @@ document.getElementById('scene-mcp').onclick = async () => {
   const chapters = pageSections('p-chapters');
   if (chapters.length && state.active.has('chapter-numbers')) args.chapters = chapters;
   if (document.getElementById('p-hud')?.checked) args.hud = true;
+  if (grade.active) args.grade = grade.toJSON();
   const text = JSON.stringify({ tool: 'deploy_build', arguments: args }, null, 2);
   try {
     await navigator.clipboard.writeText(text);
@@ -2005,6 +2029,10 @@ renderMode();
 syncBuildButtons();
 if (!staticMode) restoreLastBuild();
 initFinish();
+gradeUI = window.__gradeUI = mountGrade({
+  engine, grade, state, canvas, toast,
+  onChange: () => renderInspector(),
+});
 syncChrome();
 document.getElementById('pagetitle')?.addEventListener('input', syncChrome);
 document.getElementById('target')?.addEventListener('input', syncChrome);

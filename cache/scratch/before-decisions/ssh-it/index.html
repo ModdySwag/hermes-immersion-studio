@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="graphite">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSH-it — a native Windows SSH workspace</title>
+<meta name="description" content="SSH-it drives the real OpenSSH client under a ConPTY: command blocks, a signed evidence chain, jump chains with per-hop keys, tmux control mode, SFTP with mirror and resume, and an agent surface. Free, MIT, no account.">
+<link rel="canonical" href="https://moddys.net/ssh-it/">
+<meta name="theme-color" content="#0B0C0E">
+<script>/* position before first paint — same key and palette as the rest of the site */
+(function(){try{var t=localStorage.getItem('moddys-theme')||'graphite';if(t==='black'){t='graphite';localStorage.setItem('moddys-theme',t);}
+document.documentElement.dataset.theme=t;
+var c={graphite:'#0B0C0E',chrome:'#D9DDE1',valve:'#15100A',ice:'#070F14',oxblood:'#14090B',moss:'#0C110D',spray:'#120E18',paper:'#F4F1E8',blueprint:'#0A1626',observatory:'#0D0F1A',arcade:'#141B33'};
+var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',c[t]||'#0B0C0E');}catch(e){}})();
+</script>
+<link rel="stylesheet" href="/theme-tokens.css?v=2">
+<style>
+:root{
+  /* The page keeps its own vocabulary; the values come from the site's eleven
+     positions (theme-tokens.css), so a visitor's finish follows through here.
+     --bg, --panel and --panel2 are already token names and are left to it. */
+  --hair:var(--line); --raised:var(--panel2);
+  --teal:var(--accent); --teal-deep:color-mix(in srgb, var(--accent) 62%, var(--bg));
+  --text:var(--ink); --text-2:var(--mut); --text-3:var(--dim);
+  --sans:"IBM Plex Sans",Inter,system-ui,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--teal)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+header{border-bottom:1px solid var(--hair);padding:22px 0}
+.crumbs{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:13px;color:var(--text-3)}
+.crumbs a{color:var(--text-2);text-decoration:none}
+.crumbs a:hover{color:var(--teal)}
+.hero{padding:56px 0 28px}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 14px;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--teal)}
+.lede{font-size:clamp(16px,2vw,20px);color:var(--text-2);max-width:46em;margin:0 0 26px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-block;padding:12px 20px;border-radius:6px;background:var(--teal);color:var(--accent-ink);font-weight:600;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--hair)}
+.btn:hover{filter:brightness(1.06)}
+.meta{font-size:13px;color:var(--text-3);margin-top:14px}
+figure{margin:34px 0 0}
+figure img{width:100%;height:auto;display:block;border:1px solid var(--hair);border-radius:8px}
+figcaption{font-size:12.5px;color:var(--text-3);margin-top:10px}
+section{padding:44px 0;border-top:1px solid var(--hair)}
+h2{font-size:clamp(21px,3vw,28px);margin:0 0 18px;letter-spacing:-.01em}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:var(--panel);border:1px solid var(--hair);border-radius:8px;padding:18px 18px 16px}
+.card h3{margin:0 0 8px;font-size:15.5px;color:var(--teal)}
+.card p{margin:0;color:var(--text-2);font-size:14px}
+ul.list{margin:0;padding-left:20px;color:var(--text-2)}
+ul.list li{margin:6px 0}
+ul.list strong{color:var(--text)}
+pre{background:var(--panel);border:1px solid var(--hair);border-radius:8px;padding:14px 16px;overflow:auto;font:13px/1.6 var(--mono);color:var(--text)}
+code{font-family:var(--mono);font-size:.94em}
+.hash{font-family:var(--mono);word-break:break-all;color:var(--teal)}
+.note{border-left:3px solid var(--teal-deep);padding:2px 0 2px 14px;color:var(--text-2);font-size:14px}
+footer{padding:36px 0 56px;color:var(--text-3);font-size:13px}
+footer a{color:var(--text-2)}
+@media (max-width:640px){.hero{padding-top:36px}section{padding:34px 0}}
+</style>
+<link rel="stylesheet" href="/site-chrome.css?v=4">
+<script src="/site-chrome.js?v=9" defer></script>
+</head>
+<body>
+<header>
+  <div class="wrap crumbs">
+    <a href="/">MODDYS</a>
+    <a href="/moddys-downloads.html#ssh-it">All downloads →</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>SSH-it<span style="color:var(--text-3)"> — </span><em>a real SSH workspace for Windows</em></h1>
+    <p class="lede">A Windows SSH client built on the OpenSSH that already ships with Windows, so your
+      keys, jump hosts and saved config keep working exactly as they do today. On top of that it gives you
+      the things people usually pay for — saved sessions, a file browser, tunnels, split panes and a
+      command history you can prove wasn’t edited — with no account, no subscription and nothing sent
+      anywhere.</p>
+    <div class="cta">
+      <a class="btn" href="/downloads/SSH-it-Setup-1.0.33.exe" download>Download 1.0.33</a>
+      <a class="btn ghost" href="https://github.com/ModdySwag/SSH-it">Source on GitHub</a>
+    </div>
+    <p class="meta">Windows 10 1809+ · x64 · per-user install, no admin prompt · MIT · no account, no telemetry</p>
+
+    <figure>
+      <img src="hero.png" width="1600" height="1025" alt="SSH-it: a live SSH session, the SFTP file panel and a session list">
+      <figcaption>A live session beside the file panel. Session names and hosts in this shot are a demo lab.</figcaption>
+    </figure>
+  </div>
+
+  <section>
+    <h2>What you get</h2>
+    <div class="grid">
+      <div class="card"><h3>Commands you can check afterwards</h3>
+        <p>Every command comes back with its result and how long it took, so you can copy the exact command
+        or its output instead of hunting through scrollback.</p></div>
+      <div class="card"><h3>A record that can’t be quietly edited</h3>
+        <p>Work can be written to a tamper-evident log. Change one line and the check fails and names the
+        row — useful when “what did we actually run?” matters.</p></div>
+      <div class="card"><h3>Bastion hosts without the pain</h3>
+        <p>Hop through one server or several, each with its own key, and see the whole route when a
+        connection fails instead of guessing which one refused you.</p></div>
+      <div class="card"><h3>Files next to the terminal</h3>
+        <p>Browse, upload and download on the same connection, mirror a folder, resume an interrupted
+        transfer, or edit a remote file and have it upload when you save.</p></div>
+      <div class="card"><h3>tmux as one window</h3>
+        <p>Attach to tmux and each of its panes becomes a pane here, laid out the way tmux laid it out.</p></div>
+      <div class="card"><h3>Reconnects you can see</h3>
+        <p>When a link dies you get a countdown and a clear reason — never a green light on a connection
+        that isn’t answering.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Why this instead of a paid client</h2>
+    <div class="grid">
+      <div class="card"><h3>No subscription, no account</h3>
+        <p>Free and MIT-licensed. Your sessions are plain files on your own disk — nothing to sign into,
+        nothing to renew.</p></div>
+      <div class="card"><h3>Your keys stay yours</h3>
+        <p>It drives the ssh client Windows already has, so your keys, agent and known hosts are used the
+        way OpenSSH uses them. There is no second credential store to trust.</p></div>
+      <div class="card"><h3>Nothing phones home</h3>
+        <p>No telemetry, no analytics, no cloud. The only connections it makes are the ones you ask for.</p></div>
+      <div class="card"><h3>Your existing setup keeps working</h3>
+        <p>Import your <code>ssh_config</code> or PuTTY sessions, and keep using agent keys, FIDO tokens and
+        the jump chains you already have.</p></div>
+      <div class="card"><h3>Features usually held back for the paid tier</h3>
+        <p>Split panes and broadcast, a two-pane file browser, tunnels, session recording and tmux support
+        are all in the free build.</p></div>
+      <div class="card"><h3>Honest about what it isn’t</h3>
+        <p>Windows only. No mosh, no built-in RDP or VNC, no phone app. It is a terminal workspace, and it
+        says so.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The rest of it</h2>
+    <ul class="list">
+      <li><strong>Terminal:</strong> ConPTY host, full VT parser (truecolour, scroll regions, alternate screen,
+        bracketed paste, DEC line drawing, wide characters), search, selection, reflow on resize, eight palettes.</li>
+      <li><strong>Sessions:</strong> plain JSON, import from <code>ssh_config</code> (including <code>Include</code>)
+        or PuTTY, portable mode, workspaces, colour tags, quick connect.</li>
+      <li><strong>Transport:</strong> jump hosts and MFA, agent forwarding through a hop, X11 with a local server
+        check, telnet and serial, ZMODEM file transfer where there is no SFTP.</li>
+      <li><strong>Tunnels:</strong> local, remote and dynamic forwards as saved rules that survive a restart.</li>
+      <li><strong>Panes:</strong> split, broadcast to every pane, move a tab into its own window without
+        reconnecting, record and replay sessions.</li>
+      <li><strong>Agents:</strong> the same sessions and policy over a CLI and an MCP server — with a gate, a
+        signed policy and leases so an agent can be limited to named hosts and paths.</li>
+      <li><strong>Accessibility:</strong> the terminal publishes a full UIA TextPattern, and high contrast is a
+        real palette with framed selection rather than colour-coded meaning.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Inside the app</h2>
+    <div class="grid">
+      <figure style="margin:0">
+        <img src="ssh-it-terminal.png" alt="Terminal with a shell prompt and command output">
+        <figcaption>The terminal: real ConPTY, full VT parsing, and the prompt you already know.</figcaption>
+      </figure>
+      <figure style="margin:0">
+        <img src="ssh-it-files.png" alt="The SFTP file panel">
+        <figcaption>Files over the same ssh connection — dual panes, mirror, resume, remote edit.</figcaption>
+      </figure>
+      <figure style="margin:0">
+        <img src="ssh-it-sessions.png" alt="The session list">
+        <figcaption>Sessions as plain JSON, with tags, folders and quick connect.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Install</h2>
+    <pre>SSH-it-Setup-1.0.33.exe
+Size     49,559,973 bytes
+SHA-256  cd9b8fa5624aba32dc6e64ef30518f116e6c8f27dc9224f6cfbce16d887abfee</pre>
+    <p class="note">The installer is not code-signed, so SmartScreen will say “Unknown publisher” until download
+      reputation builds. Verify the hash before running:
+      <code>certutil -hashfile SSH-it-Setup-1.0.33.exe SHA256</code>.</p>
+    <p style="margin-top:16px"><a class="btn" href="/downloads/SSH-it-Setup-1.0.33.exe" download>Download SSH-it 1.0.33</a></p>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>MIT licensed. Issues and questions:
+    <a href="https://github.com/ModdySwag/SSH-it/issues">GitHub</a> ·
+    <a href="mailto:admin@moddys.net">admin@moddys.net</a></p>
+</footer>
+</body>
+</html>

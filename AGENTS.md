@@ -15,7 +15,7 @@ curl -fsS http://127.0.0.1:8898/health   # expect: ok
 ```
 
 Open <http://127.0.0.1:8899/studio/> — the canvas renders a bas-relief scene, the left panel
-lists 12 looks and 28 effects. Serve the **project root**, not `studio/`: the page loads
+lists 12 looks and 28 effects. The grade chain is separate: `kit/src/grade/` (op = `spec` + `frag`, declared in `ops/index.js`, one rig leg per op in `plugin/test-grade.mjs`), `studio/grade-ui.js`, `plugin/registry/grade-looks.json`; read `docs/GRADE.md` before touching it. Serve the **project root**, not `studio/`: the page loads
 `/kit/assets/…`, `../plugin/registry/*.json` and `../node_modules/three/…` by relative path.
 
 The kit and the MCP server are also on npm (`immersive-kit`, `design-effects-mcp`) and need no

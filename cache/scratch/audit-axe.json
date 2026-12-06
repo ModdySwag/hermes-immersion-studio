@@ -1,0 +1,473 @@
+[
+ {
+  "url": "/",
+  "w": 1440,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 1,
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "sample": [
+     ".off-head > span"
+    ]
+   }
+  ],
+  "metrics": {
+   "overflow": 0,
+   "small": 38,
+   "smallTotal": 47,
+   "noName": 0,
+   "ttfb": 1951,
+   "dcl": 2641,
+   "load": 3896,
+   "reqs": 16,
+   "kb": 1218
+  },
+  "errors": []
+ },
+ {
+  "url": "/radio.html",
+  "w": 1440,
+  "violations": [
+   {
+    "id": "label",
+    "impact": "critical",
+    "n": 1,
+    "help": "Form elements must have labels",
+    "sample": [
+     "#vol"
+    ]
+   }
+  ],
+  "metrics": {
+   "overflow": 0,
+   "small": 1448,
+   "smallTotal": 1463,
+   "noName": 0,
+   "ttfb": 697,
+   "dcl": 3773,
+   "load": 3793,
+   "reqs": 67,
+   "kb": 8883
+  },
+  "errors": [
+   "console:Failed to load resource: the server responded with a status of 404 ()",
+   "console:Failed to load resource: net::ERR_CONNECTION_REFUSED"
+  ]
+ },
+ {
+  "url": "/podcasts.html",
+  "w": 1440,
+  "violations": [],
+  "metrics": {
+   "overflow": 0,
+   "small": 162,
+   "smallTotal": 331,
+   "noName": 0,
+   "ttfb": 701,
+   "dcl": 1379,
+   "load": 2573,
+   "reqs": 77,
+   "kb": 10700
+  },
+  "errors": []
+ },
+ {
+  "url": "/world.html",
+  "w": 1440,
+  "violations": [],
+  "metrics": {
+   "overflow": 0,
+   "small": 39,
+   "smallTotal": 39,
+   "noName": 0,
+   "ttfb": 688,
+   "dcl": 3848,
+   "load": 4775,
+   "reqs": 83,
+   "kb": 9121
+  },
+  "errors": []
+ },
+ {
+  "url": "/downloads.html",
+  "w": 1440,
+  "violations": [],
+  "metrics": {
+   "overflow": 0,
+   "small": 18,
+   "smallTotal": 21,
+   "noName": 0,
+   "ttfb": 651,
+   "dcl": 1294,
+   "load": 1295,
+   "reqs": 6,
+   "kb": 17
+  },
+  "errors": []
+ },
+ {
+  "url": "/moddys-downloads.html",
+  "w": 1440,
+  "violations": [],
+  "metrics": {
+   "overflow": 0,
+   "small": 65,
+   "smallTotal": 117,
+   "noName": 37,
+   "ttfb": 700,
+   "dcl": 1340,
+   "load": 1626,
+   "reqs": 22,
+   "kb": 232
+  },
+  "errors": []
+ },
+ {
+  "url": "/anvil/",
+  "w": 1440,
+  "violations": [
+   {
+    "id": "aria-required-attr",
+    "impact": "critical",
+    "n": 1,
+    "help": "Required ARIA attributes must be provided",
+    "sample": [
+     "#avc-bpm"
+    ]
+   },
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 2,
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "sample": [
+     "#av-lv-clip",
+     "button[data-poly=\"poly\"]"
+    ]
+   }
+  ],
+  "metrics": {
+   "overflow": 0,
+   "small": 155,
+   "smallTotal": 155,
+   "noName": 0,
+   "ttfb": 701,
+   "dcl": 2426,
+   "load": 2431,
+   "reqs": 1,
+   "kb": 2
+  },
+  "errors": []
+ },
+ {
+  "url": "/forge/",
+  "w": 1440,
+  "violations": [],
+  "metrics": {
+   "overflow": 0,
+   "small": 172,
+   "smallTotal": 180,
+   "noName": 0,
+   "ttfb": 701,
+   "dcl": 2212,
+   "load": 2221,
+   "reqs": 10,
+   "kb": 11
+  },
+  "errors": []
+ },
+ {
+  "url": "/synthhub/",
+  "w": 1440,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 79,
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "sample": [
+     "span[title=\"MIDI in activity\"]",
+     ".tx"
+    ]
+   }
+  ],
+  "metrics": {
+   "overflow": 0,
+   "small": 95,
+   "smallTotal": 166,
+   "noName": 0,
+   "ttfb": 640,
+   "dcl": 1280,
+   "load": 1281,
+   "reqs": 66,
+   "kb": 1679
+  },
+  "errors": []
+ },
+ {
+  "url": "/comicfoundry/",
+  "w": 1440,
+  "violations": [],
+  "metrics": {
+   "overflow": 0,
+   "small": 15,
+   "smallTotal": 15,
+   "noName": 0,
+   "ttfb": 645,
+   "dcl": 2642,
+   "load": 2642,
+   "reqs": 23,
+   "kb": 552
+  },
+  "errors": []
+ },
+ {
+  "url": "/ssh-it/",
+  "w": 1440,
+  "violations": [],
+  "metrics": {
+   "overflow": 0,
+   "small": 12,
+   "smallTotal": 15,
+   "noName": 0,
+   "ttfb": 638,
+   "dcl": 1299,
+   "load": 2028,
+   "reqs": 7,
+   "kb": 256
+  },
+  "errors": []
+ },
+ {
+  "url": "/studio/",
+  "w": 1440,
+  "violations": [],
+  "metrics": {
+   "overflow": 0,
+   "small": 33,
+   "smallTotal": 51,
+   "noName": 0,
+   "ttfb": 669,
+   "dcl": 3683,
+   "load": 4770,
+   "reqs": 56,
+   "kb": 1811
+  },
+  "errors": []
+ },
+ {
+  "url": "/surfaces/",
+  "w": 1440,
+  "violations": [],
+  "metrics": {
+   "overflow": 0,
+   "small": 5,
+   "smallTotal": 13,
+   "noName": 0,
+   "ttfb": 637,
+   "dcl": 1562,
+   "load": 2029,
+   "reqs": 14,
+   "kb": 226
+  },
+  "errors": []
+ },
+ {
+  "url": "/surfaces/default/",
+  "w": 1440,
+  "violations": [],
+  "metrics": {
+   "overflow": 0,
+   "small": 11,
+   "smallTotal": 13,
+   "noName": 0,
+   "ttfb": 640,
+   "dcl": 2136,
+   "load": 3277,
+   "reqs": 13,
+   "kb": 1229
+  },
+  "errors": [
+   "console:Executing inline script violates the following Content Security Policy directive 'script-src 'self' ",
+   "console:Executing inline script violates the following Content Security Policy directive 'script-src 'self' "
+  ]
+ },
+ {
+  "url": "/surfaces/film/",
+  "w": 1440,
+  "violations": [],
+  "metrics": {
+   "overflow": 0,
+   "small": 11,
+   "smallTotal": 13,
+   "noName": 0,
+   "ttfb": 647,
+   "dcl": 2199,
+   "load": 3326,
+   "reqs": 18,
+   "kb": 1626
+  },
+  "errors": [
+   "console:Executing inline script violates the following Content Security Policy directive 'script-src 'self' ",
+   "console:Executing inline script violates the following Content Security Policy directive 'script-src 'self' "
+  ]
+ },
+ {
+  "url": "/musichub/",
+  "w": 1440,
+  "violations": [],
+  "metrics": {
+   "overflow": 0,
+   "small": 103,
+   "smallTotal": 143,
+   "noName": 0,
+   "ttfb": 646,
+   "dcl": 1395,
+   "load": 1397,
+   "reqs": 35,
+   "kb": 831
+  },
+  "errors": []
+ },
+ {
+  "url": "/",
+  "w": 390,
+  "violations": [
+   {
+    "id": "color-contrast",
+    "impact": "serious",
+    "n": 1,
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "sample": [
+     ".off-head > span"
+    ]
+   }
+  ],
+  "metrics": {
+   "overflow": 0,
+   "small": 37,
+   "smallTotal": 47,
+   "noName": 0,
+   "ttfb": 683,
+   "dcl": 1387,
+   "load": 2606,
+   "reqs": 15,
+   "kb": 808
+  },
+  "errors": []
+ },
+ {
+  "url": "/anvil/",
+  "w": 390,
+  "violations": [],
+  "metrics": {
+   "overflow": 0,
+   "small": 126,
+   "smallTotal": 126,
+   "noName": 0,
+   "ttfb": 704,
+   "dcl": 2394,
+   "load": 2397,
+   "reqs": 1,
+   "kb": 2
+  },
+  "errors": []
+ },
+ {
+  "url": "/downloads.html",
+  "w": 390,
+  "violations": [],
+  "metrics": {
+   "overflow": 0,
+   "small": 18,
+   "smallTotal": 21,
+   "noName": 0,
+   "ttfb": 658,
+   "dcl": 1313,
+   "load": 1313,
+   "reqs": 6,
+   "kb": 17
+  },
+  "errors": []
+ },
+ {
+  "url": "/radio.html",
+  "w": 390,
+  "violations": [
+   {
+    "id": "label",
+    "impact": "critical",
+    "n": 1,
+    "help": "Form elements must have labels",
+    "sample": [
+     "#vol"
+    ]
+   }
+  ],
+  "metrics": {
+   "overflow": 0,
+   "small": 1448,
+   "smallTotal": 1463,
+   "noName": 0,
+   "ttfb": 700,
+   "dcl": 3924,
+   "load": 3944,
+   "reqs": 33,
+   "kb": 8773
+  },
+  "errors": []
+ },
+ {
+  "url": "/studio/",
+  "w": 390,
+  "violations": [],
+  "metrics": {
+   "overflow": 0,
+   "small": 4,
+   "smallTotal": 6,
+   "noName": 0,
+   "ttfb": 666,
+   "dcl": 3686,
+   "load": 4388,
+   "reqs": 52,
+   "kb": 1803
+  },
+  "errors": []
+ },
+ {
+  "url": "/surfaces/",
+  "w": 390,
+  "violations": [],
+  "metrics": {
+   "overflow": 0,
+   "small": 5,
+   "smallTotal": 13,
+   "noName": 0,
+   "ttfb": 641,
+   "dcl": 1513,
+   "load": 1987,
+   "reqs": 14,
+   "kb": 226
+  },
+  "errors": []
+ },
+ {
+  "url": "/surfaces/default/",
+  "w": 390,
+  "violations": [],
+  "metrics": {
+   "overflow": 0,
+   "small": 13,
+   "smallTotal": 13,
+   "noName": 0,
+   "ttfb": 639,
+   "dcl": 2071,
+   "load": 3198,
+   "reqs": 12,
+   "kb": 1215
+  },
+  "errors": []
+ }
+]

@@ -1,0 +1,13 @@
+{
+  "name": "demo",
+  "width": 1024,
+  "height": 1024,
+  "aspect": 1.0,
+  "plate": 0.54504,
+  "depth": 2.6,
+  "source": "cover_00016_.png",
+  "gain": 0.6355,
+  "packed01": "packed_01.webp",
+  "packed02": "packed_02.webp",
+  "heightmap": "height.png"
+}

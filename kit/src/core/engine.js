@@ -60,6 +60,9 @@ export class Engine {
     // paused when the tab becomes visible again.
     this.paused = false;
     this.post = null;
+    // Optional page-wide grade chain (see grade/grade.js). Rendered after post,
+    // before the screen; null costs nothing.
+    this.grade = null;
     // Optional presenter between the composite and the screen (page-transition).
     // It is not a layer: a layer draws into the world/overlay, while this reads
     // the finished frame and writes a new one. Null costs nothing.
@@ -87,6 +90,18 @@ export class Engine {
     this.post = post;
   }
 
+  setGrade(grade) {
+    this.grade = grade;
+    // Size from the element, like resize() does: there is no engine-level size.
+    if (grade) {
+      const dpr = this.renderer.getPixelRatio();
+      grade.setSize(
+        Math.max(2, Math.floor((this.canvas.clientWidth || window.innerWidth) * dpr)),
+        Math.max(2, Math.floor((this.canvas.clientHeight || window.innerHeight) * dpr)),
+      );
+    }
+  }
+
   resize() {
     // The canvas is a grid cell in the studio and full-window on a built page:
     // always measure the element, not the window.
@@ -102,6 +117,7 @@ export class Engine {
     this.rtWorld.setSize(pw, ph);
     this.rtComposite.setSize(pw, ph);
     if (this.post) this.post.setSize(pw, ph);
+    if (this.grade) this.grade.setSize(pw, ph);
     if (this.transition && this.transition.setSize) this.transition.setSize(pw, ph);
     this.layers.forEach((l) => l.setSize && l.setSize(w, h, this.camera));
   }
@@ -208,7 +224,19 @@ export class Engine {
       if (out) finalSrc = out;
     }
 
-    if (this.post && this.post.enabled) {
+    if (this.grade && this.grade.active) {
+      // Grade needs the treated frame as a texture, so post writes to the
+      // grade's own source target instead of the screen.
+      if (this.post && this.post.enabled) this.post.render(finalSrc, this.grade.source);
+      else {
+        this.quad.material.uniforms.tA.value = finalSrc.texture;
+        r.setRenderTarget(this.grade.source);
+        r.clear();
+        r.render(this.quadScene, this.ortho);
+      }
+      if (this.grade.update) this.grade.update(dt);
+      this.grade.render(this.grade.source, null);
+    } else if (this.post && this.post.enabled) {
       this.post.render(finalSrc, null);
     } else {
       this.quad.material.uniforms.tA.value = finalSrc.texture;

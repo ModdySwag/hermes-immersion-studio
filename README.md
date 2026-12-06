@@ -54,6 +54,8 @@ the `design-effects://guide` resource.
 | unit | count | what it is |
 |---|---|---|
 | effects | 28, all `built` | one module each, with parameters, a cost and a reduced-motion path |
+| grade ops | 28 | the page-wide look chain: colour, tone, light, texture, lens, weather |
+| looks | 714 | translated ON1 Effects presets, as real stacks, with categories and favourites |
 | looks | 12 | a named stack, its parameters and a palette, applied in one click |
 | templates | 10 | 3 hero shapes and 7 page shapes |
 | blocks | 8 | the media and text shapes a page is assembled from |
@@ -68,7 +70,7 @@ the `design-effects://guide` resource.
 
 ## The studio
 
-`/studio/` is one canvas with a palette on the left and an inspector on the right. Pick a look to mount its stack, or add effects one at a time; select an effect to get its sliders. Save a scene as JSON, load it back, copy a link that reopens it, or copy a ready `deploy_build` call for the same composition. **Build project** writes the page, bundles it with esbuild and opens it from `studio-builds/<name>/`. An opt-in **Scene HUD** ships a small `FX` pill in the built page — pause/resume and the stack names; off by default, and the sliders stay in the studio.
+`/studio/` is one canvas with a palette on the left and an inspector on the right. Pick a look to mount its stack, or add effects one at a time; select an effect to get its sliders. Save a scene as JSON, load it back, copy a link that reopens it, or copy a ready `deploy_build` call for the same composition. **Build project** writes the page, bundles it with esbuild and opens it from `studio-builds/<name>/`. A **Grade** panel carries a look library, a masked effect stack with blend modes, styles and an A/B split. An opt-in **Scene HUD** ships a small `FX` pill in the built page — pause/resume and the stack names; off by default, and the sliders stay in the studio.
 
 Keys: `P` preview, `Esc` leave preview or close help, `?` help. The studio is a desktop tool; below 720px the panels become drawers.
 

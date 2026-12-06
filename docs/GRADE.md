@@ -1,0 +1,66 @@
+# Grade — the page-wide look chain
+
+Grade is the studio's photographic layer: an ordered stack of post effects with
+masks, blend modes, styles and a 700+ look library, applied to the finished
+frame. It runs after `post`, before the screen, on every build.
+
+Origin: ON1 Effects 2026. The op vocabulary, parameter names, ranges, the Styles
+row, the Apply To mask list and the look categories are all taken from that
+product (1,114 presets parsed out of `C:\ProgramData\ON1\ON1 Effects 2026\Presets`,
+252 filter classes recovered from `ONQtCore.dll`). The shaders are ours.
+
+## Files
+
+| Path | Role |
+| --- | --- |
+| `kit/src/grade/grade.js` | chain, ping-pong targets, mask cache, compare, `toJSON` |
+| `kit/src/grade/blend.js` | 10 blend modes, mask shader |
+| `kit/src/grade/ops/<id>.js` | one op = `spec` (params/styles) + `frag` |
+| `kit/src/grade/ops/index.js` | catalogue order; `OPS` and `FRAGS` tables |
+| `studio/grade-ui.js` | library, stack, inspector, masks, compare |
+| `plugin/registry/grade-looks.json` | 714 translated looks (generated) |
+| `plugin/test-grade.mjs` | the gate: 90 legs |
+
+## Invariants
+
+- An op file exports **both** `spec` and `frag`; `index.js` re-exports them into
+  `OPS` (specs) and `FRAGS` (shaders). `Grade.add` builds the material from
+  `FRAGS[op]` and **generates the `uniform` declarations** from `spec.params` —
+  never hand-write them, never put the shader inside `spec`.
+- The chain needs three rotating targets. An op may not read and write the same
+  texture, and the composite needs a third again; two targets alias.
+- `contrastCurve` must be the identity at `amount == 0` (`k = amount`, not
+  `1 + amount`, or every neutral default doubles contrast).
+- Masks are cached per layer and rebuilt only when `dirty`; `setSize`,
+  `setMask` and every paint stroke set it.
+- An empty chain still presents the source (`render()` blits through) — the
+  engine only bypasses on `grade.active`, which needs a layer.
+- Every op needs the four rig legs: neutral at defaults (only for neutral ops),
+  changes at max, mask isolates, blend changes. A chip that does nothing is a bug.
+
+## Ops
+
+tone · dyncon · colour · bw · splittone · colortable · crossproc · bleach ·
+vintage · antique · filmgrain · sharpen · texture · border · glow · sunshine ·
+sunflare · hdr · lensblur · motionblur · radialblur · blur · splitfield ·
+weather · photo · selective · invert (28)
+
+## Masks
+
+`none` (Everything) · `radial` · `linear` · `luminance` · `range` (colour) ·
+`brush` (paint on the stage, shift to erase) — the ON1 "Apply To" row, minus the
+AI subject/sky/depth branches, which need a segmentation pass this kit does not
+have.
+
+## Build
+
+`deploy_build` and `/compose` take `grade: { enabled, layers: [...] }`; the
+generator emits `const GRADE`, imports `createGrade`, mounts it and exposes
+`window.__grade`. Layer cap 24.
+
+## Gate
+
+```
+python -m http.server 8899 &
+node plugin/test-grade.mjs      # 90/90
+```

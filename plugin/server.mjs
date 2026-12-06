@@ -337,6 +337,7 @@ function sceneSource(list, opts) {
   if (want.has('candle-relight')) lines.push(`import { createCandleRelight } from '../kit/effects/candle-relight.js';`);
   if (want.has('steam-plume')) lines.push(`import { createSteamPlume } from '../kit/effects/steam-plume.js';`);
   if (opts && opts.hud) lines.push(`import { createHud } from '../kit/ui/hud.js';`);
+  if (opts && opts.grade) lines.push(`import { createGrade } from '../kit/grade/grade.js';`);
   // DOM components ship with the page, not the scene: no extra WebGL context.
   if (want.has('loader-bar')) lines.push(`import { createLoader } from '../kit/ui/loader.js';`);
   if (want.has('title-thickness')) lines.push(`import { createTitle } from '../kit/ui/title.js';`);
@@ -364,7 +365,9 @@ function sceneSource(list, opts) {
   delete sceneOpts.description;
   delete sceneOpts.canonical;
   delete sceneOpts.mobileGuard;
+  delete sceneOpts.grade;
   lines.push(`const PARAMS = ${JSON.stringify(sceneOpts, null, 2)};`);
+  if (opts && opts.grade) lines.push(`const GRADE = ${JSON.stringify(opts.grade, null, 2)};`);
   lines.push('');
   // The build always lands packs under assets/packs/<name>, while the registry
   // and studio hand over a repo-relative path ('kit/assets/packs/demo'). Emit
@@ -755,6 +758,11 @@ function sceneSource(list, opts) {
   if (want.has('bloom-split')) {
     lines.push(`  const post = new Post(engine.renderer, { threshold: P('bloom-split','threshold',0.8), bloom: P('bloom-split','bloom',0.25), split: P('bloom-split','split',0), flicker: P('bloom-split','flicker',0), flickerRate: P('bloom-split','flickerRate',1) });`);
     lines.push(`  engine.setPost(post);`);
+  }
+  if (opts && opts.grade) {
+    lines.push(`  const grade = createGrade(engine, GRADE);`);
+    lines.push(`  engine.setGrade(grade);`);
+    lines.push(`  window.__grade = grade;`);
   }
   lines.push(`  engine.resize();`);
   lines.push(`  engine.start();`);
@@ -1856,6 +1864,13 @@ function handle(name, args) {
       // for it, and every branch that emits it is gated on this one value.
       if (args.chrome === 'surfaces') opts.chrome = 'surfaces';
       if (args.hud === true) opts.hud = true;
+      if (args.grade && Array.isArray(args.grade.layers) && args.grade.layers.length) {
+        opts.grade = {
+          enabled: args.grade.enabled !== false,
+          compare: 'off',
+          layers: args.grade.layers.slice(0, 24),
+        };
+      }
       if (Array.isArray(args.nav) && args.nav.length) opts.nav = args.nav;
       if (args.contact) opts.contact = args.contact;
       if (Array.isArray(args.routes) && args.routes.length) opts.routes = args.routes;

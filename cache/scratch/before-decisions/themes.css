@@ -1,0 +1,85 @@
+/* ============================================================================
+   themes.css — one palette for the whole site.
+
+   The pages predate the shared design tokens, but they all lean on the same
+   handful of custom properties (--bg, --panel, --line, --tx, --mut and the old
+   spray accents). This file re-points those names at the eleven positions, and
+   loads after each page's own CSS, so `html[data-theme=…]` (a) beats the page's
+   own `:root` block and (b) applies without touching any page's markup.
+
+   Accents the older pages invented separately (pink/cyan/lime/orange/purp/yel)
+   are derived from the chosen position rather than hard-coded eleven times.
+   ========================================================================== */
+
+html[data-theme="graphite"]{
+  --bg:#0B0C0E; --bg2:#131519; --panel:#131519; --panel2:#191C21; --line:#2A2F37; --line-soft:#1E2228;
+  --tx:#ECEBE6; --ink:#ECEBE6; --mut:#9AA0AA; --dim:#757C84; --h1:#ECEBE6;
+  --accent:#FFB454; --accent-ink:#0B0C0E; --led:#7DFF9E; color-scheme:dark;
+}
+html[data-theme="chrome"]{
+  --bg:#D9DDE1; --bg2:#E9ECEF; --panel:#E9ECEF; --panel2:#F3F5F7; --line:#B2BAC3; --line-soft:#C8CFD6;
+  --tx:#14171B; --ink:#14171B; --mut:#4E565F; --dim:#5A6068; --h1:#14171B;
+  --accent:#0B6774; --accent-ink:#FFFFFF; --led:#1B8F5A; color-scheme:light;
+}
+html[data-theme="valve"]{
+  --bg:#15100A; --bg2:#1F1810; --panel:#1F1810; --panel2:#271E15; --line:#3E3123; --line-soft:#2C2318;
+  --tx:#F3E7D3; --ink:#F3E7D3; --mut:#C4B096; --dim:#8E7C63; --h1:#F3E7D3;
+  --accent:#FF9F43; --accent-ink:#15100A; --led:#FFD166; color-scheme:dark;
+}
+html[data-theme="ice"]{
+  --bg:#070F14; --bg2:#0C1922; --panel:#0C1922; --panel2:#11222C; --line:#1D3442; --line-soft:#142834;
+  --tx:#E7F4FB; --ink:#E7F4FB; --mut:#9DBECD; --dim:#6E93A3; --h1:#E7F4FB;
+  --accent:#5FD0FF; --accent-ink:#070F14; --led:#6EFFC0; color-scheme:dark;
+}
+html[data-theme="oxblood"]{
+  --bg:#14090B; --bg2:#1E0E11; --panel:#1E0E11; --panel2:#271317; --line:#40202A; --line-soft:#2D161C;
+  --tx:#F6E9E4; --ink:#F6E9E4; --mut:#CBA9A4; --dim:#98736F; --h1:#F6E9E4;
+  --accent:#F0C987; --accent-ink:#14090B; --led:#FF8F6B; color-scheme:dark;
+}
+html[data-theme="moss"]{
+  --bg:#0C110D; --bg2:#151D16; --panel:#151D16; --panel2:#1B251C; --line:#2C3A2E; --line-soft:#202B21;
+  --tx:#EAF3EA; --ink:#EAF3EA; --mut:#A7BCA8; --dim:#7A8F7B; --h1:#EAF3EA;
+  --accent:#B6FF9A; --accent-ink:#0C110D; --led:#B6FF9A; color-scheme:dark;
+}
+html[data-theme="spray"]{
+  --bg:#120E18; --bg2:#1B1424; --panel:#1B1424; --panel2:#241A30; --line:#4A2B5C; --line-soft:#2E2038;
+  --tx:#FFF3E9; --ink:#FFF3E9; --mut:#D9C3E4; --dim:#A98FBB; --h1:#FFF3E9;
+  --accent:#FF2E93; --accent-ink:#120E18; --led:#22E3FF; color-scheme:dark;
+}
+html[data-theme="paper"]{
+  --bg:#F4F1E8; --bg2:#EDE9DD; --panel:#EDE9DD; --panel2:#E3DED0; --line:#C9C2B0; --line-soft:#D8D2C2;
+  --tx:#1C2620; --ink:#1C2620; --mut:#4C5C53; --dim:#66746B; --h1:#1C2620;
+  --accent:#B5482A; --accent-ink:#FFFFFF; --led:#2F7D57; color-scheme:light;
+}
+html[data-theme="blueprint"]{
+  --bg:#0A1626; --bg2:#102036; --panel:#102036; --panel2:#162A44; --line:#24405C; --line-soft:#1A3048;
+  --tx:#E6F1F8; --ink:#E6F1F8; --mut:#A3C1D2; --dim:#7FA0B2; --h1:#E6F1F8;
+  --accent:#7FD6FF; --accent-ink:#0A1626; --led:#7FD6FF; color-scheme:dark;
+}
+html[data-theme="observatory"]{
+  --bg:#0D0F1A; --bg2:#141827; --panel:#141827; --panel2:#1B2033; --line:#2C3252; --line-soft:#20253A;
+  --tx:#EDEBF5; --ink:#EDEBF5; --mut:#B3B0C4; --dim:#8A879C; --h1:#EDEBF5;
+  --accent:#FFE6A7; --accent-ink:#0D0F1A; --led:#FFE6A7; color-scheme:dark;
+}
+html[data-theme="arcade"]{
+  --bg:#141B33; --bg2:#1B2340; --panel:#1B2340; --panel2:#232C4F; --line:#33406B; --line-soft:#26304F;
+  --tx:#EAF0FF; --ink:#EAF0FF; --mut:#A9B4D0; --dim:#7E89A8; --h1:#EAF0FF;
+  --accent:#FFD23F; --accent-ink:#141B33; --led:#FFD23F; color-scheme:dark;
+}
+
+/* the older pages' own accent names, derived instead of hand-listed */
+html[data-theme]{
+  --pink: var(--accent);
+  --cyan: var(--led);
+  --lime: color-mix(in srgb, var(--led) 70%, var(--accent));
+  --orange: color-mix(in srgb, var(--accent) 75%, #FFFFFF);
+  --purp: color-mix(in srgb, var(--accent) 55%, var(--led));
+  --yel: color-mix(in srgb, var(--accent) 45%, #FFE94A);
+  --ok:#7DFF9E; --warn:#FFB454;
+  --h1-shadow: 3px 3px 0 var(--accent), 6px 6px 0 rgba(0,0,0,.35);
+  --brand-shadow: 2px 2px 0 var(--led), 5px 5px 0 var(--accent), 8px 8px 0 rgba(0,0,0,.35);
+  --card-shadow: 6px 6px 0 rgba(0,0,0,.35);
+}
+
+/* pages that paint their ground on a wrapper rather than on body */
+html[data-theme] body{ background-color: var(--bg); color: var(--tx); }
