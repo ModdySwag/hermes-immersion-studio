@@ -481,6 +481,7 @@ export function mountGrade({ engine, grade, state, canvas, toast, onChange }) {
   const MASKS = [
     ['none', 'Everything'], ['radial', 'Radial'], ['linear', 'Linear'],
     ['luminance', 'Luminance'], ['range', 'Colour range'], ['brush', 'Brush'],
+    ['sky', 'Sky (heuristic)'], ['background', 'Background'],
   ];
 
   function renderInspector(host) {
@@ -591,6 +592,17 @@ export function mountGrade({ engine, grade, state, canvas, toast, onChange }) {
         col.appendChild(ci);
         mk.appendChild(col);
         mk.appendChild(num('Tolerance', 'tolerance', 0.02, 1, 0.01));
+      } else if (mp.type === 'sky') {
+        mk.appendChild(el('div', 'note', 'Heuristic: high, blue and bright. Not a segmentation pass.'));
+        mk.appendChild(num('Horizon', 'lo', 0, 0.9, 0.01));
+        mk.appendChild(num('Colour affinity', 'hi', 0, 1, 0.01));
+      } else if (mp.type === 'background') {
+        mk.appendChild(el('div', 'note', 'Everything outside a soft centre ellipse.'));
+        mk.appendChild(num('Centre X', 'cx', 0, 1, 0.01));
+        mk.appendChild(num('Centre Y', 'cy', 0, 1, 0.01));
+        mk.appendChild(num('Radius X', 'rx', 0.05, 1, 0.01));
+        mk.appendChild(num('Radius Y', 'ry', 0.05, 1, 0.01));
+        mk.appendChild(num('Feather', 'feather', 0.01, 1, 0.01));
       } else if (mp.type === 'brush') {
         mk.appendChild(el('div', 'note', 'Drag on the stage to paint the mask. Shift-drag erases.'));
         const cb = el('button', 'mini', 'Clear mask');

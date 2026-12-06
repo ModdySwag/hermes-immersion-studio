@@ -7,7 +7,7 @@ tree; re-run the command before quoting them.
 
 | check | command | pass looks like |
 |---|---|---|
-| grade chain | `node plugin/test-grade.mjs` | `90/90 legs pass` |
+| grade chain | `node plugin/test-grade.mjs` | `94/94 legs pass` |
 | registry matches the folders | `node plugin/registry-build.mjs --check` | `registry in sync (28 effects, 28 built)` |
 | every built module draws | `node plugin/test-effects.mjs` | `24/24 pass` |
 | every visual frame matches its baseline | `PW_MODULE=<playwright> node plugin/golden.mjs` | `19/19 golden — all match` |

@@ -344,7 +344,7 @@ export class Grade {
     const u = this.maskMat.uniforms;
     u.tSrc.value = src.texture;
     u.tPaint.value = l.paint ? l.paint.texture : null;
-    u.uType.value = { none: 0, radial: 1, linear: 2, luminance: 3, range: 4, brush: 5 }[m.type] ?? 0;
+    u.uType.value = { none: 0, radial: 1, linear: 2, luminance: 3, range: 4, brush: 5, sky: 6, background: 7 }[m.type] ?? 0;
     u.uCentre.value.set(m.cx, m.cy);
     u.uRadii.value.set(Math.max(0.01, m.rx), Math.max(0.01, m.ry));
     u.uAngle.value = (m.angle || 0) * Math.PI / 180;

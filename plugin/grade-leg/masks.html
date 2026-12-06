@@ -1,0 +1,45 @@
+<!doctype html><html><body><canvas id="c"></canvas><pre id="out">…</pre>
+<script type="importmap">{ "imports": { "three": "../../node_modules/three/build/three.module.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { Grade } from '../../kit/src/grade/grade.js';
+const out = (m) => document.getElementById('out').textContent = m;
+const W = 200, H = 120;
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c') });
+r.setSize(W, H, false);
+// Synthetic frame: blue sky top, brown ground bottom, a pale blob in the middle.
+const c2 = document.createElement('canvas'); c2.width = W; c2.height = H;
+const g = c2.getContext('2d');
+g.fillStyle = '#3f74b8'; g.fillRect(0, 0, W, 62);
+g.fillStyle = '#6a4a2a'; g.fillRect(0, 62, W, 58);
+g.fillStyle = '#e8dfc8'; g.beginPath(); g.arc(W / 2, 78, 13, 0, 7); g.fill();
+const tex = new THREE.CanvasTexture(c2);
+const sc = new THREE.Scene();
+const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+  vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
+  fragmentShader: 'varying vec2 vUv; uniform sampler2D t; void main(){ gl_FragColor=texture2D(t,vUv); }',
+  uniforms: { t: { value: tex } }, depthTest: false, depthWrite: false }));
+q.frustumCulled = false; sc.add(q);
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const grade = new Grade({ renderer: r });
+grade.setSize(W, H);
+const outRT = new THREE.WebGLRenderTarget(W, H, { depthBuffer: false });
+const draw = () => { r.setRenderTarget(grade.source); r.clear(); r.render(sc, cam); };
+const maskAt = (x, y) => {
+  draw(); grade.render(grade.source, outRT);
+  const p = new Uint8Array(4);
+  // Read the mask itself, not the inverted frame: this is the thing under test.
+  r.readRenderTargetPixels(grade.rtMask, x, H - 1 - y, 1, 1, p);
+  return p[0];
+};
+try {
+  const id = grade.add('invert', { amount: 1 });
+  grade.setMask(id, { type: 'sky', lo: 0.35, hi: 0.7 });
+  const sky = maskAt(20, 20);        // upper frame, blue
+  const ground = maskAt(20, 105);    // lower frame, brown
+  grade.setMask(id, { type: 'background', cx: 0.5, cy: 0.35, rx: 0.12, ry: 0.2, feather: 0.1 });
+  const blob = maskAt(W / 2, 78);    // the "subject"
+  const outside = maskAt(10, 20);    // far corner
+  out('RESULT ' + JSON.stringify({ sky, ground, blob, outside }));
+} catch (e) { out('ERROR ' + (e.stack || e)); }
+</script></body></html>

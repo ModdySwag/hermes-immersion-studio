@@ -125,8 +125,21 @@ void main() {
     vec3 c = texture2D(tSrc, vUv).rgb;
     float d = distance(c, uTarget);
     m = 1.0 - smoothstep(uTolerance * 0.5, max(uTolerance, 1e-3), d);
-  } else if (uType > 4.5) {
+  } else if (uType > 4.5 && uType < 5.5) {
     m = texture2D(tPaint, vUv).r;
+  } else if (uType > 5.5 && uType < 6.5) {
+    // Sky, heuristic: high in the frame, blue-ish, and bright. lo is the
+    // horizon (0 bottom .. 1 top), hi the colour affinity.
+    vec3 col = texture2D(tSrc, vUv).rgb;
+    float height = smoothstep(uLo, uLo + 0.18, vUv.y); // v = 1 at the top
+    float blue = smoothstep(0.02, 0.22, col.b - max(col.r, col.g) * 0.55);
+    float bright = smoothstep(0.25, 0.65, dot(col, LUMA));
+    m = height * mix(1.0, blue, uHi) * mix(0.55, 1.0, bright);
+  } else if (uType > 6.5) {
+    // Background, heuristic: everything outside a soft centre ellipse standing
+    // in for "subject".
+    float d = ellipse(vUv, uCentre, uRadii, uAngle);
+    m = smoothstep(0.0, max(uFeather, 1e-3), d);
   }
   if (uInvert > 0.5) m = 1.0 - m;
   gl_FragColor = vec4(m, m, m, 1.0);

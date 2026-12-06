@@ -60,5 +60,21 @@ leg(cmp.left <= 0.2, 'compare · left half is the untreated frame', String(cmp.l
 leg(cmp.right >= 0.2, 'compare · right half is graded', String(cmp.right));
 leg(data.__identityMaxChannelDelta === 0, 'identity · empty chain is byte-exact', String(data.__identityMaxChannelDelta));
 
+// Heuristic masks live in a second fixture with a sky-like frame.
+const url2 = (process.env.BASE || 'http://127.0.0.1:8899') + '/plugin/grade-leg/masks.html';
+const r2 = spawnSync(EDGE, [
+  '--headless=new', '--disable-gpu-sandbox', '--enable-unsafe-swiftshader',
+  '--use-angle=swiftshader', '--virtual-time-budget=20000', '--dump-dom', url2,
+], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, timeout: 90000 });
+const m2 = /RESULT (\{[^}]*\})/.exec(r2.stdout || '');
+if (!m2) leg(false, 'masks · fixture ran');
+else {
+  const mk = JSON.parse(m2[1]);
+  leg(mk.sky >= 140, 'mask sky · selects the upper blue band', String(mk.sky));
+  leg(mk.ground <= 60, 'mask sky · leaves the ground alone', String(mk.ground));
+  leg(mk.blob <= 60, 'mask background · keeps the subject', String(mk.blob));
+  leg(mk.outside >= 140, 'mask background · takes the surround', String(mk.outside));
+}
+
 console.log(`\n${pass}/${pass + fail} legs pass`);
 process.exit(fail ? 1 : 0);

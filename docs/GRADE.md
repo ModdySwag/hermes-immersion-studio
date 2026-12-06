@@ -48,9 +48,14 @@ weather · photo · selective · invert (28)
 ## Masks
 
 `none` (Everything) · `radial` · `linear` · `luminance` · `range` (colour) ·
-`brush` (paint on the stage, shift to erase) — the ON1 "Apply To" row, minus the
-AI subject/sky/depth branches, which need a segmentation pass this kit does not
-have.
+`brush` (paint on the stage, shift to erase) · `sky` · `background`.
+
+`sky` and `background` are **heuristics**, not segmentation: sky is upper-frame
+and blue/bright weighted (horizon + colour affinity), background is everything
+outside a soft centre ellipse standing in for a subject. They are labelled as
+such in the inspector. ON1's real subject/sky/depth masks need a segmentation
+pass this kit does not carry; the rig gates both heuristics on a synthetic
+sky-over-ground frame so a regression cannot pass silently.
 
 Brush strokes are serialised with the layer (`paint`: a PNG data URL on the
 512² stroke sheet) and restored on load, so a masked layer survives a save,
