@@ -1,0 +1,58 @@
+<!doctype html><html><body><canvas id="c"></canvas><pre id="out">…</pre>
+<script type="importmap">{ "imports": { "three": "../../node_modules/three/build/three.module.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { Grade } from '../../kit/src/grade/grade.js';
+const out = (m) => document.getElementById('out').textContent = m;
+const W = 200, H = 120;
+const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c') });
+r.setSize(W, H, false);
+// Same synthetic frame as masks.html, so the heuristics would answer the same
+// way — but this page attaches a pack whose maps deliberately disagree:
+// sky in the bottom-left wedge, the subject at the LEFT EDGE, a near patch in
+// the TOP-LEFT. Only a real map read can pass these legs.
+const c2 = document.createElement('canvas'); c2.width = W; c2.height = H;
+const g = c2.getContext('2d');
+g.fillStyle = '#3f74b8'; g.fillRect(0, 0, W, 62);
+g.fillStyle = '#6a4a2a'; g.fillRect(0, 62, W, 58);
+g.fillStyle = '#e8dfc8'; g.beginPath(); g.arc(W / 2, 78, 13, 0, 7); g.fill();
+const tex = new THREE.CanvasTexture(c2);
+const sc = new THREE.Scene();
+const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+  vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
+  fragmentShader: 'varying vec2 vUv; uniform sampler2D t; void main(){ gl_FragColor=texture2D(t,vUv); }',
+  uniforms: { t: { value: tex } }, depthTest: false, depthWrite: false }));
+q.frustumCulled = false; sc.add(q);
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const grade = new Grade({ renderer: r });
+grade.setSize(W, H);
+const outRT = new THREE.WebGLRenderTarget(W, H, { depthBuffer: false });
+const draw = () => { r.setRenderTarget(grade.source); r.clear(); r.render(sc, cam); };
+const maskAt = (x, y) => {
+  draw(); grade.render(grade.source, outRT);
+  const p = new Uint8Array(4);
+  r.readRenderTargetPixels(grade.rtMask, x, H - 1 - y, 1, 1, p);
+  return p[0];
+};
+try {
+  await grade.setMapsFromPack('./pack');
+  // Textures decode asynchronously; wait for all three before asserting.
+  for (let i = 0; i < 60 && !(grade.maps.sky && grade.maps.subject && grade.maps.depth); i++) {
+    await new Promise((res) => setTimeout(res, 50));
+  }
+  const loaded = !!grade.maps.sky && !!grade.maps.subject && !!grade.maps.depth;
+  const id = grade.add('invert', { amount: 1 });
+  grade.setMask(id, { type: 'sky' });
+  const skyTop = maskAt(20, 20);
+  const skyWedge = maskAt(20, 110);   // map says sky; heuristic says ground
+  const skyGround = maskAt(190, 110);
+  grade.setMask(id, { type: 'background' });
+  const bgBlob = maskAt(20, 73);      // map subject at the left edge; heuristic misses
+  const bgCorner = maskAt(190, 110);
+  grade.setMask(id, { type: 'depth' });
+  const dpPatch = maskAt(10, 8);      // map near at the top; heuristic says far
+  const dpBottom = maskAt(20, 112);
+  const dpTop = maskAt(190, 6);
+  out('RESULT ' + JSON.stringify({ loaded, skyTop, skyWedge, skyGround, bgBlob, bgCorner, dpPatch, dpBottom, dpTop }));
+} catch (e) { out('ERROR ' + (e.stack || e)); }
+</script></body></html>

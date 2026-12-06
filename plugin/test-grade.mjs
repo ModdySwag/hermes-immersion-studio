@@ -78,5 +78,27 @@ else {
   leg(mk.far <= 80, 'mask depth · far edge is the top', String(mk.far));
 }
 
+// Segmentation maps: a pack whose maps contradict the heuristics. If the shader
+// ever falls back to guessing, the wedge/blob/patch legs go red.
+const url3 = (process.env.BASE || 'http://127.0.0.1:8899') + '/plugin/grade-leg/maps.html';
+const r3 = spawnSync(EDGE, [
+  '--headless=new', '--disable-gpu-sandbox', '--enable-unsafe-swiftshader',
+  '--use-angle=swiftshader', '--virtual-time-budget=30000', '--dump-dom', url3,
+], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, timeout: 90000 });
+const m3 = /RESULT (\{[^}]*\})/.exec(r3.stdout || '');
+if (!m3) leg(false, 'maps · fixture ran');
+else {
+  const mp = JSON.parse(m3[1]);
+  leg(mp.loaded === true, 'maps · all three textures load', String(mp.loaded));
+  leg(mp.skyTop >= 140, 'map sky · takes the top band', String(mp.skyTop));
+  leg(mp.skyWedge >= 140, 'map sky · takes the bottom wedge the heuristic misses', String(mp.skyWedge));
+  leg(mp.skyGround <= 60, 'map sky · leaves the right ground alone', String(mp.skyGround));
+  leg(mp.bgBlob <= 60, 'map background · keeps the off-centre subject', String(mp.bgBlob));
+  leg(mp.bgCorner >= 140, 'map background · takes the surround', String(mp.bgCorner));
+  leg(mp.dpPatch >= 140, 'map depth · near patch beats the far heuristic', String(mp.dpPatch));
+  leg(mp.dpBottom >= 140, 'map depth · near edge is the bottom', String(mp.dpBottom));
+  leg(mp.dpTop <= 80, 'map depth · far edge is the top', String(mp.dpTop));
+}
+
 console.log(`\n${pass}/${pass + fail} legs pass`);
 process.exit(fail ? 1 : 0);

@@ -208,6 +208,20 @@
   #gradecompare{display:flex;gap:3px;pointer-events:auto}
   #gradecompare button{border:1px solid var(--line2);background:transparent;color:var(--ink2);font:7.5px var(--mono);letter-spacing:.08em;padding:2px 4px;cursor:pointer;height:auto;text-transform:uppercase}
   #gradecompare button.on{background:var(--amber);color:var(--amber-ink);border-color:var(--amber)}
+  /* mask handles on the stage: a ring/line underlay plus pointer targets.
+     Coordinates are % of the stage, so they follow resize for free. */
+  .gmaskhandle{position:absolute;inset:0;pointer-events:none;z-index:3}
+  .gmaskhandle svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .gmaskhandle svg *{vector-effect:non-scaling-stroke}
+  .gm-ring{fill:none;stroke:#fff;stroke-opacity:.9;stroke-width:1.2;stroke-dasharray:5 4}
+  .gm-axis{stroke:#fff;stroke-opacity:.55;stroke-width:1}
+  .gm-dot{width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--amber);border:1px solid #1b1b1b;cursor:move;position:absolute;pointer-events:auto;padding:0}
+  .gm-dot:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .gm-edge{width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;border:1px solid #1b1b1b;position:absolute;pointer-events:auto;cursor:ew-resize;padding:0}
+  .gm-edge.y{cursor:ns-resize}
+  .gm-edge.f{cursor:nesw-resize;background:var(--panel);border-style:dashed}
+  .gm-rot{width:14px;height:14px;margin:-7px 0 0 -7px;position:absolute;pointer-events:auto;cursor:grab;background:transparent;border:3px solid var(--amber);border-radius:50%;padding:0}
+  .gm-end{width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:2px;background:var(--amber);border:1px solid #1b1b1b;position:absolute;pointer-events:auto;cursor:move;padding:0}
   body.comparing .cm{opacity:.2}
 
   /* ---------- status: the ink bar in both finishes ---------- */
@@ -495,12 +509,17 @@
     <p>From the repo root: <code>python -m http.server 8899</code>, then <code>node plugin/server.mjs --http 8898</code> for Build. <a href="http://127.0.0.1:8899/studio/" target="_blank" rel="noopener">Open local studio</a> · <a href="https://github.com/ModdySwag/hermes-immersion-studio" target="_blank" rel="noopener">Install</a></p>
     <p><b>No local studio yet?</b> Open <b>Live demo</b> in the top bar and copy the install prompt into your coding agent — it installs the repo, the Node packages and both servers, then checks them.</p>
     <ol>
-      <li><b>Pick a look</b> — a stack, its parameters and its palette in one click.</li>
-      <li><b>Tune</b> — select an effect in the stack, then move its sliders. <i>rebuild</i> rows need the layer re-added; <i>hover</i> rows only read under the pointer.</li>
+      <li><b>Pick a look</b> — a stack, its parameters and its palette in one click. Shift-click a second look to append instead of replace.</li>
+      <li><b>Tune</b> — select a layer in the stack, then move its sliders. <i>rebuild</i> rows need the layer re-added; <i>hover</i> rows only read under the pointer.</li>
+      <li><b>Grade the frame</b> — the Grade panel is a photographic chain of its own: 28 filters, 711 looks, masks, blend modes and hold/split compare. It sits on top of the scene, not inside it.</li>
       <li><b>Build</b> — writes the page, bundles it and opens it. Build needs the local API; the published copy runs static.</li>
     </ol>
+    <h3>Grade</h3>
+    <p>A grade layer is outer-page post: it never changes the scene, only the finished frame. <b>Apply to</b> masks a layer — radial and linear masks draw handles on the stage (drag the ring, or Tab to a handle and nudge with the arrows; Shift is coarse). Brush masks paint with a drag and erase with Shift-drag. <b>A/B</b> holds the untreated frame; <b>Split</b> wipes at the stage centre. A phone renders the first four enabled layers at reduced resolution and holds the rest, so reorder the stack rather than piling layers on.</p>
+    <p><b>Sky, Background and Depth</b> are masks. With a pack that carries segmentation maps they follow the real sky, subject and distance; without maps they fall back to the frame heuristics and say so in the inspector.</p>
     <h3>Keys</h3>
-    <p><kbd>P</kbd> preview · <kbd>Esc</kbd> leave preview or close this panel · <kbd>?</kbd> open this panel</p>
+    <p><kbd>P</kbd> preview · <kbd>Esc</kbd> leave preview or close this panel · <kbd>?</kbd> open this panel · <kbd>G</kbd> split compare</p>
+    <p>In the stack: <kbd>↑</kbd>/<kbd>↓</kbd> reorder, <kbd>B</kbd> bypass, <kbd>Delete</kbd> remove. On a mask handle: arrows nudge, <kbd>Shift</kbd>+arrow is coarse.</p>
     <h3>Saved work</h3>
     <p>Every change autosaves in this browser. <b>Save</b> downloads a scene, <b>Load</b> restores one, <b>Copy link</b> reopens it, <b>Save look</b> adds the current stack to the palette (local API).</p>
     <p><b>What survives a reload:</b> the scene, the last build, the first-run state and the finish. The finish is chrome only — it follows you across the site but never enters a scene file or a built page. <b>A built project is your art</b>: it keeps its own look palette.</p>

@@ -118,6 +118,9 @@ const grade = new Grade(engine);
 engine.setGrade(grade);
 window.__grade = grade;
 let gradeUI = null;
+// Boot applies the scene before the grade panel exists; the stack parks here
+// until mountGrade has run, or a reload restores an empty chain.
+let pendingGrade = null;
 let registry;
 let staticMode = false;
 // The studio API only exists on the author's machine. On a deployed copy the
@@ -304,6 +307,7 @@ function sceneState({ cards = true } = {}) {
     pack: state.pack,
     page: pageFields(),
     grade: grade.toJSON(),
+    gradeSelected: state.gradeSelected || null,
   };
   // Dropped card sets are data URLs. Keep them in saves and autosaves while the
   // encoded size is sane; a link never carries them (URL limits), and a scene
@@ -346,6 +350,7 @@ async function applyScene(s, { quiet = false } = {}) {
   clearAll();
   state.params = JSON.parse(JSON.stringify(s.params || {}));
   state.pack = s.pack || '/kit/assets/packs/demo';
+  grade.setMapsFromPack(state.pack);
   state.model = typeof s.model === 'string' && s.model ? s.model : null;
   if (Array.isArray(s.cards) && s.cards.length) state.cards = s.cards;
   if (document.getElementById('pagetitle')) document.getElementById('pagetitle').value = s.title || SCENE_TITLE_DEFAULT;
@@ -366,6 +371,13 @@ async function applyScene(s, { quiet = false } = {}) {
   state.selected = mounted.find((x) => x !== 'bloom-split') || null;
   state.look = null;
   if (gradeUI) await gradeUI.sync(s.grade);
+  else pendingGrade = { grade: s.grade, sel: s.gradeSelected };
+  // The selection is part of the scene now: a reload keeps the layer open, and a
+  // layer that no longer exists falls back to nothing instead of a stale id.
+  if (gradeUI) {
+    state.gradeSelected = s.gradeSelected && grade.layer(s.gradeSelected) ? s.gradeSelected : null;
+    gradeUI.renderStack();
+  }
   renderLooks();
   renderPalette();
   renderInspector();
@@ -1412,6 +1424,7 @@ async function packArt(file) {
     const out = await api('/pack', { name, dataUrl, relief: 2.6, contrast: 1.6 });
     if (out.error) return toast('pack failed: ' + out.error.slice(0, 90));
     state.pack = '/' + out.pack;
+    grade.setMapsFromPack(state.pack);
     if (state.layers['relief-wall']) removeEffect('relief-wall');
     await addEffect('relief-wall');
     state.selected = 'relief-wall';
@@ -1474,6 +1487,7 @@ async function loadPacks() {
       b.textContent = 'use ' + p.name;
       b.onclick = async () => {
         state.pack = '/' + p.path;
+        grade.setMapsFromPack(state.pack);
         if (state.layers['relief-wall']) removeEffect('relief-wall');
         await addEffect('relief-wall');
         renderPalette();
@@ -1553,7 +1567,9 @@ async function restoreLastBuild() {
     return;
   }
   lastBuild = saved;
+  state.lastBuildName = saved.name;
   syncBuildButtons();
+  syncChrome();
 }
 
 const targetEl = document.getElementById('target');
@@ -2051,7 +2067,18 @@ initFinish();
 gradeUI = window.__gradeUI = mountGrade({
   engine, grade, state, canvas, toast,
   onChange: () => renderInspector(),
+  save: scheduleSave,
 });
+// The boot scene's grade was parsed before this panel existed; mount it now and
+// persist the result, or every reload restores an empty chain.
+if (pendingGrade) {
+  await gradeUI.sync(pendingGrade.grade);
+  state.grade = grade.toJSON();
+  state.gradeSelected = pendingGrade.sel && grade.layer(pendingGrade.sel) ? pendingGrade.sel : null;
+  gradeUI.renderStack();
+  pendingGrade = null;
+  scheduleSave();
+}
 if (!staticMode) restoreLastBuild();
 syncChrome();
 document.getElementById('pagetitle')?.addEventListener('input', syncChrome);

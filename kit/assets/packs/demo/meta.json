@@ -19,5 +19,8 @@
     "normal": "normal.png",
     "albedo": "albedo.webp",
     "normalStrength": 3.0
-  }
+  },
+  "sky": "sky.png",
+  "subject": "subject.png",
+  "depthseg": "depthseg.png"
 }

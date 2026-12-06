@@ -34,3 +34,7 @@ node_modules/
 /EXPLAINER.html
 /immersive-relief.html
 /index.html
+
+# segmentation pass: large weights + a 3.12 venv, fetched by packer/seg-setup.py
+/packer/.venv/
+/packer/models/

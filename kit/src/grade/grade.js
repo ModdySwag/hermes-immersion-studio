@@ -25,7 +25,16 @@ export class Grade {
     this.compare = opts.compare || 'off';
     this.splitX = opts.splitX ?? 0.5;
     this.reduceMotion = !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    // Phones run the same chain on a weaker GPU. Rather than bolt a separate
+    // path onto every caller, the chain carries its own guard: a coarse pointer
+    // renders the first four enabled layers at 0.75 resolution. A build inherits
+    // it with no generated code.
+    const coarse = !!(typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    this.coarse = coarse;
+    this.budget = Number.isFinite(opts.budget) ? opts.budget : coarse ? 4 : 0;
+    this.scale = Number.isFinite(opts.scale) ? opts.scale : coarse ? 0.75 : 1;
     this.size = new THREE.Vector2(2, 2);
+    this.maps = { sky: null, subject: null, depth: null };
     this._seq = 0;
     this._disposed = false;
 
@@ -45,6 +54,12 @@ export class Grade {
       uniforms: {
         tSrc: { value: null },
         tPaint: { value: null },
+        tSky: { value: null },
+        tSubject: { value: null },
+        tDepth: { value: null },
+        uHasSky: { value: 0 },
+        uHasSubject: { value: 0 },
+        uHasDepth: { value: 0 },
         uType: { value: 0 },
         uCentre: { value: new THREE.Vector2(0.5, 0.5) },
         uRadii: { value: new THREE.Vector2(0.35, 0.35) },
@@ -119,10 +134,12 @@ export class Grade {
     const pw = Math.max(2, Math.floor(w));
     const ph = Math.max(2, Math.floor(h));
     this.size.set(pw, ph);
-    for (const rt of [this.rtA, this.rtB, this.rtMask, this.source, ...(this.pool || [])]) rt.setSize(pw, ph);
+    const rw = Math.max(2, Math.floor(pw * this.scale));
+    const rh = Math.max(2, Math.floor(ph * this.scale));
+    for (const rt of [this.rtA, this.rtB, this.rtMask, this.source, ...(this.pool || [])]) rt.setSize(rw, rh);
     this.presentMat.uniforms.uSplit.value = this.splitX;
     this.maskMat.uniforms.uAspect.value = pw / ph;
-    if (this.rtBefore) this.rtBefore.setSize(pw, ph);
+    if (this.rtBefore) this.rtBefore.setSize(rw, rh);
     for (const l of this.layers) {
       if (l.paint) l.paintDirty = true;
       l.dirty = true;
@@ -240,6 +257,47 @@ export class Grade {
     l.dirty = true;
   }
 
+  /**
+   * Segmentation maps for the sky / background / depth masks. URLs are pack
+   * files; a missing one leaves that mask on its heuristic. Textures load
+   * asynchronously and every mask is rebuilt when they arrive.
+   */
+  setMaps(maps = {}) {
+    const load = (url) => new Promise((res) => {
+      if (!url) return res(null);
+      new THREE.TextureLoader().load(
+        url,
+        (t) => { t.colorSpace = THREE.NoColorSpace; t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter; res(t); },
+        undefined,
+        () => res(null),
+      );
+    });
+    Promise.all([load(maps.sky), load(maps.subject), load(maps.depth)]).then(([sky, subject, depth]) => {
+      for (const [k, t] of [['sky', sky], ['subject', subject], ['depth', depth]]) {
+        if (this.maps[k] && this.maps[k] !== t) this.maps[k].dispose();
+        this.maps[k] = t;
+      }
+      for (const l of this.layers) l.dirty = true;
+    });
+  }
+
+  /** Read a pack's meta and attach whatever maps it names. */
+  async setMapsFromPack(pack) {
+    if (!pack) return this.setMaps({});
+    const base = String(pack).replace(/\/+$/, '');
+    try {
+      const meta = await fetch(base + '/meta.json').then((r) => (r.ok ? r.json() : null));
+      if (!meta) return this.setMaps({});
+      this.setMaps({
+        sky: meta.sky ? base + '/' + meta.sky : null,
+        subject: meta.subject ? base + '/' + meta.subject : null,
+        depth: meta.depthseg ? base + '/' + meta.depthseg : null,
+      });
+    } catch {
+      this.setMaps({});
+    }
+  }
+
   setParam(id, key, v) {
     const l = this.layer(id); if (!l) return;
     const p = l.spec.params[key];
@@ -348,6 +406,12 @@ export class Grade {
     const u = this.maskMat.uniforms;
     u.tSrc.value = src.texture;
     u.tPaint.value = l.paint || null;
+    u.tSky.value = this.maps.sky || null;
+    u.tSubject.value = this.maps.subject || null;
+    u.tDepth.value = this.maps.depth || null;
+    u.uHasSky.value = this.maps.sky ? 1 : 0;
+    u.uHasSubject.value = this.maps.subject ? 1 : 0;
+    u.uHasDepth.value = this.maps.depth ? 1 : 0;
     u.uType.value = { none: 0, radial: 1, linear: 2, luminance: 3, range: 4, brush: 5, sky: 6, background: 7, depth: 8 }[m.type] ?? 0;
     u.uCentre.value.set(m.cx, m.cy);
     u.uRadii.value.set(Math.max(0.01, m.rx), Math.max(0.01, m.ry));
@@ -379,9 +443,13 @@ export class Grade {
   render(src, target) {
     if (!this.enabled || this._disposed) return false;
     const w = this.size.x, h = this.size.y;
+    // The phone budget renders the first N enabled layers; the rest stay in the
+    // stack (and in the file) but are held off the GPU.
+    let pass = this.layers.filter((l) => l.enabled !== false);
+    if (this.budget > 0) pass = pass.slice(0, this.budget);
     // No enabled layer is still a valid state: the frame passes through
     // untouched rather than the last presented frame sticking to the target.
-    if (!this.layers.some((l) => l.enabled !== false)) {
+    if (!pass.length) {
       this._blit(this._plain(src), target);
       return true;
     }
@@ -397,8 +465,7 @@ export class Grade {
 
     let cur = src;
     let k = 0;
-    for (const l of this.layers) {
-      if (l.enabled === false) continue;
+    for (const l of pass) {
       const out = this.pool[k % 3];
       const dst = this.pool[(k + 1) % 3];
       k += 2;

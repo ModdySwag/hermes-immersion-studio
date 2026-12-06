@@ -761,6 +761,7 @@ function sceneSource(list, opts) {
   }
   if (opts && opts.grade) {
     lines.push(`  const grade = createGrade(engine, GRADE);`);
+    lines.push(`  grade.setMapsFromPack(PACK);`);
     lines.push(`  engine.setGrade(grade);`);
     lines.push(`  window.__grade = grade;`);
   }
@@ -1131,6 +1132,7 @@ function writeProject(target, effectsList, opts, title) {
   if (wanted) {
     const src = path.resolve(ROOT, wanted);
     const dest = path.join(assets, 'packs', path.basename(wanted));
+    console.log('pack:', wanted, 'src?', fs.existsSync(path.join(src, 'meta.json')), 'dest?', fs.existsSync(dest));
     if (src.startsWith(ROOT) && fs.existsSync(path.join(src, 'meta.json')) && !fs.existsSync(dest)) copyDir(src, dest);
   }
 
@@ -1900,6 +1902,9 @@ function handle(name, args) {
       if (typeof args.headline === 'string' && args.headline.trim()) opts.headline = args.headline.trim().slice(0, 80);
       if (typeof args.description === 'string' && args.description.trim()) opts.description = args.description;
       if (typeof args.canonical === 'string' && args.canonical.trim()) opts.canonical = args.canonical;
+      // The pack is scene data: it must reach PARAMS (for PACK) and the asset
+      // copier, or a page built from dropped art ships the demo pack instead.
+      if (typeof args.pack === 'string' && args.pack.trim()) opts.pack = args.pack.trim();
       if (Array.isArray(args.chapters) && args.chapters.length) opts.chapters = args.chapters;
       writeProject(out, use, opts, args.title || (look ? look.name : 'Immersive page'));
       let scenePath;

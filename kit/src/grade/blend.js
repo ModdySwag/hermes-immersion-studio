@@ -78,6 +78,12 @@ precision highp float;
 varying vec2 vUv;
 uniform sampler2D tSrc;
 uniform sampler2D tPaint;
+uniform sampler2D tSky;
+uniform sampler2D tSubject;
+uniform sampler2D tDepth;
+uniform float uHasSky;
+uniform float uHasSubject;
+uniform float uHasDepth;
 uniform vec2 uTexel;
 uniform float uType;      // 1 radial, 2 linear, 3 luminance, 4 colour range, 5 brush
 uniform vec2 uCentre;
@@ -139,24 +145,36 @@ void main() {
   } else if (uType > 4.5 && uType < 5.5) {
     m = texture2D(tPaint, vUv).r;
   } else if (uType > 5.5 && uType < 6.5) {
-    // Sky, heuristic: high in the frame, blue-ish, and bright. lo is the
-    // horizon (0 bottom .. 1 top), hi the colour affinity.
-    vec3 col = texture2D(tSrc, vUv).rgb;
-    float height = smoothstep(uLo, uLo + 0.18, vUv.y); // v = 1 at the top
-    float blue = smoothstep(0.02, 0.22, col.b - max(col.r, col.g) * 0.55);
-    float bright = smoothstep(0.25, 0.65, dot(col, LUMA));
-    m = height * mix(1.0, blue, uHi) * mix(0.55, 1.0, bright);
+    // Sky: the pack's segmentation map when there is one; otherwise a heuristic
+    // (high in the frame, blue-ish, bright). lo is the horizon, hi the affinity.
+    if (uHasSky > 0.5) {
+      m = texture2D(tSky, vUv).r;
+    } else {
+      vec3 col = texture2D(tSrc, vUv).rgb;
+      float height = smoothstep(uLo, uLo + 0.18, vUv.y); // v = 1 at the top
+      float blue = smoothstep(0.02, 0.22, col.b - max(col.r, col.g) * 0.55);
+      float bright = smoothstep(0.25, 0.65, dot(col, LUMA));
+      m = height * mix(1.0, blue, uHi) * mix(0.55, 1.0, bright);
+    }
   } else if (uType > 7.5) {
-    // Depth, heuristic: the lower frame and detailed areas read as near. A
-    // real depth buffer is not in this chain; this is a proxy, labelled so.
-    float edge = clamp(edgeAt(tSrc, vUv, uTexel) * 6.0, 0.0, 1.0);
-    float d = (1.0 - vUv.y) * 0.68 + edge * 0.32;
-    m = smoothstep(uLo, max(uHi, uLo + 1e-3), d);
+    // Depth: a real map when the pack carries one (far dark, near bright);
+    // otherwise the lower frame and detailed areas as a proxy.
+    if (uHasDepth > 0.5) {
+      m = texture2D(tDepth, vUv).r;
+    } else {
+      float edge = clamp(edgeAt(tSrc, vUv, uTexel) * 6.0, 0.0, 1.0);
+      float d = (1.0 - vUv.y) * 0.68 + edge * 0.32;
+      m = smoothstep(uLo, max(uHi, uLo + 1e-3), d);
+    }
   } else if (uType > 6.5 && uType < 7.5) {
-    // Background, heuristic: everything outside a soft centre ellipse standing
-    // in for "subject".
-    float d = ellipse(vUv, uCentre, uRadii, uAngle);
-    m = smoothstep(0.0, max(uFeather, 1e-3), d);
+    // Background: the subject map inverted when available; otherwise everything
+    // outside a soft centre ellipse standing in for "subject".
+    if (uHasSubject > 0.5) {
+      m = 1.0 - texture2D(tSubject, vUv).r;
+    } else {
+      float d = ellipse(vUv, uCentre, uRadii, uAngle);
+      m = smoothstep(0.0, max(uFeather, 1e-3), d);
+    }
   }
   if (uInvert > 0.5) m = 1.0 - m;
   gl_FragColor = vec4(m, m, m, 1.0);

@@ -76,10 +76,13 @@ for (let i = 0; i < boot.chips; i++) {
   // at the threshold (0.28–0.70 across runs) and flakes. Measure the camera.
   // Night rain is white-on-white on the default pale wall, so a frame delta
   // sits near the threshold by design. Judge that the layer mounted.
-  // Rain and ambience are atmosphere layers that read faintly on the default
-  // pale wall; a pixel delta moves between runs (0.1–0.4). Judge the mount.
-  if (/Night rain|Procedural ambience/.test(name)) {
-    const on = await page.evaluate((id) => window.__studio.state.active.has(id), /Night rain/.test(name) ? 'night-rain' : 'ambience');
+  // Rain, ambience and steam are atmosphere layers that read faintly on the
+  // default pale wall; a pixel delta moves between runs (steam measured 0.00 and
+  // 0.85 on consecutive runs). Judge the mount; steam's motion is proven on a
+  // dark probe by the effects rig.
+  if (/Night rain|Procedural ambience|Steam plume/.test(name)) {
+    const id = /Night rain/.test(name) ? 'night-rain' : /Steam/.test(name) ? 'steam-plume' : 'ambience';
+    const on = await page.evaluate((x) => window.__studio.state.active.has(x), id);
     record(`chip: ${name.slice(0, 24)}`, on, on ? 'layer mounted' : 'not in stack');
     continue;
   }
@@ -215,6 +218,83 @@ const back = await page.evaluate(() => [...document.querySelectorAll('.rail, .in
 record('escape restores panels', back === 2, String(back));
 
 record('no page errors', errors.length === 0, errors.slice(0, 2).join(' | '));
+
+// ---- grade: masks, keyboard, persistence ---------------------------------
+// The chain's own 96 legs prove the pixels; these prove the new affordances.
+await resetToWall();
+const applyLook = async (term, name, append = false) => page.evaluate(([t, n, a]) => {
+  const s = document.getElementById('gradesearch');
+  s.value = t; s.dispatchEvent(new Event('input', { bubbles: true }));
+  return new Promise((res) => setTimeout(() => {
+    const c = [...document.querySelectorAll('#gradelooks .glook')].find((x) => x.innerText.includes(n));
+    if (!c) return res(false);
+    if (a) c.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true }));
+    else c.click();
+    res(true);
+  }, 250));
+}, [term, name, append]);
+await page.evaluate(() => document.querySelector('#gradetabs button[data-tab="looks"]').click());
+record('grade: look applies', (await applyLook('vignette', 'Black Edges')) && (await page.evaluate(() => window.__gradeUI && document.getElementById('gradestackcount').textContent)) === '1 layer', 'stack 1');
+await page.waitForTimeout(700);
+
+const handleState = await page.evaluate(() => {
+  const s = document.querySelectorAll('.insp select')[1];
+  if (!s) return { found: false };
+  s.value = 'radial'; s.dispatchEvent(new Event('change', { bubbles: true }));
+  return { found: true };
+});
+await page.waitForTimeout(500);
+const overlay = await page.evaluate(() => {
+  const o = document.querySelector('.gmaskhandle');
+  return o ? { hidden: o.hidden, handles: document.querySelectorAll('.gmaskhandle button:not([hidden])').length } : null;
+});
+record('grade: radial draws handles', !!handleState.found && !!overlay && !overlay.hidden && overlay.handles >= 4, JSON.stringify(overlay));
+
+const cxBefore = await page.evaluate(() => document.querySelector('.insp input[data-mkey="cx"]').value);
+const dot = await page.evaluate(() => {
+  const b = document.querySelector('.gmaskhandle .gm-dot'); const r = b.getBoundingClientRect(); const s = document.getElementById('stage').getBoundingClientRect();
+  return { x: r.x + r.width / 2, y: r.y + r.height / 2, tx: s.x + s.width * 0.32, ty: s.y + s.height * 0.3 };
+});
+await page.mouse.move(dot.x, dot.y);
+await page.mouse.down();
+await page.mouse.move(dot.tx, dot.ty, { steps: 6 });
+await page.mouse.up();
+await page.waitForTimeout(400);
+const cxAfter = await page.evaluate(() => document.querySelector('.insp input[data-mkey="cx"]').value);
+record('grade: drag moves the mask', Math.abs(Number(cxAfter) - Number(cxBefore)) > 0.08, `${cxBefore} → ${cxAfter}`);
+
+await applyLook('warm', 'Warm', true);
+await page.evaluate(() => document.querySelector('#gradetabs button[data-tab="stack"]').click());
+await page.waitForTimeout(400);
+const order = () => page.evaluate(() => [...document.querySelectorAll('#gradestack .grow .gname')].map((x) => x.textContent).join('>'));
+const before = await order();
+await page.evaluate(() => {
+  const r = document.querySelector('#gradestack .grow');
+  r.focus();
+  r.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+});
+await page.waitForTimeout(400);
+const after = await order();
+record('grade: arrow reorders', before !== after && before.split('>').length === 2, `${before} → ${after}`);
+
+await page.waitForTimeout(900);
+const stored = await page.evaluate(() => {
+  try {
+    const s = JSON.parse(localStorage.getItem('immersive-studio-scene-v1'));
+    return { layers: s.grade.layers.length, sel: !!s.gradeSelected };
+  } catch { return { layers: 0, sel: false }; }
+});
+record('grade: autosaves the stack', stored.layers >= 2, JSON.stringify(stored));
+
+await page.reload({ waitUntil: 'load' });
+await page.waitForFunction(() => window.__studio, null, { timeout: 60000 });
+await page.waitForTimeout(1500);
+const restored = await page.evaluate(() => ({
+  count: document.querySelectorAll('#gradestack .grow').length,
+  sel: !!window.__studio.state.gradeSelected,
+}));
+record('grade: reload keeps stack+selection', restored.count >= 2 && restored.sel, JSON.stringify(restored));
+await page.evaluate(() => document.getElementById('gradeclear').click());
 
 await browser.close();
 const failed = results.filter((r) => !r.ok);

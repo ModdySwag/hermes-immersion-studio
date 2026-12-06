@@ -209,6 +209,41 @@ def add_relight_maps(albedo_rgb, height, out, args, meta):
     return meta
 
 
+def add_seg_maps(rgb, out, meta):
+    """Write sky/subject/depth maps with the local ONNX pass, when it is set up.
+
+    The models and their venv are optional: without them the pack is still a
+    pack, and the sky/background/depth masks fall back to frame heuristics.
+    """
+    here = os.path.dirname(os.path.abspath(__file__))
+    py = os.path.join(here, ".venv", "Scripts", "python.exe")
+    seg = os.path.join(here, "seg.py")
+    if not (os.path.isfile(py) and os.path.isfile(seg)):
+        print("  seg: skipped (packer/.venv or packer/seg.py missing)")
+        return meta
+    import subprocess, tempfile, shutil
+    tmp = tempfile.mkdtemp(prefix="seg-", dir=out)
+    try:
+        src = os.path.join(tmp, "src.png")
+        Image.fromarray((np.clip(rgb, 0.0, 1.0) * 255.0 + 0.5).astype(np.uint8)).save(src)
+        r = subprocess.run(
+            [py, seg, src, "--outdir", os.path.join(tmp, "m")],
+            capture_output=True, text=True, timeout=180,
+        )
+        if r.returncode != 0:
+            print("  seg failed: " + (r.stderr or r.stdout).strip().splitlines()[-1][:160])
+            return meta
+        for key, src_name in (("sky", "sky.png"), ("subject", "subject.png"), ("depthseg", "depth.png")):
+            shutil.move(os.path.join(tmp, "m", "src", src_name), os.path.join(out, key + ".png"))
+            meta[key] = key + ".png"
+        print("  seg maps: sky.png subject.png depth-seg.png")
+    except Exception as e:  # noqa: BLE001 - a timeout must not lose the pack
+        print(f"  seg failed: {e}")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return meta
+
+
 def pack16(r, g, b):
     return np.stack([r, g, b], axis=-1)
 
@@ -245,6 +280,7 @@ def main():
     ap.add_argument("--relight-only", action="store_true", help="add albedo/depth/normal to an existing pack only")
     ap.add_argument("--relight-scale", type=float, default=0.06, help="depth low-pass radius as a fraction of the shortest side")
     ap.add_argument("--normal-strength", type=float, default=3.0, help="normal map bump strength (1 = subtle, 5 = strong)")
+    ap.add_argument("--no-seg", action="store_true", help="skip the sky/subject/depth segmentation pass")
     args = ap.parse_args()
 
     name = args.name or os.path.splitext(os.path.basename(args.source))[0]
@@ -308,6 +344,8 @@ def main():
         "heightmap": "height.png",
     }
     add_relight_maps(art, height, out, args, meta)
+    if not args.no_seg:
+        add_seg_maps(art, out, meta)
     with open(os.path.join(out, "meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, indent=2)
 

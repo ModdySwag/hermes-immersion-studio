@@ -221,7 +221,7 @@ function scheduleSweep() {
 
 const libraryById = new Map();
 
-export function mountGrade({ engine, grade, state, canvas, toast, onChange }) {
+export function mountGrade({ engine, grade, state, canvas, toast, onChange, save }) {
   const rail = {
     box: document.getElementById('gradebox'),
     tabs: document.getElementById('gradetabs'),
@@ -440,6 +440,7 @@ export function mountGrade({ engine, grade, state, canvas, toast, onChange }) {
     refreshRecommends();
     if (!rows.length) {
       rail.stack.appendChild(el('div', 'note', 'No grade layers. Add a filter, or apply a look from the library.'));
+      syncHandles();
       return;
     }
     rows.slice().reverse().forEach((l, revI) => {
@@ -464,7 +465,7 @@ export function mountGrade({ engine, grade, state, canvas, toast, onChange }) {
 
       const name = el('button', 'gname', esc(l.spec.name));
       name.type = 'button';
-      name.onclick = () => { state.gradeSelected = l.id; state.selected = null; renderStack(); onChange(); };
+      name.onclick = () => { state.gradeSelected = l.id; state.selected = null; persist(); renderStack(); onChange(); };
       row.appendChild(name);
 
       if (l.mask.type !== 'none') row.appendChild(el('span', 'gmask', 'MASK'));
@@ -484,7 +485,42 @@ export function mountGrade({ engine, grade, state, canvas, toast, onChange }) {
       };
       row.appendChild(del);
 
-      row.onclick = () => { state.gradeSelected = l.id; state.selected = null; renderStack(); onChange(); };
+      row.onclick = () => {
+        if (state.gradeSelected === l.id) return;
+        state.gradeSelected = l.id; state.selected = null; persist(); renderStack(); onChange();
+      };
+      // Keyboard: the row is the control. Up/Down reorder (Bypass on B,
+      // Delete removes), so the stack is usable without a pointer.
+      row.tabIndex = 0;
+      row.setAttribute('role', 'listitem');
+      row.setAttribute('aria-label', l.spec.name + (l.enabled === false ? ', bypassed' : '') + (l.mask.type !== 'none' ? ', masked' : ''));
+      row.onfocus = () => {
+        if (state.gradeSelected === l.id) return;
+        state.gradeSelected = l.id; state.selected = null; persist(); renderStack(); onChange();
+      };
+      row.onkeydown = (e) => {
+        const k = e.key;
+        if (k === 'ArrowUp' && i < grade.layers.length - 1) { grade.move(l.id, i + 1); }
+        else if (k === 'ArrowDown' && i > 0) { grade.move(l.id, i - 1); }
+        else if (k === 'b' || k === 'B') { grade.enable(l.id, l.enabled === false); }
+        else if (k === 'Delete' || k === 'Backspace') {
+          e.preventDefault();
+          grade.remove(l.id);
+          if (state.gradeSelected === l.id) state.gradeSelected = null;
+          state.grade = grade.toJSON();
+          markDirty(true);
+          renderStack();
+          rail.stack.querySelector('.grow')?.focus();
+          onChange();
+          return;
+        } else if (k === 'Enter' || k === ' ') { e.preventDefault(); }
+        else return;
+        e.preventDefault();
+        state.grade = grade.toJSON();
+        markDirty(true);
+        renderStack();
+        rail.stack.querySelector('.grow[data-id="' + l.id + '"]')?.focus();
+      };
       row.ondragstart = () => { dragId = l.id; row.classList.add('dragging'); };
       row.ondragend = () => { dragId = null; row.classList.remove('dragging'); renderStack(); };
       row.ondragover = (e) => e.preventDefault();
@@ -501,6 +537,11 @@ export function mountGrade({ engine, grade, state, canvas, toast, onChange }) {
       };
       rail.stack.appendChild(row);
     });
+    const enabledCount = grade.layers.filter((l) => l.enabled !== false).length;
+    if (grade.budget > 0 && enabledCount > grade.budget) {
+      rail.stack.appendChild(el('div', 'note', 'Phone: first ' + grade.budget + ' layers render; ' + (enabledCount - grade.budget) + ' held. Reorder to choose which.'));
+    }
+    syncHandles();
   }
 
   function setTab(next) {
@@ -649,7 +690,8 @@ export function mountGrade({ engine, grade, state, canvas, toast, onChange }) {
         w.appendChild(o);
         const i = el('input');
         i.type = 'range'; i.min = min; i.max = max; i.step = step; i.value = mp[key];
-        i.oninput = () => { grade.setMask(layer.id, { [key]: Number(i.value) }); o.textContent = Number(i.value).toFixed(2); state.grade = grade.toJSON(); markDirty(); };
+        i.dataset.mkey = key;
+        i.oninput = () => { grade.setMask(layer.id, { [key]: Number(i.value) }); o.textContent = Number(i.value).toFixed(2); state.grade = grade.toJSON(); markDirty(); syncHandles(); };
         w.appendChild(i);
         return w;
       };
@@ -661,7 +703,9 @@ export function mountGrade({ engine, grade, state, canvas, toast, onChange }) {
         mk.appendChild(num('Angle', 'angle', -180, 180, 1));
         mk.appendChild(num('Feather', 'feather', 0, 1, 0.01));
       } else if (mp.type === 'linear') {
+        mk.appendChild(num('From X', 'p0x', 0, 1, 0.01));
         mk.appendChild(num('From Y', 'p0y', 0, 1, 0.01));
+        mk.appendChild(num('To X', 'p1x', 0, 1, 0.01));
         mk.appendChild(num('To Y', 'p1y', 0, 1, 0.01));
         mk.appendChild(num('Feather', 'feather', 0, 1, 0.01));
       } else if (mp.type === 'luminance') {
@@ -677,18 +721,18 @@ export function mountGrade({ engine, grade, state, canvas, toast, onChange }) {
         mk.appendChild(col);
         mk.appendChild(num('Tolerance', 'tolerance', 0.02, 1, 0.01));
       } else if (mp.type === 'sky') {
-        mk.appendChild(el('div', 'note', 'Heuristic: high, blue and bright. Not a segmentation pass.'));
+        mk.appendChild(el('div', 'note', grade.maps.sky ? 'Segmentation map from this pack.' : 'Heuristic: high, blue and bright. No map in this pack.'));
         mk.appendChild(num('Horizon', 'lo', 0, 0.9, 0.01));
         mk.appendChild(num('Colour affinity', 'hi', 0, 1, 0.01));
       } else if (mp.type === 'background') {
-        mk.appendChild(el('div', 'note', 'Everything outside a soft centre ellipse.'));
+        mk.appendChild(el('div', 'note', grade.maps.subject ? 'Subject map from this pack, inverted.' : 'Heuristic: everything outside a soft centre ellipse. No map in this pack.'));
         mk.appendChild(num('Centre X', 'cx', 0, 1, 0.01));
         mk.appendChild(num('Centre Y', 'cy', 0, 1, 0.01));
         mk.appendChild(num('Radius X', 'rx', 0.05, 1, 0.01));
         mk.appendChild(num('Radius Y', 'ry', 0.05, 1, 0.01));
         mk.appendChild(num('Feather', 'feather', 0.01, 1, 0.01));
       } else if (mp.type === 'depth') {
-        mk.appendChild(el('div', 'note', 'Heuristic: lower frame and fine detail read as near.'));
+        mk.appendChild(el('div', 'note', grade.maps.depth ? 'Depth map from this pack.' : 'Heuristic: lower frame and fine detail read as near. No map in this pack.'));
         mk.appendChild(num('Far', 'lo', 0, 0.95, 0.01));
         mk.appendChild(num('Near', 'hi', 0.05, 1, 0.01));
       } else if (mp.type === 'brush') {
@@ -718,6 +762,7 @@ export function mountGrade({ engine, grade, state, canvas, toast, onChange }) {
     grade.compare = mode;
     for (const b of document.querySelectorAll('#gradecompare button')) b.classList.toggle('on', b.dataset.cmp === mode);
     document.body.classList.toggle('comparing', mode !== 'off');
+    syncHandles();
   }
 
   // ------------------------------------------------------------------- painting
@@ -747,6 +792,190 @@ export function mountGrade({ engine, grade, state, canvas, toast, onChange }) {
   const stop = () => { painting = false; };
   canvas.addEventListener('pointerup', stop);
   canvas.addEventListener('pointerleave', stop);
+
+  // ------------------------------------------------------------- mask handles
+  // Without this a masked layer is set blind from sliders. The overlay draws the
+  // actual ring or line on the stage; each handle is a pointer target and a
+  // focusable control (arrows nudge, Shift is coarse). UV y is up, SVG y is down.
+  const host = canvas.parentElement;
+  const overlay = document.createElement('div');
+  overlay.className = 'gmaskhandle';
+  overlay.innerHTML = '<svg aria-hidden="true"></svg>';
+  overlay.hidden = true;
+  host.appendChild(overlay);
+  const svg = overlay.querySelector('svg');
+  const NS = 'http://www.w3.org/2000/svg';
+  const mkSvg = (tag) => { const n = document.createElementNS(NS, tag); svg.appendChild(n); return n; };
+  const ring = mkSvg('ellipse'); ring.setAttribute('class', 'gm-ring');
+  const ringF = mkSvg('ellipse'); ringF.setAttribute('class', 'gm-ring');
+  const axisX = mkSvg('line'); axisX.setAttribute('class', 'gm-axis');
+  const axisY = mkSvg('line'); axisY.setAttribute('class', 'gm-axis');
+  const line = mkSvg('line'); line.setAttribute('class', 'gm-axis');
+  const mkBtn = (cls, label) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = cls; b.setAttribute('aria-label', label); b.title = label; b.hidden = true;
+    overlay.appendChild(b);
+    return b;
+  };
+  const hCentre = mkBtn('gm-dot', 'Move mask centre');
+  const hX = mkBtn('gm-edge', 'Mask width');
+  const hY = mkBtn('gm-edge y', 'Mask height');
+  const hF = mkBtn('gm-edge f', 'Mask feather');
+  const hRot = mkBtn('gm-rot', 'Rotate mask');
+  const h0 = mkBtn('gm-end', 'First mask point');
+  const h1 = mkBtn('gm-end', 'Second mask point');
+  const HANDLES = [hCentre, hX, hY, hF, hRot, h0, h1];
+
+  const pc = (v) => (v * 100).toFixed(2) + '%';
+  const svgY = (y) => 1 - y;
+  const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+  const place = (b, x, y) => { b.style.left = pc(x); b.style.top = pc(svgY(y)); };
+  let maskDrag = null;
+
+  function syncHandles() {
+    const l = grade.layer(state.gradeSelected);
+    const t = l && l.mask.type;
+    const ell = t === 'radial' || t === 'background';
+    const lin = t === 'linear';
+    const on = !!(ell || lin) && !document.body.classList.contains('comparing');
+    overlay.hidden = !on;
+    for (const b of HANDLES) b.hidden = true;
+    for (const n of [ring, ringF, axisX, axisY, line]) n.style.display = 'none';
+    if (!on) return;
+    const m = l.mask;
+    if (ell) {
+      const a = m.angle || 0;
+      const rot = 'rotate(' + (-a).toFixed(2) + ' ' + pc(m.cx) + ' ' + pc(svgY(m.cy)) + ')';
+      ring.setAttribute('cx', pc(m.cx)); ring.setAttribute('cy', pc(svgY(m.cy)));
+      ring.setAttribute('rx', pc(m.rx)); ring.setAttribute('ry', pc(m.ry));
+      ring.setAttribute('transform', rot); ring.style.display = '';
+      ringF.setAttribute('cx', pc(m.cx)); ringF.setAttribute('cy', pc(svgY(m.cy)));
+      ringF.setAttribute('rx', pc(Math.min(1, m.rx + m.feather))); ringF.setAttribute('ry', pc(Math.min(1, m.ry + m.feather)));
+      ringF.setAttribute('transform', rot); ringF.style.display = '';
+      const co = Math.cos((a * Math.PI) / 180), si = Math.sin((a * Math.PI) / 180);
+      axisX.setAttribute('x1', pc(m.cx - m.rx * co)); axisX.setAttribute('y1', pc(svgY(m.cy - m.rx * si)));
+      axisX.setAttribute('x2', pc(m.cx + m.rx * co)); axisX.setAttribute('y2', pc(svgY(m.cy + m.rx * si)));
+      axisX.style.display = '';
+      axisY.setAttribute('x1', pc(m.cx + m.ry * si)); axisY.setAttribute('y1', pc(svgY(m.cy - m.ry * co)));
+      axisY.setAttribute('x2', pc(m.cx - m.ry * si)); axisY.setAttribute('y2', pc(svgY(m.cy + m.ry * co)));
+      axisY.style.display = '';
+      place(hCentre, m.cx, m.cy);
+      place(hX, m.cx + m.rx * co, m.cy + m.rx * si);
+      place(hY, m.cx - m.ry * si, m.cy + m.ry * co);
+      place(hF, m.cx - (m.ry + m.feather) * si, m.cy + (m.ry + m.feather) * co);
+      place(hRot, m.cx - (m.ry + m.feather + 0.06) * si, m.cy + (m.ry + m.feather + 0.06) * co);
+      hCentre.hidden = hX.hidden = hY.hidden = hF.hidden = hRot.hidden = false;
+    } else {
+      line.setAttribute('x1', pc(m.p0.x)); line.setAttribute('y1', pc(svgY(m.p0.y)));
+      line.setAttribute('x2', pc(m.p1.x)); line.setAttribute('y2', pc(svgY(m.p1.y)));
+      line.style.display = '';
+      place(h0, m.p0.x, m.p0.y); place(h1, m.p1.x, m.p1.y);
+      h0.hidden = h1.hidden = false;
+    }
+  }
+
+  // Keep the slider in step while a handle moves, without rebuilding the panel
+  // (a rebuild mid-drag would drop pointer capture).
+  function nudgeInput(key, value) {
+    const put = (k, v) => {
+      const i = document.querySelector('.insp input[data-mkey="' + k + '"]');
+      if (!i) return;
+      i.value = v;
+      const o = i.parentElement.querySelector('output');
+      if (o) o.textContent = Number(v).toFixed(2);
+    };
+    if (key === 'p0' || key === 'p1') { put(key + 'x', value.x); put(key + 'y', value.y); return; }
+    put(key, value);
+  }
+
+  function setMask(key, value, layer) {
+    grade.setMask(layer.id, { [key]: value });
+    state.grade = grade.toJSON();
+    markDirty();
+    syncHandles();
+    nudgeInput(key, value);
+  }
+
+  function dragHandle(btn, kind) {
+    btn.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const l = grade.layer(state.gradeSelected);
+      if (!l) return;
+      btn.setPointerCapture(e.pointerId);
+      maskDrag = { kind, id: l.id };
+    });
+    btn.addEventListener('pointermove', (e) => {
+      if (!maskDrag || maskDrag.kind !== kind) return;
+      const l = grade.layer(maskDrag.id);
+      if (!l) return;
+      const p = uvFrom(e);
+      const m = l.mask;
+      if (kind === 'centre') { setMask('cx', clamp(p.x, 0, 1), l); setMask('cy', clamp(p.y, 0, 1), l); }
+      else if (kind === 'p0') setMask('p0', { x: clamp(p.x, 0, 1), y: clamp(p.y, 0, 1) }, l);
+      else if (kind === 'p1') setMask('p1', { x: clamp(p.x, 0, 1), y: clamp(p.y, 0, 1) }, l);
+      else if (kind === 'rot') {
+        const a = Math.atan2(p.y - m.cy, p.x - m.cx) * 180 / Math.PI;
+        setMask('angle', Math.round(a), l);
+      } else {
+        const a = (m.angle || 0) * Math.PI / 180;
+        const co = Math.cos(a), si = Math.sin(a);
+        const dx = p.x - m.cx, dy = p.y - m.cy;
+        if (kind === 'x') setMask('rx', clamp(Math.abs(dx * co + dy * si), 0.02, 1), l);
+        if (kind === 'y') setMask('ry', clamp(Math.abs(-dx * si + dy * co), 0.02, 1), l);
+        if (kind === 'f') setMask('feather', clamp(Math.abs(-dx * si + dy * co) - m.ry, 0, 1), l);
+      }
+    });
+    const end = () => { if (maskDrag && maskDrag.kind === kind) { maskDrag = null; onChange(); } };
+    btn.addEventListener('pointerup', end);
+    btn.addEventListener('pointercancel', end);
+  }
+
+  // Arrows nudge; Tab reaches every handle even while it is under the pointer.
+  function keyHandle(btn, kind) {
+    btn.addEventListener('keydown', (e) => {
+      const l = grade.layer(state.gradeSelected);
+      if (!l) return;
+      const step = e.shiftKey ? 0.05 : 0.005;
+      const m = l.mask;
+      let used = true;
+      if (kind === 'p0' || kind === 'p1') {
+        const p = kind === 'p0' ? { ...m.p0 } : { ...m.p1 };
+        if (e.key === 'ArrowLeft') p.x = clamp(p.x - step, 0, 1);
+        else if (e.key === 'ArrowRight') p.x = clamp(p.x + step, 0, 1);
+        else if (e.key === 'ArrowUp') p.y = clamp(p.y + step, 0, 1);
+        else if (e.key === 'ArrowDown') p.y = clamp(p.y - step, 0, 1);
+        else used = false;
+        if (used) setMask(kind, p, l);
+      } else if (kind === 'centre') {
+        if (e.key === 'ArrowLeft') setMask('cx', clamp(m.cx - step, 0, 1), l);
+        else if (e.key === 'ArrowRight') setMask('cx', clamp(m.cx + step, 0, 1), l);
+        else if (e.key === 'ArrowUp') setMask('cy', clamp(m.cy + step, 0, 1), l);
+        else if (e.key === 'ArrowDown') setMask('cy', clamp(m.cy - step, 0, 1), l);
+        else used = false;
+      } else if (kind === 'rot') {
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') setMask('angle', clamp((m.angle || 0) - (e.shiftKey ? 15 : 2), -180, 180), l);
+        else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') setMask('angle', clamp((m.angle || 0) + (e.shiftKey ? 15 : 2), -180, 180), l);
+        else used = false;
+      } else {
+        const key = kind === 'x' ? 'rx' : kind === 'y' ? 'ry' : 'feather';
+        const min = kind === 'f' ? 0 : 0.02;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') setMask(key, clamp(m[key] - step, min, 1), l);
+        else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') setMask(key, clamp(m[key] + step, min, 1), l);
+        else used = false;
+      }
+      if (used) { e.preventDefault(); e.stopPropagation(); }
+    });
+  }
+
+  dragHandle(hCentre, 'centre'); keyHandle(hCentre, 'centre');
+  dragHandle(hX, 'x'); keyHandle(hX, 'x');
+  dragHandle(hY, 'y'); keyHandle(hY, 'y');
+  dragHandle(hF, 'f'); keyHandle(hF, 'f');
+  dragHandle(hRot, 'rot'); keyHandle(hRot, 'rot');
+  dragHandle(h0, 'p0'); keyHandle(h0, 'p0');
+  dragHandle(h1, 'p1'); keyHandle(h1, 'p1');
+  window.addEventListener('resize', syncHandles);
+
 
   // ------------------------------------------------------------------- wiring
   rail.tabs.onclick = (e) => {
@@ -845,7 +1074,11 @@ export function mountGrade({ engine, grade, state, canvas, toast, onChange }) {
   });
 
   let dirtyTimer = 0;
+  const persist = save || (() => {});
   function markDirty(now) {
+    // Every grade edit is a scene edit: persist it (scheduleSave debounces).
+    state.grade = grade.toJSON();
+    persist();
     if (now) onChange();
     else {
       clearTimeout(dirtyTimer);

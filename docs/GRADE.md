@@ -19,7 +19,7 @@ product (1,114 presets parsed out of `C:\ProgramData\ON1\ON1 Effects 2026\Preset
 | `kit/src/grade/ops/index.js` | catalogue order; `OPS` and `FRAGS` tables |
 | `studio/grade-ui.js` | library, stack, inspector, masks, compare |
 | `plugin/registry/grade-looks.json` | 711 translated looks (generated) |
-| `plugin/test-grade.mjs` | the gate: 90 legs |
+| `plugin/test-grade.mjs` | the gate: 96 legs |
 
 ## Invariants
 
@@ -48,14 +48,27 @@ weather · photo · selective · invert (28)
 ## Masks
 
 `none` (Everything) · `radial` · `linear` · `luminance` · `range` (colour) ·
-`brush` (paint on the stage, shift to erase) · `sky` · `background`.
+`brush` (paint on the stage, shift to erase) · `sky` · `background` · `depth`.
 
-`sky` and `background` are **heuristics**, not segmentation: sky is upper-frame
-and blue/bright weighted (horizon + colour affinity), background is everything
-outside a soft centre ellipse standing in for a subject. They are labelled as
-such in the inspector. ON1's real subject/sky/depth masks need a segmentation
-pass this kit does not carry; the rig gates both heuristics on a synthetic
-sky-over-ground frame so a regression cannot pass silently.
+Radial, linear and background masks draw **handles on the stage**: a ring or
+line, a centre dot, axis, feather and rotation targets. Drag one, or Tab to it
+and use the arrow keys (Shift is coarse); the inspector sliders stay in step.
+A masked layer is no longer set blind.
+
+`sky`, `background` and `depth` use **segmentation maps when the pack carries
+them** (`sky.png`, `subject.png`, `depth.png` written by `packer/pack.py`), and
+fall back to frame heuristics when it does not: sky is upper-frame and
+blue/bright weighted, background is everything outside a soft centre ellipse,
+depth is lower-frame plus local detail. The inspector says which is in force.
+The rig gates all three on a synthetic frame (with maps) so a regression cannot
+pass silently.
+
+The chain carries its own **phone guard**: a coarse pointer renders the first
+four enabled layers at 0.75 resolution and the stack lists how many are held.
+The rest stay in the file; reorder to choose which four run.
+
+Every grade edit persists with the scene (autosave and files carry the stack and
+the selected layer), so a reload reopens what you had.
 
 Brush strokes are serialised with the layer (`paint`: a PNG data URL on the
 512² stroke sheet) and restored on load, so a masked layer survives a save,
