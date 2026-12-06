@@ -174,6 +174,9 @@ export class Grade {
       this.setParam(id, k, params[k] ?? p.default);
     }
     this.layers.push(layer);
+    // A serialised stroke sheet comes back with the layer (built pages and
+    // scene loads); replay it off the caller's stack.
+    if (layer.paintData) this.restorePaint(id, layer.paintData).catch(() => {});
     return id;
   }
 
@@ -343,7 +346,7 @@ export class Grade {
     const m = l.mask;
     const u = this.maskMat.uniforms;
     u.tSrc.value = src.texture;
-    u.tPaint.value = l.paint ? l.paint.texture : null;
+    u.tPaint.value = l.paint || null;
     u.uType.value = { none: 0, radial: 1, linear: 2, luminance: 3, range: 4, brush: 5, sky: 6, background: 7 }[m.type] ?? 0;
     u.uCentre.value.set(m.cx, m.cy);
     u.uRadii.value.set(Math.max(0.01, m.rx), Math.max(0.01, m.ry));

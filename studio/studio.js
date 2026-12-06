@@ -2028,12 +2028,12 @@ document.getElementById('frdismiss')?.addEventListener('click', () => {
 });
 renderMode();
 syncBuildButtons();
-if (!staticMode) restoreLastBuild();
 initFinish();
 gradeUI = window.__gradeUI = mountGrade({
   engine, grade, state, canvas, toast,
   onChange: () => renderInspector(),
 });
+if (!staticMode) restoreLastBuild();
 syncChrome();
 document.getElementById('pagetitle')?.addEventListener('input', syncChrome);
 document.getElementById('target')?.addEventListener('input', syncChrome);
