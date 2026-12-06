@@ -769,7 +769,10 @@ function sceneSource(list, opts) {
   if (opts && opts.hud) {
     // Viewer bar, opt-in per build. It names the stack it shipped with; no
     // sliders, no look switching, no second sound control.
-    const hudNames = list.map((id) => (effects.effects.find((e) => e.id === id) || {}).name || id);
+    const gradeNames = (opts.grade && opts.grade.layers ? opts.grade.layers : [])
+      .map((l) => String(l.op).replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase()));
+    const hudNames = list.map((id) => (effects.effects.find((e) => e.id === id) || {}).name || id)
+      .concat(gradeNames.length ? ['Grade: ' + gradeNames.join(' + ')] : []);
     lines.push(`  window.__hud = createHud({ engine, effects: ${JSON.stringify(hudNames)} });`);
   }
   if (want.has('loader-bar') && opts && opts.loaderDrive === 'assets') {

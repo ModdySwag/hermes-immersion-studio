@@ -291,6 +291,8 @@ export function mountGrade({ engine, grade, state, canvas, toast, onChange }) {
       const star = el('button', 'gstar' + (favs.has(l.id) ? ' on' : ''), favs.has(l.id) ? '★' : '☆');
       star.type = 'button';
       star.title = 'Favourite';
+      star.setAttribute('aria-pressed', String(favs.has(l.id)));
+      star.setAttribute('aria-label', 'Favourite ' + l.name);
       star.onclick = (e) => {
         e.stopPropagation();
         const f = favourites();
@@ -414,6 +416,8 @@ export function mountGrade({ engine, grade, state, canvas, toast, onChange }) {
       row.dataset.id = l.id;
 
       const eye = el('button', 'geye', l.enabled === false ? '◌' : '●');
+      eye.setAttribute('aria-pressed', String(l.enabled !== false));
+      eye.setAttribute('aria-label', (l.enabled === false ? 'Enable ' : 'Bypass ') + l.spec.name);
       eye.type = 'button';
       eye.title = l.enabled === false ? 'Enable' : 'Bypass';
       eye.onclick = (e) => {
