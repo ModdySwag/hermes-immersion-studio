@@ -55,7 +55,7 @@ the `design-effects://guide` resource.
 |---|---|---|
 | effects | 28, all `built` | one module each, with parameters, a cost and a reduced-motion path |
 | grade ops | 28 | the page-wide look chain: colour, tone, light, texture, lens, weather |
-| looks | 711 | translated ON1 Effects presets, as real stacks, with categories and favourites |
+| looks | 711 | translated ON1 Effects presets, as real stacks, with categories and favourites, plus save/export/import of your own |
 | looks | 12 | a named stack, its parameters and a palette, applied in one click |
 | templates | 10 | 3 hero shapes and 7 page shapes |
 | blocks | 8 | the media and text shapes a page is assembled from |

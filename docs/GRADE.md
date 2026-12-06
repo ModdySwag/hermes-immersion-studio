@@ -61,6 +61,14 @@ Brush strokes are serialised with the layer (`paint`: a PNG data URL on the
 512² stroke sheet) and restored on load, so a masked layer survives a save,
 a scene load and a build. Clearing the mask re-stamps an empty sheet.
 
+## Your own looks
+
+**Save look** stores the current stack (params, masks, blends, and brush sheets)
+under a `My looks` category in `localStorage`. `Export` writes them as JSON,
+`Import` reads a file back through `sanitiseStack()`, which drops unknown ops and
+keys and clamps values — an imported look is untrusted input. Saved looks cap at
+8 layers and 60 names.
+
 Library cards carry a rendered preview: one shared 96×60 offscreen rig walks
 the visible rows (sweep, six per pass) and caches per look id. The row above the
 grid is `Recommends` — next filters from the last layer's group, never one

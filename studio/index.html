@@ -168,6 +168,8 @@
   .gtools{display:flex;gap:5px;margin:6px 0}
   .gtools .mini{flex:1}
   .grec{flex:1;border:1px solid var(--line2);background:transparent;color:var(--ink2);font:8px var(--mono);letter-spacing:.06em;height:auto;padding:3px 4px;max-width:120px}
+  .gmine{font:7px var(--mono);letter-spacing:.08em;background:var(--teal);color:var(--ground);padding:2px 3px}
+  .gdel2{border:0;background:none;color:var(--ink3);font:9px var(--mono);cursor:pointer;padding:0 1px;height:auto}
   .gthumb{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:var(--raise);border-bottom:1px solid var(--line)}
   .gsearch{width:100%;border:1px solid var(--line2);background:transparent;color:var(--ink);font:10px var(--sans);padding:5px 6px;margin-bottom:6px}
   .glook{border:1px solid var(--line);padding:6px 7px;cursor:pointer}
@@ -358,12 +360,18 @@
           <button class="mini" id="gradefav" type="button" aria-pressed="false" title="Show favourites only">★ Favs</button>
           <button class="mini" id="gradeclear" type="button" title="Remove every grade layer">Clear</button>
         </div>
+        <div class="gtools">
+          <button class="mini" id="gradesave" type="button" title="Save the current grade as one of your looks">Save look</button>
+          <button class="mini" id="gradeexport" type="button" title="Download your saved looks as JSON">Export</button>
+          <button class="mini" id="gradeimport" type="button" title="Load looks from a JSON file">Import</button>
+        </div>
         <input id="gradesearch" type="search" placeholder="search looks…" aria-label="Search looks">
         <div class="gcats" id="gradecats"></div>
         <div id="gradelooks" class="mods" style="display:grid;gap:6px"></div>
       </div>
       <div id="gradestackwrap" hidden><div id="gradestack"></div></div>
       <div id="gradepicker" hidden></div>
+      <input type="file" id="gradeimportfile" accept="application/json,.json" hidden>
     </section>
 
     <section class="mods">

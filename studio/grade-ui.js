@@ -8,6 +8,7 @@ import { OPS } from '../kit/src/grade/ops/index.js';
 import { Grade } from '../kit/src/grade/grade.js';
 
 const FAV_KEY = 'immersive-grade-favourites-v1';
+const MINE_KEY = 'immersive-grade-mylooks-v1';
 const CAT_ORDER = [
   'Black & White', 'B&W Modern', 'B&W Films', 'B&W Alternative', 'B&W Faded & Matte',
   'Colour Film', 'Color Film', 'Colour Grade', 'Color Grade', 'Colour Balance', 'Color Balance',
@@ -33,6 +34,34 @@ function favourites() {
 }
 function setFavourites(s) {
   try { localStorage.setItem(FAV_KEY, JSON.stringify([...s])); } catch { /* private mode */ }
+}
+function myLooks() {
+  try { return JSON.parse(localStorage.getItem(MINE_KEY) || '[]'); } catch { return []; }
+}
+function setMyLooks(list) {
+  try { localStorage.setItem(MINE_KEY, JSON.stringify(list)); } catch { /* private mode */ }
+}
+/** Keep only known ops and known keys, clamped — an imported file is untrusted. */
+function sanitiseStack(stack) {
+  const out = [];
+  for (const s of Array.isArray(stack) ? stack.slice(0, 8) : []) {
+    const spec = OPS[s && s.op];
+    if (!spec) continue;
+    const params = {};
+    for (const [k, v] of Object.entries((s && s.params) || {})) {
+      const p = spec.params[k];
+      if (!p) continue;
+      params[k] = p.type === 'colour' ? String(v) : p.type === 'bool' ? !!v
+        : Math.min(p.max ?? 1, Math.max(p.min ?? 0, Number(v) || 0));
+    }
+    const entry = { op: s.op, params };
+    if (s.mask && typeof s.mask === 'object') entry.mask = { ...s.mask };
+    if (Number.isFinite(Number(s.opacity))) entry.opacity = Number(s.opacity);
+    if (typeof s.blend === 'string') entry.blend = s.blend;
+    if (typeof s.paint === 'string' && s.paint.startsWith('data:image/')) entry.paint = s.paint;
+    out.push(entry);
+  }
+  return out;
 }
 
 /**
@@ -176,6 +205,10 @@ export function mountGrade({ engine, grade, state, canvas, toast, onChange }) {
     picker: document.getElementById('gradepicker'),
     clear: document.getElementById('gradeclear'),
     rec: document.getElementById('graderec'),
+    save: document.getElementById('gradesave'),
+    exportBtn: document.getElementById('gradeexport'),
+    importBtn: document.getElementById('gradeimport'),
+    importFile: document.getElementById('gradeimportfile'),
   };
   let library = { looks: [] };
   let tab = 'looks';
@@ -204,6 +237,7 @@ export function mountGrade({ engine, grade, state, canvas, toast, onChange }) {
   function categories() {
     const seen = new Map();
     for (const l of library.looks) seen.set(l.category, (seen.get(l.category) || 0) + 1);
+    if (myLooks().length && !seen.has('My looks')) seen.set('My looks', myLooks().length);
     const names = [...seen.keys()];
     names.sort((a, b) => {
       const ia = CAT_ORDER.indexOf(a), ib = CAT_ORDER.indexOf(b);
@@ -239,7 +273,9 @@ export function mountGrade({ engine, grade, state, canvas, toast, onChange }) {
     if (!rail.looks) return;
     renderCats();
     rail.looks.innerHTML = '';
-    const list = library.looks.filter(lookMatches).slice(0, 240);
+    const mine = myLooks();
+    const pool = mine.concat(library.looks);
+    const list = pool.filter(lookMatches).slice(0, 240);
     if (!list.length) {
       rail.looks.appendChild(el('div', 'note', library.looks.length ? 'No look matches that filter.' : 'Look library loading…'));
       return;
@@ -263,8 +299,19 @@ export function mountGrade({ engine, grade, state, canvas, toast, onChange }) {
         renderLibrary();
       };
       head.appendChild(star);
+      if (l.mine) {
+        const del = el('button', 'gdel2', '✕');
+        del.type = 'button';
+        del.title = 'Delete this look';
+        del.onclick = (e) => {
+          e.stopPropagation();
+          setMyLooks(myLooks().filter((x) => x.id !== l.id));
+          renderLibrary();
+        };
+        head.appendChild(del);
+      }
       card.appendChild(head);
-      card.appendChild(el('span', 'glc', esc(l.category)));
+      card.appendChild(el('span', 'glc', l.mine ? 'MY LOOKS' : esc(l.category)));
       const thumbCanvas = el('canvas', 'gthumb');
       thumbCanvas.width = THUMB_W;
       thumbCanvas.height = THUMB_H;
@@ -272,8 +319,8 @@ export function mountGrade({ engine, grade, state, canvas, toast, onChange }) {
       const apply = (append) => {
         if (!append) grade.layers.slice().forEach((x) => grade.remove(x.id));
         for (const s of l.stack) {
-          const id = grade.add(s.op, s.params);
-          if (l.opacity != null) grade.setOpacity(id, l.opacity);
+          const id = grade.add(s.op, s.params, { mask: s.mask, opacity: s.opacity, blend: s.blend, paint: s.paint });
+          if (l.opacity != null && s.opacity == null) grade.setOpacity(id, l.opacity);
         }
         state.grade = grade.toJSON();
         state.gradeSelected = grade.layers[grade.layers.length - 1]?.id || null;
@@ -675,6 +722,57 @@ export function mountGrade({ engine, grade, state, canvas, toast, onChange }) {
   rail.pickerBtn.onclick = () => {
     rail.picker.hidden = !rail.picker.hidden;
     if (!rail.picker.hidden) renderPicker();
+  };
+  rail.save.onclick = () => {
+    if (!grade.layers.length) return toast('Nothing to save — add a filter first');
+    const name = (window.prompt('Name this look') || '').trim().slice(0, 48);
+    if (!name) return;
+    const list = myLooks();
+    list.unshift({
+      id: 'mine-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 999),
+      name,
+      category: 'My looks',
+      mine: true,
+      stack: sanitiseStack(grade.toJSON().layers),
+    });
+    setMyLooks(list.slice(0, 60));
+    cat = 'My looks';
+    renderLibrary();
+    toast('Saved “' + name + '” to My looks');
+  };
+  rail.exportBtn.onclick = () => {
+    const list = myLooks();
+    if (!list.length) return toast('No saved looks yet');
+    const blob = new Blob([JSON.stringify({ schema: 1, looks: list }, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'immersion-looks.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast(list.length + ' look' + (list.length === 1 ? '' : 's') + ' exported');
+  };
+  rail.importBtn.onclick = () => rail.importFile.click();
+  rail.importFile.onchange = async () => {
+    const f = rail.importFile.files && rail.importFile.files[0];
+    if (!f) return;
+    try {
+      const j = JSON.parse(await f.text());
+      const incoming = (Array.isArray(j) ? j : j.looks) || [];
+      const clean = [];
+      for (const l of incoming.slice(0, 100)) {
+        const stack = sanitiseStack(l.stack || l.layers);
+        if (!stack.length) continue;
+        clean.push({ id: 'mine-' + Date.now().toString(36) + '-' + clean.length, name: String(l.name || 'Imported').slice(0, 48), category: 'My looks', mine: true, stack });
+      }
+      if (!clean.length) return toast('No usable looks in that file');
+      setMyLooks(clean.concat(myLooks()).slice(0, 60));
+      renderLibrary();
+      toast(clean.length + ' look' + (clean.length === 1 ? '' : 's') + ' imported');
+    } catch (e) {
+      toast('Import failed: ' + String(e.message || e).slice(0, 60));
+    } finally {
+      rail.importFile.value = '';
+    }
   };
   rail.rec.onchange = () => {
     if (!rail.rec.value) return;
