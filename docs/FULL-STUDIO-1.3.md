@@ -291,3 +291,20 @@ Reproducible copies of these suites ship in [`plugin/tests-v13/`](../plugin/test
 ## 10. Credits & licence stance
 
 MIT code in `kit/` and `plugin/`; original lab code and shader/preset data authored here. No third-party art or shader source added. Reference names and URLs belong to their owners; see the curated research notes in `docs/research/` for provenance. Built by Moddy. Cheers Moddy !
+
+## 11. Live deployment record — 27 Dec 2026
+
+**GitHub:** `ModdySwag/hermes-immersion-studio`, commit `c2f06b3` on `main`, annotated tag `1.3.0`, release <https://github.com/ModdySwag/hermes-immersion-studio/releases/tag/1.3.0>. Remote main had advanced three commits (Dependabot esbuild ^0.28.2 and a README portfolio link); the local commit was rebased onto `a1a0083` and both upstream edits were preserved.
+
+**Public site:** <https://moddys.net/studio/> on the existing IONOS webspace. The static site was staged as 134 files with CRLF text, content-hashed relative ESM imports, and current Three.js r187 vendored under a fresh `studio/vendor13/` path. The deploy plan backed up 64 replaced remote files, then uploaded 78 changed/new files, dependencies first and `studio/index.html` last.
+
+**Live proof:**
+
+- Public HTTPS read-back: **134/134 files exact SHA-256**, zero normalized-only or missing. Bare `/studio/` index is the new 47,790-byte file (`f28a81793ef3…`), matching the staged bytes.
+- Live response headers: index `Cache-Control: public, max-age=3600, must-revalidate`; an already-open tab from the previous release needs a hard refresh (Ctrl+F5).
+- Public Playwright run, fresh headless Chromium: **8/8** — Studio 1.3 workspace tabs, 55-card Atlas and search, Shader Lab compile + live pixels, Fluid Lab rendered canvas 1100 px wide, Review preview-only bridge, no console errors or HTTP ≥400.
+- **The public loader was traced live:** 53 samples, 36 visible, maximum progress 1.0, **0 resets**, finally absent. The old public build looped; the live build now plays once and leaves.
+- The deployed page is the static live demo by design: it previews labs/atlas but cannot call the localhost build API. Local `studio-builds/` and the 15-tool MCP server remain the authoring/agent side.
+- Optional golden-image suite still not run: `_probe/goldens` baselines are absent from this checkout.
+
+Rollback backup of the replaced public files is kept outside the repo under `.work/immersion-deploy/backup-studio-20261227-024405/` in the session workspace. Old `/studio/vendor/` files remain on the host but are no longer referenced.
