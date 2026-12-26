@@ -24,12 +24,13 @@ import { createAmbience } from '../kit/src/effects/ambience.js';
 import { createCandleGlow } from '../kit/src/effects/candle-glow.js';
 import { createCandleRelight } from '../kit/src/effects/candle-relight.js';
 import { createSteamPlume } from '../kit/src/effects/steam-plume.js';
-import { createLoader } from '../kit/src/ui/loader.js';
+import { createLoader } from '../kit/src/ui/loader.js?v=13-2';
 import { createTitle } from '../kit/src/ui/title.js';
 import { createChapters } from '../kit/src/ui/chapters.js';
 import { initFinish } from '../kit/src/ui/finish.js';
 import { Grade } from '../kit/src/grade/grade.js';
 import { mountGrade } from './grade-ui.js';
+import { initWorkspace } from './workspace.js';
 
 const API = 'http://127.0.0.1:8898';
 const canvas = document.getElementById('stage');
@@ -221,6 +222,8 @@ function effectiveParams() {
 function pageFields() {
   const get = (id) => (document.getElementById(id)?.value || '');
   return {
+    description: get('p-description'),
+    canonical: get('p-canonical'),
     contact: get('p-contact').trim(),
     nav: get('p-nav'),
     routes: get('p-routes'),
@@ -355,7 +358,7 @@ async function applyScene(s, { quiet = false } = {}) {
   if (Array.isArray(s.cards) && s.cards.length) state.cards = s.cards;
   if (document.getElementById('pagetitle')) document.getElementById('pagetitle').value = s.title || SCENE_TITLE_DEFAULT;
   const p = s.page || {};
-  for (const key of ['contact', 'nav', 'routes', 'chapters']) {
+  for (const key of ['description', 'canonical', 'contact', 'nav', 'routes', 'chapters']) {
     const el = document.getElementById('p-' + key);
     if (el && typeof p[key] === 'string') el.value = p[key];
   }
@@ -537,7 +540,25 @@ async function addEffect(id) {
       }
       host.innerHTML = '';
       host.style.display = '';
-      const load = createLoader({ host, label: 'Loading scene', autoplay: true, loop: true, ...P0 });
+      // A loading overlay is a one-shot event, not an ambient loop. Demonstrate
+      // one real 0→100 pass, hold briefly at full, fade, then release the DOM.
+      let disposed = false;
+      const hideTimers = [];
+      const clearHideTimers = () => { while (hideTimers.length) clearTimeout(hideTimers.pop()); };
+      const finishPreview = () => {
+        if (disposed) return;
+        hideTimers.push(setTimeout(() => {
+          if (disposed) return;
+          load.el.style.transition = 'opacity .35s ease';
+          load.el.style.opacity = '0';
+          hideTimers.push(setTimeout(() => {
+            if (disposed) return;
+            load.destroy();
+            host.style.display = 'none';
+          }, 380));
+        }, 500));
+      };
+      const load = createLoader({ host, label: 'Loading scene', autoplay: true, loop: false, ...P0, onComplete: finishPreview });
       layer = {
         name: 'loader-bar',
         label: 'Shader loader',
@@ -546,11 +567,14 @@ async function addEffect(id) {
         setSize() {},
         setEnabled(v) {
           this.enabled = v;
+          if (!v) clearHideTimers();
           load.setEnabled(v);
         },
         setHue: (v) => load.setHue(v),
         setDrift: (v) => load.setDrift(v),
         destroy() {
+          disposed = true;
+          clearHideTimers();
           load.destroy();
           host.style.display = 'none';
         },
@@ -1641,6 +1665,9 @@ document.getElementById('build').onclick = async () => {
     // Namespaced per effect: `strength` exists on both the wall and the ink, and
     // flattening every panel into one bag silently gave both the same number.
     const opts = { pack: state.pack.replace(/^\//, ''), hero: true, mobileGuard: true };
+    // A real built page loads once from asset progress. The loader's self-looping
+    // demo is only for docs/scaffolds that explicitly ask for loader:'demo'.
+    if (state.active.has('loader-bar')) opts.loaderDrive = 'assets';
     // The look palette lives as CSS custom properties on :root. A build that did
     // not carry them exported the default teal while the preview showed Ember —
     // the page and the studio disagreed about the product.
@@ -1675,6 +1702,10 @@ document.getElementById('build').onclick = async () => {
     if (nav.length) opts.nav = nav;
     const contact = (document.getElementById('p-contact')?.value || '').trim();
     if (contact) opts.contact = contact;
+    const description = (document.getElementById('p-description')?.value || '').trim();
+    if (description) opts.description = description.slice(0, 300);
+    const canonical = (document.getElementById('p-canonical')?.value || '').trim();
+    if (canonical) opts.canonical = canonical;
     if (routes.length) {
       if (state.active.has('page-transition')) opts.routes = routes;
       else toast('Routes ignored — add Page transition first');
@@ -1776,7 +1807,7 @@ const dp = document.getElementById('draw-params');
 if (dl) dl.onclick = () => drawer('palette');
 if (dp) dp.onclick = () => drawer('inspector');
 
-document.getElementById('previewmode').onclick = () => setPreview(true);
+document.getElementById('previewmode').onclick = () => { window.__studioWorkspace?.setView('compose'); setPreview(true); };
 document.getElementById('exitpreview').onclick = () => setPreview(false);
 const helpBtn = document.getElementById('help');
 const helpDlg = document.getElementById('helpdlg');
@@ -1913,13 +1944,17 @@ document.getElementById('scene-mcp').onclick = async () => {
   if (Object.keys(params).length) args.params = params;
   const nav = pageNav();
   if (nav.length) args.nav = nav;
-  const contact = (document.getElementById('p-contact')?.value || '').trim();
+  const pf = pageFields();
+  const contact = pf.contact;
   if (contact) args.contact = contact;
+  if (pf.description) args.description = pf.description.slice(0, 300);
+  if (pf.canonical) args.canonical = pf.canonical;
   const routes = pageSections('p-routes');
   if (routes.length && state.active.has('page-transition')) args.routes = routes;
   const chapters = pageSections('p-chapters');
   if (chapters.length && state.active.has('chapter-numbers')) args.chapters = chapters;
   if (document.getElementById('p-hud')?.checked) args.hud = true;
+  if (state.active.has('loader-bar')) args.loader = 'assets';
   if (grade.active) args.grade = grade.toJSON();
   const text = JSON.stringify({ tool: 'deploy_build', arguments: args }, null, 2);
   try {
@@ -1954,7 +1989,7 @@ function fpsLoop(t) {
   requestAnimationFrame(fpsLoop);
 }
 requestAnimationFrame(fpsLoop);
-for (const id of ['pagetitle', 'p-contact', 'p-nav', 'p-routes', 'p-chapters']) {
+for (const id of ['pagetitle', 'p-description', 'p-canonical', 'p-contact', 'p-nav', 'p-routes', 'p-chapters']) {
   document.getElementById(id)?.addEventListener('input', scheduleSave);
 }
 for (const id of ['p-contact', 'p-nav', 'p-routes', 'p-chapters']) {
@@ -2128,7 +2163,22 @@ document.getElementById('target')?.addEventListener('input', syncChrome);
 if (typeof ResizeObserver !== 'undefined') {
   new ResizeObserver(() => { engine.resize(); syncChrome(); }).observe(document.getElementById('stagehost'));
 }
-window.__studio = { engine, state, addEffect, removeEffect, applyParam, applyLook, lookRegistry, selectEffect };
+const studioApi = {
+  engine, state, effects, recipes, lookRegistry, tplRegistry, staticMode, apiBase: API, toast,
+  addEffect, removeEffect, applyParam, applyLook, applyTemplate, selectEffect,
+  renderLooks, renderPalette, renderInspector, scheduleSave, syncChrome, pageNav, pageSections,
+  getGrade: () => (grade.toJSON().layers || []),
+};
+window.__studio = { ...studioApi };
+// Studio 1.3 workspace shell: Discover, Shader Lab, Fluid Lab and Review & ship.
+// The Compose canvas above keeps its DOM ids and automation hooks unchanged.
+try {
+  const workspace = await initWorkspace(studioApi);
+  window.__studio.workspace = workspace;
+} catch (err) {
+  console.error('[workspace]', err);
+  toast('Studio workspaces could not start — Compose still works');
+}
 
 // A lost GPU context must say so; a frozen frame reads as a broken tool.
 const stage = engine.renderer.domElement;

@@ -30,14 +30,14 @@ Baselines live in `_probe/goldens/` (gitignored, machine-local). They were re-cu
 
 | check | command | pass looks like |
 |---|---|---|
-| the server a clean client sees | `hermes mcp test design-effects` | 11 tools, protocol 2026-07-28 |
+| the server a clean client sees | `hermes mcp test design-effects` | 15 tools, protocol 2026-07-28 |
 | raw stdio conformance | `node _probe/mcp-conformance.mjs` | `"pass": true` |
 | tools, resources, prompts | `docs/MCP.md` | every advertised name answers |
 | bad input is an error, not a fake success | `docs/MCP.md` failure table | JSON-RPC `-32602` / `isError: true` |
 | paths stay inside the project | `deploy_build {"out":"../x"}` | refused, nothing written outside |
 
 One known client-side quirk: a long-lived Hermes session may advertise only 8 of
-the 11 tools while the server serves all 11. Judge the server with
+the expected tools while the server serves all 15. Judge the server with
 `hermes mcp test`; if a tool is missing in-session, call it through a fresh
 server with `node _probe/design-call.mjs <tool> '<json>'`.
 

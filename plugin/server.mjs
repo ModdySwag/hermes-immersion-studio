@@ -54,6 +54,12 @@ const PY = process.env.PK_PYTHON || 'python3';
 
 const effects = JSON.parse(fs.readFileSync(path.join(HERE, 'registry', 'effects.json'), 'utf8'));
 const templates = JSON.parse(fs.readFileSync(path.join(HERE, 'registry', 'templates.json'), 'utf8'));
+// Studio 1.3 catalogs. They are read once at process start, like the effect and
+// look registries; restart a long-lived server after editing them.
+const inspirations = JSON.parse(fs.readFileSync(path.join(HERE, 'registry', 'inspirations.json'), 'utf8'));
+const shaders = JSON.parse(fs.readFileSync(path.join(HERE, 'registry', 'shaders.json'), 'utf8'));
+const fluidCatalog = JSON.parse(fs.readFileSync(path.join(HERE, 'registry', 'fluid-presets.json'), 'utf8'));
+const STUDIO_VERSION = '1.3.0';
 
 // Folder effects are the SOURCE OF TRUTH: plugin/effects/<id>/meta.json holds
 // the catalogue entry, its `order` and its `assets` slots. registry/effects.json
@@ -210,7 +216,7 @@ const TOOLS = [
         out: { type: 'string', description: 'Output folder, e.g. deploy/project-page.' },
         effects: { type: 'array', items: { type: 'string' }, description: 'Stack. Defaults to the look\'s stack, else relief-wall + fluid-ink + bloom-split.' },
         look: { type: 'string', description: 'Look id from plugin/registry/presets.json (carved-stone, wet-ink, ember, night-dust, paper-cut, gallery-scroll, tide-garden, settling-dust). Supplies stack, params and palette.' },
-        loader: { type: 'string', enum: ['demo', 'assets'], description: "loader-bar drive: 'demo' loops (scaffolds); 'assets' is driven by the boot's asset loads and fades out (a real page). Default demo." },
+        loader: { type: 'string', enum: ['demo', 'assets'], description: "loader-bar drive: 'assets' (default) follows the boot's real asset loads, finishes at 100% and fades out once; 'demo' is the explicit looping showcase for docs/scaffolds." },
         title: { type: 'string' },
         headline: { type: 'string', description: 'Display headline drawn on the canvas by msdf-title (page copy stays in title/lede/routes/chapters). Defaults to the effect default line.' },
         nav: {
@@ -276,13 +282,41 @@ const TOOLS = [
       },
     },
   },
+  {
+    name: 'studio_overview',
+    description: 'Read Studio 1.3 capabilities: workspaces, research counts, shipped additions and the matching MCP tools.',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'inspirations_list',
+    description: 'Search the source-linked Inspiration Atlas from the open WebGL tabs. Filter by category, delivery status or full-text query; pass id for one full entry with evidence links.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', description: 'Exact pattern id for full detail.' },
+        q: { type: 'string', description: 'Words matched against title, summary, evidence labels and tags.' },
+        category: { type: 'string', description: 'e.g. Shader & type, Fluid & particles, Motion, Workflow.' },
+        status: { type: 'string', enum: ['studio', 'next', 'reference'], description: 'studio = in this build, next = roadmap, reference = reading shelf.' },
+      },
+    },
+  },
+  {
+    name: 'shader_list',
+    description: 'List the original GLSL ES 3.00 shaders in Shader Lab. Pass id to get the full shader source and uniform contract.',
+    inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'Starter shader id; omit for the list.' } } },
+  },
+  {
+    name: 'fluid_presets',
+    description: 'List Fluid Lab palettes, tuning presets and settings for the studio\'s interactive advection ink playground.',
+    inputSchema: { type: 'object', properties: {} },
+  },
 ];
 
 // Tool annotations (MCP 2025-06-18 + 2026-07-28): a client should be able to
 // tell a reader from a writer before it calls anything. Nothing here is
 // destructive or reaches the network; the three list/describe tools are the
 // only pure readers. `title` is the human name, not the id.
-const READ_ONLY = new Set(['effects_list', 'effect_describe', 'templates_list']);
+const READ_ONLY = new Set(['effects_list', 'effect_describe', 'templates_list', 'studio_overview', 'inspirations_list', 'shader_list', 'fluid_presets']);
 for (const t of TOOLS) {
   t.title = t.name.replace(/_/g, ' ');
   t.annotations = {
@@ -294,7 +328,7 @@ for (const t of TOOLS) {
   };
 }
 // Structured-output schemas where the handler already returns a plain object.
-for (const name of ['effect_describe', 'templates_list']) {
+for (const name of ['effect_describe', 'templates_list', 'studio_overview', 'inspirations_list', 'shader_list', 'fluid_presets']) {
   const t = TOOLS.find((x) => x.name === name);
   if (t) t.outputSchema = { type: 'object', description: 'Same object as the text block (structuredContent).' };
 }
@@ -385,7 +419,7 @@ function sceneSource(list, opts) {
   lines.push(`async function boot() {`);
   lines.push(`  const engine = new Engine(document.getElementById('scene'));`);
   lines.push(`  const loader = new THREE.TextureLoader();`);
-  if (want.has('loader-bar') && opts && opts.loaderDrive === 'assets') {
+  if (want.has('loader-bar') && (!opts || opts.loaderDrive !== 'demo')) {
     // Created BEFORE the first request: a real loader has to be watching when
     // the assets start, not after the stack has already loaded them.
     lines.push(`  const loaderHost = document.createElement('div');`);
@@ -734,9 +768,9 @@ function sceneSource(list, opts) {
     lines.push(`  engine.add(chapters);`);
     lines.push(`  window.__chapters = chapters;`);
   }
-  if (want.has('loader-bar') && !(opts && opts.loaderDrive === 'assets')) {
-    // Scaffold demo mode: the bar demonstrates itself. (A real page's loader is
-    // created at boot start, above, so it sees the first asset request.)
+  if (want.has('loader-bar') && opts && opts.loaderDrive === 'demo') {
+    // Explicit demo mode only: value is a self-looping showcase for docs/scaffolds.
+    // Real pages take the asset-driven one-shot branch above.
     lines.push(`  const loaderHost = document.createElement('div');`);
     lines.push(`  loaderHost.style.cssText = 'position:fixed;left:50%;bottom:48px;transform:translateX(-50%);z-index:5';`);
     lines.push(`  (document.querySelector('main') || document.body).appendChild(loaderHost);`);
@@ -776,8 +810,8 @@ function sceneSource(list, opts) {
       .concat(gradeNames.length ? ['Grade: ' + gradeNames.join(' + ')] : []);
     lines.push(`  window.__hud = createHud({ engine, effects: ${JSON.stringify(hudNames)} });`);
   }
-  if (want.has('loader-bar') && opts && opts.loaderDrive === 'assets') {
-    // Assets are in: fill the bar, then fade the plate out of the page.
+  if (want.has('loader-bar') && (!opts || opts.loaderDrive !== 'demo')) {
+    // Assets are in: fill the bar, then fade the plate out of the page once.
     lines.push(`  load.done();`);
     lines.push(`  setTimeout(() => { load.el.style.transition = 'opacity .45s ease'; load.el.style.opacity = '0'; setTimeout(() => load.destroy(), 500); }, 600);`);
   }
@@ -1864,7 +1898,9 @@ function handle(name, args) {
       if (!use.length) return text('No built effects in that stack.');
 
       const opts = { hero: true, mobileGuard: true };
-      if (args.loader === 'assets') opts.loaderDrive = 'assets';
+      // Real page builds default to the one-shot asset-driven loader; only an
+      // explicit loader:'demo' opts into the looping showcase.
+      if (args.loader === 'demo') opts.loaderDrive = 'demo'; else opts.loaderDrive = 'assets';
       // The studio chassis is opt-in: only the surfaces gallery/demo pages ask
       // for it, and every branch that emits it is gated on this one value.
       if (args.chrome === 'surfaces') opts.chrome = 'surfaces';
@@ -1956,6 +1992,60 @@ Nothing here is third-party art: only packer output and generated textures ship.
           `Hand-off: ${path.join(out, 'README-DEPLOY.md')}\n` +
           `Next: scene_audit { target, tier: 'mobile' }, then preview { target }.`
       );
+    }
+    case 'studio_overview': {
+      const newWorkspaces = [
+        { id: 'compose', name: 'Compose', what: 'The existing live scene canvas, inspector, grade, page shape and build controls.' },
+        { id: 'discover', name: 'Discover', what: 'Inspiration Atlas: source-linked patterns from the open WebGL tabs and linked works.' },
+        { id: 'shader', name: 'Shader Lab', what: 'WebGL2 fragment-shader workbench with five original starters, compile errors, playback and export.' },
+        { id: 'fluid', name: 'Fluid Lab', what: 'Interactive advection-ink playground with palettes, presets, splats and PNG capture.' },
+        { id: 'review', name: 'Review & ship', what: 'Live preflight checks and Agent Bridge reading this server registry.' },
+      ];
+      return json({
+        name: 'Hermes Immersion Studio',
+        version: STUDIO_VERSION,
+        mcpServer: 'design-effects',
+        workspaces: newWorkspaces,
+        studioOnly: ['Shader Lab experiments stay in the lab and do not enter scene files.', 'Fluid Lab is separate from the fluid-ink scene layer; it does not enter deploy_build.'],
+        counts: {
+          tools: TOOLS.length,
+          effects: effects.effects.length,
+          looks: readLooks().length,
+          templates: templates.templates.length,
+          inspirationPatterns: inspirations.patterns.length,
+          inspirationInStudio: inspirations.patterns.filter((x) => x.status === 'studio').length,
+          shaderStarters: shaders.shaders.length,
+          fluidPresets: fluidCatalog.presets.length,
+        },
+        research: { captured: inspirations.captured, scope: inspirations.scope, note: inspirations.licenseNote },
+        thisServer: '/mcp-info on the optional local API returns the live tool list used by Agent Bridge.',
+      });
+    }
+    case 'inspirations_list': {
+      const all = inspirations.patterns;
+      if (args.id) {
+        const one = all.find((x) => x.id === args.id);
+        return one ? json(one) : text("No inspiration '" + args.id + "'. Use inspirations_list with no args to browse ids.");
+      }
+      const words = String(args.q || '').toLowerCase().split(/\s+/).filter(Boolean);
+      const list = all.filter((x) => {
+        if (args.status && x.status !== args.status) return false;
+        if (args.category && x.category.toLowerCase() !== args.category.toLowerCase()) return false;
+        if (!words.length) return true;
+        const hay = [x.id, x.title, x.category, x.summary, x.why || '', x.next || '', ...(x.tags || []), ...(x.evidence || []).flatMap((e) => [e.label || '', e.detail || '', e.url || ''])].join(' ').toLowerCase();
+        return words.every((word) => hay.includes(word));
+      });
+      return json({ total: all.length, shown: list.length, note: 'Summaries only. Call inspirations_list { id } for why, next step and every evidence link.', patterns: list.map((x) => ({ id: x.id, title: x.title, category: x.category, status: x.status, summary: x.summary, try: x.try || null, evidenceCount: (x.evidence || []).length })) });
+    }
+    case 'shader_list': {
+      if (args.id) {
+        const sh = (shaders.shaders || []).find((x) => x.id === args.id);
+        return sh ? json(sh) : text("No shader '" + args.id + "'. Known: " + (shaders.shaders || []).map((x) => x.id).join(', '));
+      }
+      return json({ note: shaders.note, uniforms: shaders.uniforms, shaders: (shaders.shaders || []).map((x) => ({ id: x.id, name: x.name, tags: x.tags, blurb: x.blurb, lines: x.code.split('\n').length })) });
+    }
+    case 'fluid_presets': {
+      return json(fluidCatalog);
     }
     case 'docs_build': {
       const outDir = args.out || path.join(ROOT, 'site');
@@ -2158,6 +2248,9 @@ if (process.argv.includes('--http')) {
     if (req.method === 'GET' && url.pathname === '/registry') {
       return send(res, 200, { version: effects.version, source: effects.source, effects: effects.effects, templates: templates.templates, blocks: templates.blockVocabulary });
     }
+    // Agent Bridge reads this live object. It is derived from the exact TOOLS
+    // list served over stdio, so the displayed count cannot drift from reality.
+    if (req.method === 'GET' && url.pathname === '/mcp-info') return send(res, 200, mcpInfo());
     if (req.method === 'GET' && url.pathname === '/packs') {
       const out = [];
       for (const base of [path.join(ROOT, 'assets', 'packs'), path.join(KIT, 'assets', 'packs')]) {
@@ -2405,11 +2498,29 @@ function readLooks() {
   }
 }
 
+/** One source of truth for Review's Agent Bridge and GET /mcp-info. */
+function mcpInfo() {
+  return {
+    name: SERVER_INFO.name,
+    version: STUDIO_VERSION,
+    transports: ['stdio (NDJSON JSON-RPC)', 'optional studio HTTP API on 127.0.0.1:8898'],
+    root: ROOT,
+    tools: TOOLS.map((t) => ({ name: t.name, title: t.title, description: t.description, readOnly: t.annotations.readOnlyHint === true, destructive: t.annotations.destructiveHint === true })),
+    resources: resourceList().length,
+    prompts: PROMPTS.length,
+  };
+}
+
 function guideText() {
   const all = effects.effects;
   const built = all.filter((e) => e.status === 'built').length;
   const recipes = all.filter((e) => e.status === 'recipe').map((e) => e.id);
   return `# design-effects
+
+Studio ${STUDIO_VERSION}: Compose + Discover (Inspiration Atlas), Shader Lab, Fluid Lab and Review & ship.
+New read-only tools: studio_overview, inspirations_list, shader_list, fluid_presets.
+Resources: design-effects://inspirations, ://shaders, ://fluid-presets.
+The labs are separate experiments; scene_audit and deploy_build contracts are unchanged.
 
 ${all.length} primitives: ${built} built, ${recipes.length} recipes (${recipes.join(', ')}).
 25 studio modules (22 scene + 3 DOM) + the flowmap core + the packer tool = ${built} built;
@@ -2459,6 +2570,24 @@ function resourceList() {
       description: 'Named stacks, parameters and palettes.',
       mimeType: 'application/json',
     },
+    {
+      uri: 'design-effects://inspirations',
+      name: 'Inspiration Atlas',
+      description: 'Source-linked patterns from the open WebGL tabs, with in-studio and roadmap status.',
+      mimeType: 'application/json',
+    },
+    {
+      uri: 'design-effects://shaders',
+      name: 'Shader Lab starters',
+      description: 'Original GLSL ES 3.00 starter shaders and their uniform contract.',
+      mimeType: 'application/json',
+    },
+    {
+      uri: 'design-effects://fluid-presets',
+      name: 'Fluid Lab presets',
+      description: 'Fluid Lab palettes, tuning presets and advection-only scope note.',
+      mimeType: 'application/json',
+    },
   ];
   for (const e of effects.effects) {
     list.push({
@@ -2479,6 +2608,9 @@ function readResource(uri) {
       text: JSON.stringify({ effects: effects.effects, templates: templates.templates, blocks: templates.blockVocabulary }, null, 2),
     };
   if (uri === 'design-effects://looks') return { mimeType: 'application/json', text: JSON.stringify(readLooks(), null, 2) };
+  if (uri === 'design-effects://inspirations') return { mimeType: 'application/json', text: JSON.stringify(inspirations, null, 2) };
+  if (uri === 'design-effects://shaders') return { mimeType: 'application/json', text: JSON.stringify(shaders, null, 2) };
+  if (uri === 'design-effects://fluid-presets') return { mimeType: 'application/json', text: JSON.stringify(fluidCatalog, null, 2) };
   const m = /^design-effects:\/\/effect\/(.+)$/.exec(uri);
   if (m) {
     const e = findEffect(m[1]);
@@ -2529,7 +2661,7 @@ verify first (scene_audit tier, a frame diff, or reduced motion).`,
 // both from one handler means an old client cannot be broken by a new field.
 const PROTOCOL_VERSIONS = ['2026-07-28', '2025-06-18', '2025-03-26', '2024-11-05'];
 const LATEST_PROTOCOL = PROTOCOL_VERSIONS[0];
-const SERVER_INFO = { name: 'design-effects', version: '0.1.0' };
+const SERVER_INFO = { name: 'design-effects', version: STUDIO_VERSION };
 const CAPABILITIES = {
   tools: { listChanged: false },
   resources: { listChanged: false, templates: true },

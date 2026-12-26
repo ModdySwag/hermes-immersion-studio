@@ -2,7 +2,7 @@
 
 [![check](https://github.com/ModdySwag/hermes-immersion-studio/actions/workflows/check.yml/badge.svg)](https://github.com/ModdySwag/hermes-immersion-studio/actions/workflows/check.yml)
 
-A WebGL effects kit, a browser studio, and a local MCP server that builds pages.
+A WebGL effects kit, a full-featured browser studio, and a local MCP server that builds pages. **Studio 1.3** adds four workspaces beyond Compose — Discover, Shader Lab, Fluid Lab and Review & ship — plus a command palette, metadata fields and four new read-only MCP tools.
 
 The kit is 22 composable effect primitives over one three-pass renderer: a bas-relief wall that lifts under the pointer, media that dissolves into it, ink, water, stone, type and post. The studio mounts any stack on a canvas, tunes it with sliders built from each effect's parameter schema, and writes a runnable page. The MCP server hands the same catalogue, scaffolds, audits, preview and build steps to Hermes, so an agent can take a brief and produce a deploy-ready folder.
 
@@ -45,9 +45,9 @@ npx -y -p design-effects-mcp design-effects
 ```
 
 Point your client at that command (Hermes: under `mcp.servers` as `design-effects`, then run
-`hermes mcp test design-effects` and expect 11 tools). `AGENTS.md` is the short brief an agent
-can read on its own; the server also ships two prompts (`page-from-brief`, `pick-stack`) and
-the `design-effects://guide` resource.
+`hermes mcp test design-effects` and expect 15 tools). `AGENTS.md` is the short brief an agent
+can read on its own; the server also ships two prompts (`page-from-brief`, `pick-stack`), new resources
+including `design-effects://inspirations`, `://shaders` and `://fluid-presets`, and the original tools unchanged.
 
 ## What it does
 
@@ -59,7 +59,11 @@ the `design-effects://guide` resource.
 | looks | 12 | a named stack, its parameters and a palette, applied in one click |
 | templates | 10 | 3 hero shapes and 7 page shapes |
 | blocks | 8 | the media and text shapes a page is assembled from |
-| MCP tools | 11 | catalogue, scaffold, compose, audit, preview, build |
+| MCP tools | 15 | the original 11 plus `studio_overview`, `inspirations_list`, `shader_list`, `fluid_presets` |
+| workspaces | 5 | Compose + Discover, Shader Lab, Fluid Lab, Review & ship |
+| inspiration patterns | 55 | 23 in studio (including retained v1.2 capabilities), 31 roadmap, 1 reference — all source-linked |
+| shader starters | 5 | original GLSL ES 3.00 programs for Shader Lab |
+| fluid presets | 5 | 6 palettes + tuning presets for Fluid Lab |
 | docs site | one page per effect, a live demo per demoable effect | generated from the effect folders |
 
 **Effects.** The set covers a pointer flow field, a bas-relief wall, dissolving media cards, fireflies and dust, bloom with chromatic split and a neon brownout, a six-level art bake, a noise-wipe page transition, MSDF type that thickens, scroll dolly and fast-scroll extrusion, two ink simulations, a video bulge, a GLB card, water with a mirrored reflection, a shallow-water puddle floor, masked night rain with lightning, procedural weather ambience, matcap rocks, a shader loader, chapter numerals, variable font weight, foliage wind and a tagged 3D footer scene.
@@ -77,6 +81,20 @@ Keys: `P` preview, `Esc` leave preview or close help, `?` help. The studio is a 
 **Finish.** The paper/graphite finish is chrome only: a viewer preference kept in `localStorage` (`moddys-theme`), shared with the rest of moddys.net, and never written into a scene file or a built page. A built project is your art — it keeps its own look palette.
 
 **Take it local in one paste.** The live demo's **Live demo** chip carries a copyable install prompt for any coding agent — repo, Node check, the three installs, both servers and the verification steps. The first-run card has the same copy in one click. Nothing installs until you paste it.
+
+### Studio 1.3 — the full workspaces
+
+| workspace | what it does |
+|---|---|
+| **Compose** | The existing canvas, effects, grade, art pack, page shape and build controls. Page shape now also carries **Meta description** and **Canonical URL** through autosave, scene files, builds and Copy MCP. |
+| **Discover** | **Inspiration Atlas** — 55 patterns distilled from the 10 open Brave WebGL tabs and the works they linked to. Search, delivery/category facets, favourites, evidence labels, source links, Copy brief and one-click Try actions. |
+| **Shader Lab** | A real WebGL2 fragment-shader workbench: edit GLSL ES 3.00 beside a live canvas. Five original starters, compile errors that keep the last working frame, pause/step/reset/quality/FPS, save custom shaders, copy/export `.frag`, save PNG. |
+| **Fluid Lab** | An interactive advection-ink playground with six live controls, six palettes and five presets. Drag/touch splats, ambient and random bursts, pause, capture. The UI states its scope: lighter advection, not a pressure-projected solver. |
+| **Review & ship** | Live preflight over the actual scene with fixes and a copyable Markdown report, plus Agent Bridge reading the running MCP server’s real 15-tool registry and generating Hermes YAML. |
+
+**Ctrl/⌘+K** opens the command palette anywhere: workspaces, all looks/templates/effects, shader starters, fluid presets and actions. `Esc` leaves a workspace. Both labs respect `prefers-reduced-motion`: they open on a still frame and animate only after an explicit Play/Resume. The Compose engine pauses while another workspace is open.
+
+The new labs are local experiments: they do not silently enter scene files or `deploy_build`. Existing build contracts are preserved. Full plan, architecture, evidence and honest limits: [docs/FULL-STUDIO-1.3.md](docs/FULL-STUDIO-1.3.md). Curated research notes: [docs/research/](docs/research/).
 
 Details: [docs/STUDIO.md](docs/STUDIO.md).
 
@@ -98,7 +116,7 @@ Restart Hermes, then:
 
 ```bash
 hermes mcp test design-effects
-# Connected, 11 tools
+# Connected, 15 tools
 ```
 
 Resources (`design-effects://guide`, `://catalogue`, `://looks`, `://effect/<id>`) and the prompts `page-from-brief` and `pick-stack` work in clients that read them.
@@ -142,7 +160,7 @@ Output is a folder with `index.html`, a bundled `dist/scene.js` carrying a conte
 |---|---|
 | [docs/INSTALL.md](docs/INSTALL.md) | prerequisites, install, both servers, first-run checks |
 | [docs/STUDIO.md](docs/STUDIO.md) | looks, chips, inspector, save/load, preview, keys |
-| [docs/MCP.md](docs/MCP.md) | all 11 tools, resources, prompts, failure behaviour |
+| [docs/MCP.md](docs/MCP.md) | all 15 tools, resources, prompts, failure behaviour |
 | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | WebGL, ports, 404s, stale bundles, the packer |
 | [docs/FAQ.md](docs/FAQ.md) | scope, licence boundary, browser support, mobile |
 | [docs/DEPLOY.md](docs/DEPLOY.md) | upload set, cache-busting, the five-surface nav, verification |

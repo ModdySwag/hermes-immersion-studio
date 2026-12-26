@@ -1,7 +1,6 @@
 # Hermes Web Design Immersion Studio — `design-effects`
 
-An MCP server, a small WebGL library and a visual studio: material effects and page shapes as composable modules you can preview, audit and ship. One stdio
-server, one folder-based registry, one generated docs site.
+An MCP server, a small WebGL library and a visual studio: material effects and page shapes as composable modules you can preview, audit and ship. Studio 1.3 adds Discover (Inspiration Atlas), Shader Lab, Fluid Lab and Review & ship; the MCP server is now **15 tools** with three extra catalog resources. One stdio server, one folder-based registry, one generated docs site.
 
 The catalogue is a vocabulary, not a fixed look: every module is
 written here, and every asset that ships is either generated locally (FLUX,
@@ -12,11 +11,11 @@ boundary** at the bottom.
 
 | unit | count | note |
 |---|---|---|
-| effect primitives | **22** | **22 built** and verified; no recipes remain |
+| effect primitives | **28** | **28 built**; includes core flowmap, packer and 3 DOM components |
 | page + hero templates | **10** | every one wired to built modules |
 | block vocabulary | **8** | the shapes media blocks collapse into |
-| looks | **9** | named stack + parameters + `--fx-*` palette |
-| MCP tools | **11** | catalogue → scaffold → audit → preview → deploy |
+| looks | **12** | named stack + parameters + `--fx-*` palette (plus 711 graded looks) |
+| MCP tools | **15** | original 11 + studio_overview, inspirations_list, shader_list, fluid_presets |
 | docs site | 22 pages | 19 live demos (scene scaffolds + DOM fixtures), `looks.html` |
 
 Counts are a promise: every primitive is built — no recipes left. `video-bulge` ships
@@ -38,7 +37,11 @@ a hollow stub.
 | `scene_audit` | static checks **plus measured** draw calls / triangles (`tier: desktop\|mobile`), asset slots, mobile refusal |
 | `preview` | serve a built project on a free port (8910+), open it, `stop:true` from any process |
 | `docs_build` | regenerate `site/` from the folders: one page per effect + a live demo per built module |
-| `deploy_build` | deploy-ready page: DOM headline over the stack, high-cost layers gated off mobile, bundle + hand-off README; takes `look`, `nav`, `contact` |
+| `deploy_build` | deploy-ready page: DOM headline over the stack, high-cost layers gated off mobile, bundle + hand-off README; takes `look`, `nav`, `contact`, `description`, `canonical`, `grade` and more |
+| `studio_overview` | read-only Studio 1.3 map: workspaces, counts, scope |
+| `inspirations_list` | read-only source-linked Atlas search/detail (55 patterns) |
+| `shader_list` | read-only Shader Lab starter metadata or full GLSL for an id |
+| `fluid_presets` | read-only Fluid Lab palettes, presets and settings |
 
 ## Resources and prompts
 
@@ -48,7 +51,10 @@ Resource-reading clients get the catalogue without a tool call:
 |---|---|
 | `design-effects://guide` | counts, the tool loop, page shapes and the verification gate |
 | `design-effects://catalogue` | every effect, the templates and the block vocabulary |
-| `design-effects://looks` | the 9 looks with params and palettes |
+| `design-effects://looks` | the 12 looks with params and palettes |
+| `design-effects://inspirations` | 55 source-linked patterns with evidence and status |
+| `design-effects://shaders` | original GLSL ES 3.00 starters + uniforms |
+| `design-effects://fluid-presets` | palettes, presets and advection-only scope |
 | `design-effects://effect/<id>` | one folder's `meta.json` |
 
 Two prompts wrap the jobs an agent is actually asked to do:
@@ -69,7 +75,7 @@ mcp_servers:
     enabled: true
 ```
 
-Restart Hermes, then `hermes mcp test design-effects` → **Connected, 11 tools**.
+Restart Hermes, then `hermes mcp test design-effects` → **Connected, 15 tools**.
 
 The server resolves the library from `../kit`. Packed separately, point it at the
 installed kit: `IMMERSIVE_KIT=<path to node_modules/immersive-kit>` (and
@@ -142,7 +148,7 @@ node plugin/test-effects.mjs            # 19/19: 16 scene legs + 3 DOM legs
 PW_MODULE=file:///<playwright>/index.js node plugin/golden.mjs  # 16/16 deterministic frames
                                         # baselines: _probe/goldens/ (author-side)
 node plugin/registry-build.mjs --check  # "registry in sync (22 effects, 22 built) · templates all wired"
-hermes mcp test design-effects          # Connected, 11 tools
+hermes mcp test design-effects          # Connected, 15 tools
 PW_MODULE=file:///<playwright/index.js> node plugin/studio-sweep.mjs
                                         # boot, every chip, every template,
                                         # inspector labels, cards hover, preview
@@ -166,9 +172,10 @@ whole session, which is why the mean and clipped-fraction legs exist.
 - `deploy_build` output carries only the page, its bundle and the pack it
   references — no studio, no source, no third-party files.
 
-Counts to quote honestly: 22 primitives, 22 built, no recipes, 10 templates,
-8 block types, 9 looks, 11 MCP tools, and the studio's page shapes. Of the 22 built,
-20 are studio modules (17 scene + 3 DOM) and 19 have a standalone demo —
-scroll-dolly is a camera input, proven inside the chaptered template and by its
-uniform probe, not by a still. The remaining two are the flowmap core and the
-packer tool. There is **no** "52 presets" figure — that came from an observation pass, not from data you can load.
+Counts to quote honestly for Studio 1.3: 28 built catalogue entries, 10 templates,
+8 block types, 12 named looks, 711 graded looks and 28 grade ops, 15 MCP tools,
+34 resources and 2 prompts. The 28 built entries include the flowmap core, the
+packer and three DOM components. Discover holds 55 source-linked patterns
+(23 in studio, 31 roadmap, 1 reference); Shader Lab has 5 original starters and
+Fluid Lab 5 presets over 6 palettes. See `../docs/FULL-STUDIO-1.3.md` for the full
+evidence and limits. There is **no** "52 presets" figure — that came from an observation pass, not from data you can load.

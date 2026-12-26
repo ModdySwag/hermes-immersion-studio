@@ -155,7 +155,7 @@ npm install
 - On Windows, antivirus software sometimes quarantines `esbuild.exe` during postinstall. Restore it or add an exclusion, then reinstall.
 - Install the three trees separately if one fails: root, `kit/`, `plugin/`.
 
-## `hermes mcp test` reports fewer than 11 tools
+## `hermes mcp test` reports fewer than 15 tools
 
 The server serves 11. A long-lived session can hold a stale snapshot of 8, in which `preview`, `deploy_build` and `docs_build` answer `not a known tool name`. Restart Hermes or start a new session; until then use `node _probe/design-call.mjs <tool> '<json>'`. Details in [MCP.md](MCP.md).
 

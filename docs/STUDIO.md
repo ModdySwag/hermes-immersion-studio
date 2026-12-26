@@ -1,5 +1,7 @@
 # The studio
 
+> **Studio 1.3 — Full Studio.** The top bar now has five workspaces: **Compose** (everything described below), **Discover** (Inspiration Atlas), **Shader Lab**, **Fluid Lab** and **Review & ship**. **Ctrl/⌘+K** opens the command palette; **Esc** leaves a workspace. Review preflights the live scene and shows Agent Bridge with the running MCP registry. Compose now also accepts a Meta description and Canonical URL. Both labs are standalone experiments and do not enter scene builds; they honour `prefers-reduced-motion` by opening still until Play/Resume. Full details: [FULL-STUDIO-1.3.md](FULL-STUDIO-1.3.md).
+
 `/studio/` is the visual half of the toolkit: one canvas, a palette on the left, an inspector on the right, and a top bar that writes the result to disk.
 
 Open it at <http://127.0.0.1:8899/studio/> with the static server running from the project root. Start `node plugin/server.mjs --http 8898` as well if you want to build, pack art, save a look or download a `.zip`.
@@ -39,6 +41,7 @@ Ember and Wet ink share a stack and differ in palette and parameters; Tide garde
 The palette lists 26 chips: 23 scene modules, `bloom-split`, and three DOM components (`loader-bar`, `chapter-numbers`, `title-thickness`). Two of the 28 catalogue entries are deliberately not chips: `flowmap` is the pointer field every scene always runs, and `packer` is an offline tool.
 
 - Click a chip to add it, click again to remove it. Removing a layer releases its DOM nodes and listeners.
+- **Loader preview plays once.** The Shader loader shows one 0→100% pass (2.6 s), holds briefly, fades and releases its DOM. It does not loop. A built page with the loader active is driven by real asset progress and fades out when loading completes; the looping showcase is only an explicit `loader: "demo"` option for docs/scaffolds.
 - The filter box matches an effect's name and its tags.
 - The Recipes section sits under Effects. There are no recipes at present; the section stays visible so the catalogue never looks more complete than it is. A recipe, if one is added, is never a chip: clicking it explains the technique and what it would need.
 

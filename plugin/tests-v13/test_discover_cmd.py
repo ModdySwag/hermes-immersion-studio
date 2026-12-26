@@ -1,0 +1,39 @@
+import asyncio, json, sys, time
+from pathlib import Path
+from playwright.async_api import async_playwright
+sys.stdout.reconfigure(encoding='utf-8',errors='replace')
+ART=Path(__file__).resolve().parent/'artifacts'; ART.mkdir(exist_ok=True)
+BASE='http://127.0.0.1:8899/studio/'
+R=[]
+def check(n,ok,d=''): R.append((n,bool(ok),d)); print(('PASS ' if ok else 'FAIL ')+n+' — '+str(d),flush=True)
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(headless=True,args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
+        ctx=await b.new_context(viewport={'width':1440,'height':1000},permissions=['clipboard-read','clipboard-write'])
+        page=await ctx.new_page(); errs=[]
+        page.on('pageerror',lambda e: errs.append('PAGEERROR '+str(e))); page.on('console',lambda m: errs.append(m.type+' '+m.text[:160]) if m.type=='error' else None); page.on('response',lambda r: errs.append(str(r.status)+' '+r.url) if r.status>=400 else None)
+        await page.goto(BASE+'?t='+str(time.time()),wait_until='domcontentloaded',timeout=60000); await page.wait_for_function('window.__studio && window.__studioWorkspace',timeout=60000); await page.wait_for_timeout(1200)
+        await page.locator('.wsnav button[data-view=discover]').click(); await page.wait_for_timeout(500)
+        n=await page.locator('.pat').count(); stats=await page.locator('#disc-stats').inner_text(); check('atlas lists all 55 patterns', n==55 and '55' in stats, f'{n} cards · {stats!r}')
+        await page.locator('#disc-q').fill('cursor recap'); await page.wait_for_timeout(200); cards=await page.locator('.pat strong').all_inner_texts(); check('atlas search focuses a pattern', len(cards)==1 and 'Cursor as a light source' in cards[0], str(cards))
+        await page.locator('#disc-q').fill('zzz-no-such-pattern'); await page.wait_for_timeout(200); check('atlas empty state is explicit', await page.locator('.disc-empty').count()==1, (await page.locator('.disc-empty').inner_text()).replace('\n',' | '))
+        await page.locator('.disc-empty button').click(); await page.wait_for_timeout(200); check('atlas clear filters restores all', await page.locator('.pat').count()==55, str(await page.locator('.pat').count()))
+        await page.locator('.disc-status button[data-status=next]').click(); await page.wait_for_timeout(200); sts=set(await page.locator('.pat .pat-status').all_inner_texts()); check('atlas roadmap filter works', len(sts)==1 and 'ROADMAP' in sts and await page.locator('.pat').count()==31, f'{sts} {await page.locator(".pat").count()}')
+        await page.locator('.disc-status button[data-status=all]').click(); await page.locator('.disc-cat[data-category="Fluid & particles"]').click(); await page.wait_for_timeout(200); check('atlas category facet works', await page.locator('.pat').count()==6, str(await page.locator('.pat').count()))
+        await page.locator('.disc-status button[data-status=studio]').click(); await page.wait_for_timeout(200); check('atlas facets combine', await page.locator('.pat').count()==5, str(await page.locator('.pat').count()))
+        first=page.locator('.pat').first; title=await first.locator('strong').inner_text(); await first.locator('.pat-star').click(); await page.wait_for_timeout(150); favc=await page.locator('#disc-favcount').inner_text(); check('atlas favourite increments and persists', favc=='(1)', favc+' on '+title)
+        await page.locator('.disc-status button[data-status=all]').click(); await page.locator('.disc-cat[data-category=All]').click(); await page.locator('#disc-favs').click(); await page.wait_for_timeout(200); check('atlas favourites filter shows one', await page.locator('.pat').count()==1, str(await page.locator('.pat').count()))
+        favs=await page.evaluate("JSON.parse(localStorage.getItem('immersion.atlas.favorites.v1')||'[]')"); check('atlas favourite stored locally', len(favs)==1, str(favs))
+        await page.locator('#disc-favs').click(); await page.locator('#disc-q').fill('Fluid ink in the scene stack'); await page.wait_for_timeout(250); cards=await page.locator('.pat strong').all_inner_texts(); check('atlas specific search', cards==['Fluid ink in the scene stack'], str(cards))
+        await page.locator('.pat-main').first.click(); await page.wait_for_timeout(150); dt=await page.locator('.disc-detail h3').inner_text(); btn=await page.locator('.dt-try').inner_text(); check('atlas detail shows try action', dt=='Fluid ink in the scene stack' and 'TRY THIS LOOK' in btn.upper(), dt+' / '+btn)
+        await page.locator('.dt-try').click(); await page.wait_for_timeout(1800); st=await page.evaluate("({view:window.__studioWorkspace.view,look:window.__studio.state.look,active:[...window.__studio.state.active]})"); check('atlas tries a look on the canvas', st['view']=='compose' and st['look']=='wet-ink' and 'fluid-ink' in st['active'], json.dumps(st))
+        await page.locator('.wsnav button[data-view=discover]').click(); await page.wait_for_timeout(250); await page.locator('#disc-q').fill('Fragment shader workbench'); await page.wait_for_timeout(250); await page.locator('.pat-main').first.click(); await page.locator('.dt-try').click(); await page.wait_for_timeout(900); st=await page.evaluate("({view:window.__studioWorkspace.view,preset:window.__studioWorkspace.shaderLab.status().preset})"); check('atlas opens Shader Lab starter', st['view']=='shader' and st['preset']=='ink-currents', json.dumps(st))
+        # command palette from a workspace
+        await page.keyboard.press('Control+k'); await page.wait_for_timeout(200); check('Ctrl+K opens command palette anywhere', await page.locator('#cmdk').is_visible() and await page.locator('#cmdk-input').evaluate('el=>document.activeElement===el'), 'open/focus')
+        await page.locator('#cmdk-input').fill('silk worm'); await page.wait_for_timeout(250); labels=await page.locator('.cmdk-item b').all_inner_texts(); check('palette finds shader starter', len(labels)==1 and 'Silk Worm' in labels[0], str(labels))
+        await page.keyboard.press('Enter'); await page.wait_for_timeout(1000); st=await page.evaluate("({view:window.__studioWorkspace.view,preset:window.__studioWorkspace.shaderLab.status().preset,err:window.__studioWorkspace.shaderLab.status().error})"); check('palette runs shader command', st['view']=='shader' and st['preset']=='silk-worm' and not st['err'], json.dumps(st))
+        await page.keyboard.press('Control+k'); await page.locator('#cmdk-input').fill('discover'); await page.wait_for_timeout(200); await page.keyboard.press('Enter'); await page.wait_for_timeout(400); check('palette navigates workspaces', await page.evaluate('window.__studioWorkspace.view')=='discover', await page.evaluate('window.__studioWorkspace.view'))
+        await page.keyboard.press('Control+k'); await page.locator('#cmdk-input').fill('ember'); await page.wait_for_timeout(250); items=await page.locator('.cmdk-item').count(); await page.keyboard.press('Enter'); await page.wait_for_timeout(1500); st=await page.evaluate("({view:window.__studioWorkspace.view,look:window.__studio.state.look})"); check('palette applies look', st['view']=='compose' and st['look']=='ember' and items>=1, json.dumps(st)+' items '+str(items))
+        await page.keyboard.press('Control+k'); await page.wait_for_timeout(200); await page.keyboard.press('Escape'); await page.wait_for_timeout(150); check('Escape closes palette', not await page.locator('#cmdk').is_visible(), 'hidden')
+        print('ERRORS',json.dumps(errs[:20],ensure_ascii=False)); fails=[r for r in R if not r[1]]; print('SUMMARY',len(R)-len(fails),'/',len(R)); await b.close(); sys.exit(1 if fails or errs else 0)
+asyncio.run(main())

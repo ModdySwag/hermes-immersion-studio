@@ -1,5 +1,7 @@
 # MCP server
 
+> **Studio 1.3 update.** The server now serves **15 tools**: the original 11 below plus `studio_overview`, `inspirations_list`, `shader_list` and `fluid_presets` (all read-only). Three new resources expose the Atlas, shader starters and Fluid Lab presets. `GET /mcp-info` on the optional HTTP API returns the live tool registry used by Review’s Agent Bridge. See [FULL-STUDIO-1.3.md](FULL-STUDIO-1.3.md) for inputs, examples and architecture. After upgrading, restart long-lived MCP clients so they re-read the tool list.
+
 `plugin/server.mjs` is the `design-effects` MCP server: one stdio process that reads newline-delimited JSON-RPC on stdin and writes it on stdout. It runs on `node` alone, with esbuild as its only dependency.
 
 It speaks protocol versions `2026-07-28`, `2025-06-18`, `2025-03-26` and `2024-11-05`, and negotiates one per session.
@@ -20,7 +22,7 @@ Use an absolute path to `node` if the Hermes process does not inherit your shell
 
 ```bash
 hermes mcp test design-effects
-# Connected, 11 tools
+# Connected, 15 tools
 ```
 
 The server resolves the library from `../kit` and the packer from `../packer/pack.py`. If the two packages are installed separately, set `IMMERSIVE_KIT` and `IMMERSIVE_PACKER` in the server's environment; on Windows set `PK_PYTHON=python` if `python3` is not on `PATH`.
@@ -40,10 +42,16 @@ The server resolves the library from `../kit` and the packer from `../packer/pac
 | `preview` | serves a built project on a free port (8910 to 8921, via `python3`) and opens it | `target` (`stop`, `open`) |
 | `deploy_build` | a deploy-ready page: DOM copy over the stack, mobile gate, bundle, hand-off README | `out` (plus `look` or `effects`) |
 | `docs_build` | regenerates the catalogue site from the effect folders | none (`out`, `demos`) |
+| `studio_overview` | Studio 1.3 capabilities, workspaces, counts and scope | none |
+| `inspirations_list` | search the source-linked Inspiration Atlas; pass `id` for full evidence | none (`q`, `category`, `status`, `id`) |
+| `shader_list` | Shader Lab starter metadata, or full GLSL for one `id` | none (`id`) |
+| `fluid_presets` | Fluid Lab palettes, presets and tuning settings | none |
 
-The first three are read-only and carry `readOnlyHint: true`; none of the eleven is destructive or reaches the network. Paths given to a writing tool must resolve inside the project root, or the call fails with `target must be a folder inside <root>`.
+The first three plus the four new Studio 1.3 catalogs are read-only and carry `readOnlyHint: true`; none of the fifteen is destructive or reaches the network. Paths given to a writing tool must resolve inside the project root, or the call fails with `target must be a folder inside <root>`.
 
 `deploy_build` also takes `title`, `headline`, `lede`, `description`, `canonical`, `loader` (`demo` or `assets`), `tokens`, `params` (flat, namespaced as `"relief-wall.strength": 1.2`), `nav`, `routes`, `chapters`, `hud` (boolean: an opt-in viewer pill that pauses motion and names the stack; no sliders, no sound) and `grade` (`{ enabled, layers }` — the page-wide look chain from [GRADE.md](GRADE.md), capped at 24 layers). Those shapes are in [DEPLOY.md](DEPLOY.md).
+
+Loader builds are one-shot by default: when `loader-bar` is in the stack, `loader: "assets"` follows real asset progress, reaches 100% once and fades out. Pass `loader: "demo"` only for the explicit looping showcase used by docs/scaffolds. Studio Build and Copy MCP use the one-shot assets mode automatically.
 
 ## Resources
 
@@ -54,6 +62,9 @@ A client that reads resources gets the catalogue without spending a tool call.
 | `design-effects://guide` | counts, the tool loop, the page shapes and the checks that gate a build |
 | `design-effects://catalogue` | every effect, the templates and the block vocabulary |
 | `design-effects://looks` | the 9 looks with their stacks, parameters and palettes |
+| `design-effects://inspirations` | 55 source-linked patterns with evidence, delivery status and try actions |
+| `design-effects://shaders` | five original Shader Lab GLSL ES 3.00 programs and uniform contract |
+| `design-effects://fluid-presets` | six Fluid Lab palettes + five presets and scope note |
 | `design-effects://effect/<id>` | one effect entry, as JSON |
 
 The effect resources are listed one per catalogue entry, so they grow with the registry.
@@ -67,7 +78,7 @@ The effect resources are listed one per catalogue entry, so they grow with the r
 
 ## The session catalogue quirk
 
-The server serves 11 tools, and `hermes mcp test design-effects` reports 11. Some long-lived Hermes sessions nevertheless hold a stale tool snapshot of 8: `preview`, `deploy_build` and `docs_build` answer `not a known tool name` even though the server is healthy. It is a client-side cache, not a server cap or a schema error; a restart or a new session re-snapshots it.
+The server serves 15 tools, and `hermes mcp test design-effects` reports 11. Some long-lived Hermes sessions nevertheless hold a stale tool snapshot of 8: `preview`, `deploy_build` and `docs_build` answer `not a known tool name` even though the server is healthy. It is a client-side cache, not a server cap or a schema error; a restart or a new session re-snapshots it.
 
 Until the session refreshes, call the server directly. The helper spawns a fresh server per call and prints the tool's text:
 
@@ -109,3 +120,16 @@ Three behaviours worth knowing before you script against it:
 node plugin/registry-build.mjs
 node plugin/registry-build.mjs --check
 ```
+
+## Studio 1.3 call examples
+
+```json
+{ "tool": "inspirations_list", "arguments": { "status": "studio" } }
+{ "tool": "inspirations_list", "arguments": { "q": "cursor recap" } }
+{ "tool": "inspirations_list", "arguments": { "id": "shader-lab-live" } }
+{ "tool": "shader_list", "arguments": { "id": "silk-worm" } }
+{ "tool": "fluid_presets", "arguments": {} }
+{ "tool": "studio_overview", "arguments": {} }
+```
+
+Expected counts after upgrade: **15 tools**, **34 resources** (3 base + 28 effects + 3 catalogs), 2 prompts. Agent Bridge reads `GET http://127.0.0.1:8898/mcp-info`; the UI never hard-codes a tool count.

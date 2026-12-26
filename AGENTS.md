@@ -1,5 +1,7 @@
 # Agent guide — design-effects MCP server
 
+> **Studio 1.3:** the studio top bar has Compose, Discover (source-linked Inspiration Atlas), Shader Lab, Fluid Lab and Review & ship. Ctrl/⌘+K is the command palette. The MCP server has **15 tools** (original 11 + read-only `studio_overview`, `inspirations_list`, `shader_list`, `fluid_presets`) and new resources `://inspirations`, `://shaders`, `://fluid-presets`. Review’s Agent Bridge reads `GET /mcp-info` on the HTTP API. Read [docs/FULL-STUDIO-1.3.md](docs/FULL-STUDIO-1.3.md) before extending it. Labs are standalone and do not enter deploy_build.
+
 ## Install the studio (Linux, macOS, Windows)
 
 Node 20 or newer, no native modules. From a clone of this repo:
@@ -55,7 +57,7 @@ From npm, with no checkout:
 ```
 
 Hermes: add the same command under `mcp.servers` in the profile config, then run
-`hermes mcp test design-effects` — it should report 11 tools.
+`hermes mcp test design-effects` — it should report 15 tools.
 
 ## Tools
 

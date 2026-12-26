@@ -1,0 +1,1675 @@
+{
+  "version": 1,
+  "title": "Hermes Immersion Studio — Inspiration Atlas",
+  "captured": "2026-12-27 Australia/Adelaide",
+  "scope": "All 10 live Brave tabs at capture + works linked from the four WebGL gallery listings. Read-only research; no cookies read. 55 patterns: 23 in studio (including retained v1.2 capabilities), 31 roadmap, 1 reference shelf.",
+  "counts": {
+    "patterns": 55,
+    "byStatus": {
+      "studio": 23,
+      "next": 31,
+      "reference": 1
+    },
+    "byCategory": {
+      "Shader & type": 7,
+      "Fluid & particles": 6,
+      "Workflow": 11,
+      "Quality & trust": 5,
+      "Light & material": 4,
+      "Motion": 7,
+      "Story & structure": 8,
+      "Audio & immersion": 2,
+      "Interaction": 4,
+      "Discovery": 1
+    },
+    "openTabs": 10,
+    "galleryListingRows": 609,
+    "galleryDetailPages": 54,
+    "linkedSiteAttempts": 30,
+    "linkedSiteLoaded": 21,
+    "studioDemoScreenshots": 38
+  },
+  "licenseNote": "Patterns and evidence only. No third-party code, shaders, art, fonts, editorial copy or video is shipped. Implementations must be clean-room or carry a verified compatible licence with notice.",
+  "patterns": [
+    {
+      "id": "shader-lab-live",
+      "title": "Fragment shader workbench",
+      "category": "Shader & type",
+      "status": "studio",
+      "tags": [
+        "shader",
+        "glsl",
+        "live editor",
+        "webgl2"
+      ],
+      "summary": "Shader Lab is a live GLSL ES 3.00 editor: edit the source, compile as you type, see the render immediately, and keep the last working frame alive when a compile fails.",
+      "why": "The Shadertoy tab is the one place in the set that treats the pixel as something you author, not just choose. A design studio needs that seat at the table.",
+      "next": "Implemented as a self-contained WebGL2 lab. Starter source is original — no Shadertoy program was available to verify or copy at capture time.",
+      "try": {
+        "kind": "shader",
+        "id": "ink-currents"
+      },
+      "evidence": [
+        {
+          "label": "Shadertoy — open tab",
+          "url": "https://www.shadertoy.com/view/fXGGzG",
+          "kind": "tab-open",
+          "detail": "Title observed in Brave: “lil worm”. Web content was behind Cloudflare at capture; the workbench pattern only is adopted."
+        },
+        {
+          "label": "Shadertoy home — open tab",
+          "url": "https://www.shadertoy.com/",
+          "kind": "tab-open",
+          "detail": "Observed tab title “Shadertoy”. Program model not verified from the blocked page."
+        }
+      ]
+    },
+    {
+      "id": "shader-starters",
+      "title": "Five original procedural starters",
+      "category": "Shader & type",
+      "status": "studio",
+      "tags": [
+        "shader",
+        "noise",
+        "raymarch",
+        "sdf",
+        "voxel"
+      ],
+      "summary": "Ink Currents, Cloud Deck, Silk Worm, Chromatic Lens and Voxel Rain ship as editable starter programs covering flow fields, cloud raymarching, glowing SDF ribbons, chromatic refraction and isometric voxel rain.",
+      "why": "Gives a new shader a working place to begin, and gives the fluid, cloud, creature, lens and voxel motifs from the open tabs an original studio-native home.",
+      "try": {
+        "kind": "shader",
+        "id": "cloud-deck"
+      },
+      "evidence": [
+        {
+          "label": "Mr.doob | Clouds — open tab",
+          "url": "https://mrdoob.com/lab/javascript/webgl/clouds/",
+          "kind": "live-observed",
+          "detail": "Canvas 1280×800; Three.js and WebGL resources detected in the live page. Starter Cloud Deck is an original raymarch, not its code."
+        },
+        {
+          "label": "Mr.doob — open tab",
+          "url": "https://mrdoob.com/",
+          "kind": "tab-open",
+          "detail": "History shows the Voxels, Water Type, Zoom Blur, Branching, Spin Painter and Toys demos opened in this session."
+        },
+        {
+          "label": "WebGL Fluid Simulation",
+          "url": "https://paveldogreat.github.io/WebGL-Fluid-Simulation/",
+          "kind": "live-observed",
+          "detail": "Dye colour and bloom/sunrays controls observed; Ink Currents is an original 2D composition."
+        }
+      ]
+    },
+    {
+      "id": "shader-controls",
+      "title": "Playable render controls: pause, step, reset, quality",
+      "category": "Shader & type",
+      "status": "studio",
+      "tags": [
+        "shader",
+        "time",
+        "quality",
+        "fps"
+      ],
+      "summary": "Shader Lab exposes Pause/Play, Step one frame, Reset time, 0.5×/0.75×/1× render quality, live fps and a pixel readout. Fluid Lab has Pause, Resume and the same live heartbeat.",
+      "why": "A shader is a moving target; being able to freeze it, step a frame and compare resolution is the difference between a toy and a tool.",
+      "try": {
+        "kind": "shader",
+        "id": "chromatic-lens"
+      },
+      "evidence": [
+        {
+          "label": "WebGL Fluid Simulation — live GUI",
+          "url": "https://paveldogreat.github.io/WebGL-Fluid-Simulation/",
+          "kind": "live-observed",
+          "detail": "Quality high/medium/low/very low, paused checkbox and tuning sliders were present in the live controls."
+        },
+        {
+          "label": "Shadertoy — open tab",
+          "url": "https://www.shadertoy.com/view/fXGGzG",
+          "kind": "tab-open",
+          "detail": "Playback/pause is a standard creative-coding need; exact Shadertoy controls were not observable behind its wall."
+        }
+      ]
+    },
+    {
+      "id": "shader-library-export",
+      "title": "Your own shader library, exportable as .frag or PNG",
+      "category": "Shader & type",
+      "status": "studio",
+      "tags": [
+        "shader",
+        "export",
+        "library",
+        "workflow"
+      ],
+      "summary": "Name and save up to 30 shaders in this browser, reopen them from “My shaders”, copy the full source, download a .frag or save the current canvas as a PNG. Drafts survive reloads.",
+      "why": "An experiment becomes an asset when you can name it, reopen it and hand the source to another tool or teammate.",
+      "try": {
+        "kind": "shader",
+        "id": "voxel-rain"
+      },
+      "evidence": [
+        {
+          "label": "AtomicMotion — live site",
+          "url": "https://atomicmotion.dev",
+          "kind": "live-observed",
+          "detail": "Open design library with live demos and copyable component source; the “library of reusable crafted pieces” pattern."
+        },
+        {
+          "label": "WebGL Fluid Simulation — Capture controls",
+          "url": "https://paveldogreat.github.io/WebGL-Fluid-Simulation/",
+          "kind": "live-observed",
+          "detail": "GUI exposes a capture folder with screenshot export."
+        }
+      ]
+    },
+    {
+      "id": "fluid-lab",
+      "title": "Fluid Lab: push ink, tune the field live",
+      "category": "Fluid & particles",
+      "status": "studio",
+      "tags": [
+        "fluid",
+        "advection",
+        "palette",
+        "pointer"
+      ],
+      "summary": "A standalone interactive ink field: drag or touch to inject velocity and colour; tune force, splat radius, flow speed, velocity retention, dye fade and exposure without editing code.",
+      "why": "The fluid tab is the most tactile thing in the set. The studio already had an ink layer; Fluid Lab turns its physics into a visible, tunable room.",
+      "next": "Built on the studio’s own Fluid core (128² velocity, 512² dye in the lab). It is advection only, not a pressure-projected solver; the heavier pipeline stays on the roadmap.",
+      "try": {
+        "kind": "fluid",
+        "id": "lagoon-drift"
+      },
+      "evidence": [
+        {
+          "label": "WebGL Fluid Simulation — live GUI",
+          "url": "https://paveldogreat.github.io/WebGL-Fluid-Simulation/",
+          "kind": "live-observed",
+          "detail": "Observed controls: quality, sim resolution, density diffusion, velocity diffusion, pressure, vorticity, splat radius, shading, colorful, paused, Random splats, Bloom, Sunrays and Capture."
+        },
+        {
+          "label": "WebGL Fluid Simulation — source & licence",
+          "url": "https://github.com/PavelDoGreat/WebGL-Fluid-Simulation",
+          "kind": "fluid-source",
+          "detail": "MIT-licensed GPU stable-fluids pipeline described in notes-shader-fluid.md: curl, vorticity confinement, divergence, Jacobi pressure solve, subtraction and advection. Not copied into the kit."
+        }
+      ]
+    },
+    {
+      "id": "fluid-presets",
+      "title": "Fluid presets and palettes as first-class choices",
+      "category": "Fluid & particles",
+      "status": "studio",
+      "tags": [
+        "fluid",
+        "preset",
+        "colour"
+      ],
+      "summary": "Lagoon Drift, Ember Bloom, Blue Hour, Neon Reef and Pearl Veil are tuning presets across six ink palettes: Lagoon, Ember, Blue Hour, Orchard, Neon Reef and Pearl.",
+      "why": "Colour and persistence are creative decisions. Presets make the field approachable in one click and still leave every slider live for a manual tweak.",
+      "try": {
+        "kind": "fluid",
+        "id": "ember-bloom"
+      },
+      "evidence": [
+        {
+          "label": "WebGL Fluid Simulation — live GUI",
+          "url": "https://paveldogreat.github.io/WebGL-Fluid-Simulation/",
+          "kind": "live-observed",
+          "detail": "Colourful and shading toggles, hue cycling and visual presets via the control palette inspired a palette-first UI."
+        },
+        {
+          "label": "landing.love — style & colour facets",
+          "url": "https://www.landing.love/collection/webgl/",
+          "kind": "gallery-observed",
+          "detail": "Listing exposes style, colour and collection filters — evidence that designers browse by visual qualifiers."
+        }
+      ]
+    },
+    {
+      "id": "fluid-ambient-splats",
+      "title": "Ambient splats and random burst seeds",
+      "category": "Fluid & particles",
+      "status": "studio",
+      "tags": [
+        "fluid",
+        "idle",
+        "touch",
+        "keyboard"
+      ],
+      "summary": "The fluid lives even when nobody touches it: optional ambient auto-splats keep an idle canvas breathing. Random splats fires a burst of 10 (Space) and every pointer or touch gets its own velocity splat.",
+      "why": "Idle motion is part of the first impression — the open fluid tab and the Reddit thread both revolve around an alive field that responds to the visitor.",
+      "next": "Pointer Events unify mouse, pen and multi-touch. Each touch splats independently through its own pointerdown/move events.",
+      "try": {
+        "kind": "fluid",
+        "id": "neon-reef"
+      },
+      "evidence": [
+        {
+          "label": "WebGL Fluid Simulation — live GUI",
+          "url": "https://paveldogreat.github.io/WebGL-Fluid-Simulation/",
+          "kind": "live-observed",
+          "detail": "Random splats and paused were visible GUI controls; Space/pause keys are reported by upstream inspection."
+        },
+        {
+          "label": "r/webdev discussion — archived snapshot",
+          "url": "https://www.reddit.com/r/webdev/comments/17gljde/whats_the_coolest_thing_youve_seen_using_webgl/",
+          "kind": "tab-open",
+          "detail": "PullPush archive returned 26 comments; fluid interactions and responsive pointer handling recur in the thread. Archive score/count metadata is unreliable."
+        }
+      ]
+    },
+    {
+      "id": "fluid-capture",
+      "title": "Capture the moment without a screen recorder",
+      "category": "Fluid & particles",
+      "status": "studio",
+      "tags": [
+        "fluid",
+        "capture",
+        "export"
+      ],
+      "summary": "Fluid Lab’s “Save frame .png” renders the current canvas to a downloadable image; Shader Lab can do the same and export its source as a .frag file.",
+      "why": "The fluid reference ships a Capture folder for the same reason: a frame worth sharing should leave the canvas in one click.",
+      "try": {
+        "kind": "fluid",
+        "id": "pearl-veil"
+      },
+      "evidence": [
+        {
+          "label": "WebGL Fluid Simulation — Capture",
+          "url": "https://paveldogreat.github.io/WebGL-Fluid-Simulation/",
+          "kind": "live-observed",
+          "detail": "Capture folder observed: background color, transparent toggle, take screenshot."
+        }
+      ]
+    },
+    {
+      "id": "atlas",
+      "title": "Inspiration Atlas built into the studio",
+      "category": "Workflow",
+      "status": "studio",
+      "tags": [
+        "discover",
+        "research",
+        "inspiration"
+      ],
+      "summary": "A local, searchable atlas of patterns from all ten open WebGL tabs and the works their galleries link to. Every pattern carries its category, delivery status, rationale and source links.",
+      "why": "The tabs were an inspiration research pile. The atlas turns that pile into a reusable studio asset: no bookmarks to hunt through, and no invented provenance.",
+      "try": {
+        "kind": "workspace",
+        "id": "discover",
+        "label": "You are in Discover"
+      },
+      "evidence": [
+        {
+          "label": "Brave live tabs — UIA enumeration",
+          "url": "https://www.landing.love/collection/webgl/",
+          "kind": "tab-open",
+          "detail": "10 live tab titles read from the active Brave window, then resolved to URLs against a read-only copy of History. No cookies or logged-in session were touched."
+        },
+        {
+          "label": "Awwwards, CSSDA, One Page Love, landing.love",
+          "url": "https://www.awwwards.com/websites/webgl/",
+          "kind": "gallery-observed",
+          "detail": "All four listings returned HTTP 200 live. Extracted 609 listing rows on 2026-12-27; 54 gallery detail pages and 30 live-site observations fed the evidence."
+        }
+      ]
+    },
+    {
+      "id": "atlas-facets",
+      "title": "Facet, search and favourite the atlas",
+      "category": "Workflow",
+      "status": "studio",
+      "tags": [
+        "search",
+        "filter",
+        "favourite",
+        "taxonomy"
+      ],
+      "summary": "Filter by delivery status, category or favourites; search across pattern titles, sites and capabilities. Counts stay visible, and clearing filters is one click.",
+      "why": "Gallery taxonomies grouped whole sites by technology, style and colour. An atlas of small ideas needs facets at the idea level: status, category and your own shortlist.",
+      "try": {
+        "kind": "workspace",
+        "id": "discover",
+        "label": "Open Discover"
+      },
+      "evidence": [
+        {
+          "label": "landing.love — facets",
+          "url": "https://www.landing.love/collection/webgl/",
+          "kind": "gallery-observed",
+          "detail": "Sidebar counts: WebGL 221, ThreeJS 131, Scroll Animation 1,535, Cursor & Hover 302, Loading 222 and more."
+        },
+        {
+          "label": "Awwwards — facets",
+          "url": "https://www.awwwards.com/websites/webgl/",
+          "kind": "gallery-observed",
+          "detail": "Searchable facets for awards, category, tag, technology, country, font and colour."
+        },
+        {
+          "label": "CSS Design Awards — facets",
+          "url": "https://www.cssdesignawards.com/website-gallery?feature=webgl",
+          "kind": "gallery-observed",
+          "detail": "Feature, industry, colour and status filters; listing exposes 180 cards across ten fetched pages of 153."
+        },
+        {
+          "label": "One Page Love — facets",
+          "url": "https://onepagelove.com/tag/webgl",
+          "kind": "gallery-observed",
+          "detail": "Genre, style, platform and tech facets; complete WebGL tag = 53 across seven pages."
+        }
+      ]
+    },
+    {
+      "id": "atlas-provenance",
+      "title": "Provenance labels that refuse to overclaim",
+      "category": "Workflow",
+      "status": "studio",
+      "tags": [
+        "evidence",
+        "provenance",
+        "research"
+      ],
+      "summary": "Every card shows whether a claim was observed on a live site, reported by gallery editorial, or seen only as an open tab. Blocked Shadertoy content is explicitly marked unresolved, never filled from memory.",
+      "why": "Inspiration research is useful only if you can tell a tested interaction from a gallery’s description. The evidence label is part of the feature.",
+      "try": {
+        "kind": "workspace",
+        "id": "discover",
+        "label": "Open Discover"
+      },
+      "evidence": [
+        {
+          "label": "Shadertoy — unresolved",
+          "url": "https://www.shadertoy.com/view/fXGGzG",
+          "kind": "tab-open",
+          "detail": "Live pages returned 403 / Cloudflare; Wayback had no capture of the view URL. Notes keep prior knowledge locked out."
+        },
+        {
+          "label": "r/webdev — PullPush snapshot",
+          "url": "https://www.reddit.com/r/webdev/comments/17gljde/whats_the_coolest_thing_youve_seen_using_webgl/",
+          "kind": "tab-open",
+          "detail": "Archive returned 26 comments; not all leads were independently verified, so they are labelled leads."
+        }
+      ]
+    },
+    {
+      "id": "atlas-actions",
+      "title": "From inspiration to canvas in one click",
+      "category": "Workflow",
+      "status": "studio",
+      "tags": [
+        "workflow",
+        "recipes",
+        "try"
+      ],
+      "summary": "“Try it” buttons on cards open the matching lab, apply a named look, load a template or add the relevant layers to Compose — so the atlas is an on-ramp, not another backlog.",
+      "why": "A research pile that cannot become work is just more tabs. Mapping ideas to working studio pieces closes the loop.",
+      "try": {
+        "kind": "look",
+        "id": "night-dust"
+      },
+      "evidence": [
+        {
+          "label": "AtomicMotion — live examples",
+          "url": "https://atomicmotion.dev",
+          "kind": "live-observed",
+          "detail": "Live demos sit beside references and download links; an idea library and its working examples belong together."
+        },
+        {
+          "label": "WebGL Fluid Simulation — live GUI",
+          "url": "https://paveldogreat.github.io/WebGL-Fluid-Simulation/",
+          "kind": "live-observed",
+          "detail": "Tunable presets make an experiment immediately playable."
+        }
+      ]
+    },
+    {
+      "id": "command-palette",
+      "title": "Command palette — Ctrl/⌘+K from anywhere",
+      "category": "Workflow",
+      "status": "studio",
+      "tags": [
+        "keyboard",
+        "search",
+        "commands",
+        "workflow"
+      ],
+      "summary": "One keyboard-first surface searches workspaces, all 28 effects, 12 looks, 10 templates, shader starters, fluid presets and scene actions such as Build and Copy MCP. Arrow keys choose; Enter runs.",
+      "why": "As the studio gained real depth, the rail became a long scroll. Gallery filter search showed the value of one place to ask for what you want.",
+      "next": "Implemented with an accessible combobox/listbox dialog and focus restoration. The effect commands also select already-mounted layers.",
+      "try": {
+        "kind": "workspace",
+        "id": "compose",
+        "label": "Return to the canvas"
+      },
+      "evidence": [
+        {
+          "label": "Awwwards — search inside facets",
+          "url": "https://www.awwwards.com/websites/webgl/",
+          "kind": "gallery-observed",
+          "detail": "Dropdowns carry their own search; the active filter bar carries count badges and Reset filters."
+        },
+        {
+          "label": "landing.love — counts on every facet",
+          "url": "https://www.landing.love/collection/webgl/",
+          "kind": "gallery-observed",
+          "detail": "Two thousand-plus sites browsed through counts and nested categories rather than a flat list."
+        }
+      ]
+    },
+    {
+      "id": "review-preflight",
+      "title": "Live preflight before a build",
+      "category": "Quality & trust",
+      "status": "studio",
+      "tags": [
+        "review",
+        "accessibility",
+        "seo",
+        "quality"
+      ],
+      "summary": "Review reads the actual canvas state and reports pass / warn / fix checks: content, title, description length, canonical URL, contact link, route and chapter dependencies, reduced-motion obligations, phone budget, grade cap, folder name and asset pack.",
+      "why": "The hardest errors to catch are quiet ones: a chapter list with no chapter rail, an unset description, a grade past the build cap. A preflight makes them visible before building.",
+      "next": "Actionable rows can add a missing dependency or jump to the field. The report is copyable as Markdown. It is a studio-side check, not a substitute for scene_audit on a built folder.",
+      "try": {
+        "kind": "workspace",
+        "id": "review",
+        "label": "Open Review & ship"
+      },
+      "evidence": [
+        {
+          "label": "WebGL Fluid Simulation — quality tiers",
+          "url": "https://paveldogreat.github.io/WebGL-Fluid-Simulation/",
+          "kind": "live-observed",
+          "detail": "Explicit quality tiers and degraded mobile paths make performance a visible choice."
+        },
+        {
+          "label": "Studio registry effect metadata",
+          "url": "https://github.com/ModdySwag/hermes-immersion-studio",
+          "kind": "tab-open",
+          "detail": "Each built effect declares its cost and reduced-motion degrade path; the check reads these fields rather than guessing."
+        }
+      ]
+    },
+    {
+      "id": "agent-bridge",
+      "title": "Agent Bridge reads the live MCP tool registry",
+      "category": "Workflow",
+      "status": "studio",
+      "tags": [
+        "mcp",
+        "agent",
+        "automation",
+        "handoff"
+      ],
+      "summary": "Review shows the running design-effects MCP server’s connection state, version, real tool count and per-tool read/write role, generated Hermes YAML for this checkout, plus one-click Copy deploy_build call.",
+      "why": "MCP is only useful if people can see and trust what their agent can call. A hard-coded “11 tools” label would rot; this panel reads /mcp-info from the live server.",
+      "next": "Existing 11 tools remain; new catalogs (studio_overview, inspirations_list, shader_list, fluid_presets) bring the upgraded server to 15.",
+      "try": {
+        "kind": "workspace",
+        "id": "review",
+        "label": "Open Agent Bridge in Review"
+      },
+      "evidence": [
+        {
+          "label": "Studio MCP docs",
+          "url": "https://github.com/ModdySwag/hermes-immersion-studio/blob/master/docs/MCP.md",
+          "kind": "tab-open",
+          "detail": "Session catalogue quirk: long-lived clients can hold stale tool lists. Review tells the user to restart long-lived clients after upgrade."
+        }
+      ]
+    },
+    {
+      "id": "metadata-fields",
+      "title": "Description and canonical URL wired through the scene",
+      "category": "Workflow",
+      "status": "studio",
+      "tags": [
+        "seo",
+        "metadata",
+        "page shape"
+      ],
+      "summary": "Page shape now includes Meta description and Canonical URL. Both travel in autosave, scene files, built pages and the Copy MCP deploy_build call, and Review checks their quality.",
+      "why": "The builder already wrote OG and canonical tags, but the studio had no way to set them. Closing that gap makes the studio’s page output genuinely complete.",
+      "try": {
+        "kind": "workspace",
+        "id": "compose",
+        "label": "Open Page shape in Compose"
+      },
+      "evidence": [
+        {
+          "label": "MCP deploy_build schema",
+          "url": "https://github.com/ModdySwag/hermes-immersion-studio/blob/master/docs/MCP.md",
+          "kind": "tab-open",
+          "detail": "Existing args description and canonical were accepted by the server; the studio UI did not expose them before this upgrade."
+        }
+      ]
+    },
+    {
+      "id": "existing-fluid-ink",
+      "title": "Fluid ink in the scene stack",
+      "category": "Fluid & particles",
+      "status": "studio",
+      "tags": [
+        "existing",
+        "fluid",
+        "look"
+      ],
+      "summary": "The Compositor already ships fluid-ink: pointer motion splats velocity and colour into an advection field that stains or glows over the scene. Fluid Lab is the separate playground; this is the layer that ships in pages.",
+      "why": "The fluid tab validates the existing layer and motivates making its tuning visible in the lab. It remains available in looks such as Wet ink.",
+      "try": {
+        "kind": "look",
+        "id": "wet-ink"
+      },
+      "evidence": [
+        {
+          "label": "WebGL Fluid Simulation — open tab",
+          "url": "https://paveldogreat.github.io/WebGL-Fluid-Simulation/",
+          "kind": "live-observed",
+          "detail": "1280×800 canvas and live fluid controls observed."
+        }
+      ]
+    },
+    {
+      "id": "existing-grade",
+      "title": "Grade chain: photographic finish with masks and A/B",
+      "category": "Light & material",
+      "status": "studio",
+      "tags": [
+        "existing",
+        "grade",
+        "post",
+        "mask",
+        "compare"
+      ],
+      "summary": "The existing Grade chain already has 28 shader ops, 711 translated looks, radial/linear/luminance/range/brush/sky/background/depth masks, blend modes and hold/split compare.",
+      "why": "This is the studio’s closest relative to the film-physics and darkroom ideas in the galleries. It stays available in Compose and is better connected here to its inspiration.",
+      "try": {
+        "kind": "look",
+        "id": "rain-alley"
+      },
+      "evidence": [
+        {
+          "label": "Latent — A Film Physics Engine",
+          "url": "https://www.cssdesignawards.com/sites/latent-a-film-physics-engine/51123/",
+          "kind": "gallery-reported",
+          "detail": "CSSDA: “GPU film physics engine recreating halation, grain and weave/flicker from real scans.” The existing Grade has grain, glow, blur and texture ops; halation/weave as a combined preset is still roadmap."
+        },
+        {
+          "label": "docs/GRADE.md",
+          "url": "https://github.com/ModdySwag/hermes-immersion-studio/blob/master/docs/GRADE.md",
+          "kind": "tab-open",
+          "detail": "28 ops, mask types, phone guard, 711 looks, A/B compare as shipped before this upgrade."
+        },
+        {
+          "label": "SSAO demo — AlteredQualia",
+          "url": "https://alteredqualia.com/xg/examples/webgl_postprocessing_ssao.html",
+          "kind": "live-observed",
+          "detail": "Keys switch full / SSAO only / no SSAO / tilt-shift — inspiration for future per-pass debug views; current studio ships A/B and split compare."
+        }
+      ]
+    },
+    {
+      "id": "existing-scroll-cinema",
+      "title": "Scroll camera and fast-scroll extrusion",
+      "category": "Motion",
+      "status": "studio",
+      "tags": [
+        "existing",
+        "scroll",
+        "camera"
+      ],
+      "summary": "Compose already exposes scroll-dolly and fast-scroll-extrude, which move the camera and drive relief extrusion from raw page scroll.",
+      "why": "Galleries are full of scroll-driven storytelling. The studio already has the primitives; the roadmap is named checkpoints and a director on top.",
+      "try": {
+        "kind": "add",
+        "ids": [
+          "scroll-dolly"
+        ]
+      },
+      "evidence": [
+        {
+          "label": "landing.love — Scroll Animation",
+          "url": "https://www.landing.love/collection/webgl/",
+          "kind": "gallery-observed",
+          "detail": "Scroll Animation is the largest effects facet in the captured taxonomy (1,535 sites)."
+        }
+      ]
+    },
+    {
+      "id": "existing-routes",
+      "title": "Route transitions, chapter rails and page shapes",
+      "category": "Story & structure",
+      "status": "studio",
+      "tags": [
+        "existing",
+        "routes",
+        "chapters",
+        "templates"
+      ],
+      "summary": "Page transition swaps named route heroes with a noise wipe; Chapter numbers drives a numeral rail from real sections. Ten templates cover heroes, editorial pages, case studies, galleries and showcase pages.",
+      "why": "Dogstudio’s featured work and the gallery sites show the value of editorial case studies and spatial navigation. The studio already supports the page shapes; Review now checks their dependencies.",
+      "try": {
+        "kind": "template",
+        "id": "chaptered-case-study"
+      },
+      "evidence": [
+        {
+          "label": "Dogstudio — live",
+          "url": "https://dogstudio.co/",
+          "kind": "live-observed",
+          "detail": "Live homepage has Menu and Sound toggles, showreel link, featured case entries and case-study pages such as Navy Pier and Tomorrowland."
+        },
+        {
+          "label": "Awwwards — DISC™",
+          "url": "https://www.awwwards.com/sites/disctm-3d-cd-archive",
+          "kind": "gallery-reported",
+          "detail": "Named object-continuous transitions and alternate views over one archive."
+        },
+        {
+          "label": "Dogstudio — Navy Pier case",
+          "url": "https://dogstudio.co/cases/navy-pier/",
+          "kind": "live-observed",
+          "detail": "Rendered case page has real buttons, menu and sound toggles, showreel lightbox, and per-case editorial chapters."
+        }
+      ]
+    },
+    {
+      "id": "existing-ambience",
+      "title": "Procedural weather and ambience layers",
+      "category": "Audio & immersion",
+      "status": "studio",
+      "tags": [
+        "existing",
+        "audio",
+        "rain",
+        "weather"
+      ],
+      "summary": "Rain alley and Typhoon alley already combine night-rain, wet-ground, ambience and bloom, with an opt-in Sound pill per built page. Procedural audio is generated in the browser, not a bundled track.",
+      "why": "Sound toggles on Dogstudio and sound-driven gallery experiences show that audio is part of immersion. The existing ambience stays opt-in and none of the new labs play sound automatically.",
+      "try": {
+        "kind": "look",
+        "id": "rain-alley"
+      },
+      "evidence": [
+        {
+          "label": "Dogstudio — live",
+          "url": "https://dogstudio.co/",
+          "kind": "live-observed",
+          "detail": "“Toggle sound” visible in page chrome."
+        },
+        {
+          "label": "Zero. — live",
+          "url": "https://zero.humanisedigital.com",
+          "kind": "live-observed",
+          "detail": "“Sound off” toggle and “with sound / Skip” entry screen observed; original soundtrack noted in page copy."
+        },
+        {
+          "label": "Elsewhere — live",
+          "url": "https://www.gampert.io/elsewhere",
+          "kind": "live-observed",
+          "detail": "“Sound: off — Best with sound. Click to begin” gate observed."
+        }
+      ]
+    },
+    {
+      "id": "existing-mobile",
+      "title": "Reduced motion, mobile guard and real device budget",
+      "category": "Quality & trust",
+      "status": "studio",
+      "tags": [
+        "existing",
+        "accessibility",
+        "mobile",
+        "reduced motion"
+      ],
+      "summary": "Every built effect declares a degrade path; the engine honours prefers-reduced-motion; the local builder gates high-cost layers off on coarse pointers; scene_audit measures draw calls and triangles.",
+      "why": "The fluid reference drops effects on phones; the galleries celebrate high-end visuals. A serious studio must do both: show the vision and protect slower devices.",
+      "try": {
+        "kind": "workspace",
+        "id": "review",
+        "label": "Open Review & ship"
+      },
+      "evidence": [
+        {
+          "label": "WebGL Fluid Simulation — mobile behaviour",
+          "url": "https://paveldogreat.github.io/WebGL-Fluid-Simulation/",
+          "kind": "fluid-source",
+          "detail": "Upstream drops dye resolution and disables shading/bloom/sunrays on mobile per source analysis."
+        },
+        {
+          "label": "Mr.doob | Clouds — live observation",
+          "url": "https://mrdoob.com/lab/javascript/webgl/clouds/",
+          "kind": "live-observed",
+          "detail": "Canvas-only page renders with no surrounding text or controls — a reminder that visual demos still need an alternative path in production."
+        }
+      ]
+    },
+    {
+      "id": "scroll-story",
+      "title": "Scroll-state product story",
+      "category": "Motion",
+      "status": "next",
+      "tags": [
+        "scroll",
+        "product",
+        "keyframes",
+        "story"
+      ],
+      "summary": "A scroll-story preset with named checkpoints for camera, explode distance, material mode and labels — e.g. assemble → explode → thermal → wireframe → cutaway → recipe → config.",
+      "why": "Chawan makes a single product scroll act like a film with chapters. The studio has scroll primitives and a timeline gap: named states are the bridge.",
+      "next": "Add a ScrollStory model to the scene schema, a checkpoint strip in Compose, and a deploy runtime that maps scroll progress to checkpoints. Timeline and parameter automation below are prerequisites.",
+      "evidence": [
+        {
+          "label": "Chawan — Awwwards",
+          "url": "https://www.awwwards.com/sites/chawan",
+          "kind": "gallery-reported",
+          "detail": "Editorial description: “a matcha set that closes into one stoneware column. Scroll down and it opens in real-time 3D… until the tea is whisked.” Elements list 14 scroll states."
+        }
+      ]
+    },
+    {
+      "id": "director-timeline",
+      "title": "Director timeline with keyframes and speed control",
+      "category": "Motion",
+      "status": "next",
+      "tags": [
+        "timeline",
+        "keyframes",
+        "playback",
+        "camera"
+      ],
+      "summary": "A transport for the scene: play/pause, scrubber, duration, speed multiplier, loop region, keyed numeric parameters and camera moves, with preset moments like “thermal” or “nightfall”.",
+      "why": "Ultralight’s flight timeline and speed control — and Chawan’s scroll states — are the same underlying need: direct time instead of hoping the loop lands on the right frame.",
+      "next": "Engine needs a seek-safe step API; layer state resets vary (particles are stateful). Ship keyframes for live numeric parameters plus non-reversible scrubbing documented per layer.",
+      "evidence": [
+        {
+          "label": "Ultralight: Fly over Pokhara — Awwwards",
+          "url": "https://www.awwwards.com/sites/ultralight-fly-over-pokhara",
+          "kind": "gallery-reported",
+          "detail": "Elements include time-of-day lighting, flight timeline and speed control, landmark labels and a painted/realistic style picker."
+        }
+      ]
+    },
+    {
+      "id": "style-time-packs",
+      "title": "Style packs and time-of-day lighting",
+      "category": "Light & material",
+      "status": "next",
+      "tags": [
+        "style",
+        "lighting",
+        "time of day",
+        "palette"
+      ],
+      "summary": "Named scene-wide style packs that swap material/palette treatment, plus time-of-day presets driving lights, fog and sky across layers — with the fluid/style picker pattern from Ultralight and Sam Peitz.",
+      "why": "Designers think in coherent looks, not 30 independent sliders. Style packs make a lighting direction portable and reversible.",
+      "next": "Needs layer-level style API and light rig per relevant module. Start with relief, candle-relight, water and weather; store pack id + overrides in scene.",
+      "evidence": [
+        {
+          "label": "Ultralight — Awwwards",
+          "url": "https://www.awwwards.com/sites/ultralight-fly-over-pokhara",
+          "kind": "gallery-reported",
+          "detail": "“Painted and Realistic style picker”, time of day lighting, terrain swatch loading bar."
+        },
+        {
+          "label": "Sam Peitz — One Page Love",
+          "url": "https://onepagelove.com/sam-peitz",
+          "kind": "gallery-reported",
+          "detail": "Adjustable window blinds over a changing time-of-day environment with lighting controls."
+        }
+      ]
+    },
+    {
+      "id": "light-cursor-recap",
+      "title": "Cursor as a light source, with an end-of-visit recap",
+      "category": "Interaction",
+      "status": "next",
+      "tags": [
+        "cursor",
+        "light",
+        "idle",
+        "recap"
+      ],
+      "summary": "Treat the pointer as a lamp that burns or lights a hidden layer; a character can idle when the visitor does. At the end, flip the page over to a personal “back of the sheet” heat map or dwell recap.",
+      "why": "Recto / Verso turns ordinary pointing into the whole narrative device. It is shader-cheap and emotionally memorable.",
+      "next": "Add a luminance mask mode to Grade and a session telemetry store (local-only, no upload). Respect reduced motion: user-driven light stays, autonomous idle stops.",
+      "evidence": [
+        {
+          "label": "Recto / Verso — Awwwards",
+          "url": "https://www.awwwards.com/sites/recto-verso",
+          "kind": "gallery-reported",
+          "detail": "Elements: Lighter as a cursor, burning through the page, a word for the empty room, “He stops when you do”, index and fly-through, “The back of the sheet”."
+        }
+      ]
+    },
+    {
+      "id": "dom-portals",
+      "title": "DOM-anchored WebGL portals",
+      "category": "Story & structure",
+      "status": "next",
+      "tags": [
+        "dom",
+        "scroll sync",
+        "three.js",
+        "portals"
+      ],
+      "summary": "Keep one Three.js scene aligned with real HTML elements as the page scrolls and resizes: the DOM stays the accessible content layer; the canvas follows its anchors.",
+      "why": "PORTALGL points at the architectural upgrade beyond one full-window canvas: scene objects that dock to real page layout. Many of the best gallery sites mix DOM design with WebGL.",
+      "next": "Research repo and licence first (open-source is only a gallery tag). Prototype a scene registry plus shared loop and resize observer; do not copy code or assets.",
+      "evidence": [
+        {
+          "label": "PORTALGL — Awwwards",
+          "url": "https://www.awwwards.com/sites/portalgl",
+          "kind": "gallery-reported",
+          "detail": "Described as a library keeping Three.js scenes in sync with HTML layout; elements include holographic windows, rocket launch, black hole, hanging receipt and wave footer."
+        },
+        {
+          "label": "PORTALGL — landing.love",
+          "url": "https://www.landing.love/sites/portalgl/",
+          "kind": "gallery-observed",
+          "detail": "“Open Source” is a landing.love tag, not a verified licence."
+        }
+      ]
+    },
+    {
+      "id": "film-physics",
+      "title": "Film-physics finish: halation, grain, weave, flicker",
+      "category": "Light & material",
+      "status": "next",
+      "tags": [
+        "post",
+        "film",
+        "halation",
+        "grain"
+      ],
+      "summary": "A dedicated Grade preset family mimicking scanned film: red-orange halation around highlights, grain size/amount, gate weave and exposure flicker, all bypassable.",
+      "why": "Latent treats the finish as a physical material. The existing Grade has individual grain/glow/blur pieces; an authored halation+weave stack would be a distinctive one-click look.",
+      "next": "Prototype with existing grade ops and a new halation op if needed. Test on bright highlights and text, not just dark frames.",
+      "evidence": [
+        {
+          "label": "Latent — A Film Physics Engine",
+          "url": "https://www.cssdesignawards.com/sites/latent-a-film-physics-engine/51123/",
+          "kind": "gallery-reported",
+          "detail": "“GPU film physics engine recreating halation, grain and weave/flicker from real scans.”"
+        }
+      ]
+    },
+    {
+      "id": "object-archive",
+      "title": "Object archive with alternate layouts and continuous transitions",
+      "category": "Story & structure",
+      "status": "next",
+      "tags": [
+        "3d",
+        "archive",
+        "view toggle",
+        "transition"
+      ],
+      "summary": "One item dataset, rendered in Wave or Shelf arrangements; inspect an object in 360°, open it, then carry the same object into the next page via a shared transition. Matching spinner-404 and object-themed loader.",
+      "why": "DISC™ makes browsing itself the show. A studio could offer an “archive/gallery/product shelf” template with view switching, rather than only static grids.",
+      "next": "Define archive item schema and two camera/layout states. Start with GLB packs or procedural object stand-ins; transitions must honour reduced motion.",
+      "evidence": [
+        {
+          "label": "DISC™ — 3D CD Archive — Awwwards",
+          "url": "https://www.awwwards.com/sites/disctm-3d-cd-archive",
+          "kind": "gallery-reported",
+          "detail": "Interactive 3D archive: Wave/Shelf view toggle, 360° jewel case and open lid, curved year timeline, wireframe loader, spinning-CD 404."
+        }
+      ]
+    },
+    {
+      "id": "raking-gallery",
+      "title": "Raking-light exhibition rooms with audio guide",
+      "category": "Light & material",
+      "status": "next",
+      "tags": [
+        "gallery",
+        "light",
+        "audio",
+        "accessible"
+      ],
+      "summary": "Artwork planes in dark rooms revealed by a light that follows pointer or device tilt; chapter navigation by room; optional narration with transcript and language switch.",
+      "why": "Caravaggio Immersive Gallery shows a museum-ready template that is more than a 3D hero: the content is the collection and the sound is a guide.",
+      "next": "Needs an artwork-rights-aware asset flow, captions/transcript alongside audio, and a no-tilt pointer fallback.",
+      "evidence": [
+        {
+          "label": "Caravaggio Immersive Gallery — CSSDA",
+          "url": "https://www.cssdesignawards.com/sites/caravaggio-immersive-gallery/51045/",
+          "kind": "gallery-reported",
+          "detail": "64 paintings in seven dark rooms revealed by a raking light, with AI guide and five-language audio tour."
+        }
+      ]
+    },
+    {
+      "id": "avatar-studio",
+      "title": "On-device face-tracked avatar studio",
+      "category": "Interaction",
+      "status": "next",
+      "tags": [
+        "avatar",
+        "camera",
+        "privacy",
+        "wearables"
+      ],
+      "summary": "Optional camera turns the visitor into a stylised character; accessories can be tried on and a pose can be snapped. Frames stay on the device and nothing is uploaded.",
+      "why": "Broadside 2037 is the most personal interaction in the set. It deserves a privacy-first prototype, not a rushed feature that ships camera permissions by default.",
+      "next": "Heavy and separate from WebGL composition: evaluate a small on-device landmark model, explicit opt-in, no recording unless the visitor saves. Out of core until that privacy review is complete.",
+      "evidence": [
+        {
+          "label": "Broadside 2037 — Avatar Studio — Awwwards",
+          "url": "https://www.awwwards.com/sites/broadside-2037-avatar-studio",
+          "kind": "gallery-reported",
+          "detail": "On-device face-tracked 3D avatar with wearable accessories and poses."
+        }
+      ]
+    },
+    {
+      "id": "data-bridge",
+      "title": "Live-data bridge with a scene-mode morph",
+      "category": "Story & structure",
+      "status": "next",
+      "tags": [
+        "data",
+        "dashboard",
+        "game",
+        "realtime"
+      ],
+      "summary": "Bind a numeric dataset to shader/text nodes so the same world can shift from analytical dashboard to playable experience — for example realtime sales becoming a globe or skate run.",
+      "why": "Shopify Live Globe points at the branded-data experience beyond static pages. The studio already treats parameters as data; a bridge would let external numbers drive them safely.",
+      "next": "Requires a backend/data source and security model. Start read-only polling of one JSON endpoint into numeric params with range validation and a fallback snapshot.",
+      "evidence": [
+        {
+          "label": "Shopify Live Globe 2026 — Awwwards",
+          "url": "https://www.awwwards.com/sites/shopify-live-globe-2026",
+          "kind": "gallery-reported",
+          "detail": "Realtime sales dashboard that becomes a multiplayer skateboarding game."
+        }
+      ]
+    },
+    {
+      "id": "hold-to-reveal-cursors",
+      "title": "Hold-to-reveal, cursor packs and expressive preloaders",
+      "category": "Interaction",
+      "status": "next",
+      "tags": [
+        "cursor",
+        "hold",
+        "preloader",
+        "gesture"
+      ],
+      "summary": "Press-and-hold rings that fill and cancel on release; a cursor pack system (lamp, snow, custom glyphs); preloaders with personality like a birth-year counter or a scavenged object; a device-shake trigger for touch.",
+      "why": "The One Page Love set shows micro-interactions carry a site’s tone before any 3D loads. They are small enough to ship as reusable presets.",
+      "next": "Build as DOM/CSS modules with pointer and keyboard equivalents, reduced-motion stills and touch fallbacks. Avoid cursor replacement on form controls.",
+      "evidence": [
+        {
+          "label": "Resn — One Page Love",
+          "url": "https://onepagelove.com/resn",
+          "kind": "gallery-reported",
+          "detail": "Hold the cursor down to load interactive animations."
+        },
+        {
+          "label": "Sneaky Santa — One Page Love",
+          "url": "https://onepagelove.com/sneaky-santa",
+          "kind": "gallery-reported",
+          "detail": "Custom mitten cursor, shake Santa, snowfall and a “snatch” preloader."
+        },
+        {
+          "label": "Aristide Benoist — One Page Love",
+          "url": "https://onepagelove.com/aristide-benoist-2019",
+          "kind": "gallery-reported",
+          "detail": "Birth/copyright year built into the preloader."
+        }
+      ]
+    },
+    {
+      "id": "magnifier-hoverswap",
+      "title": "Magnifier lens, hover-swap editorial rows and self-running story",
+      "category": "Interaction",
+      "status": "next",
+      "tags": [
+        "magnifier",
+        "hover",
+        "editorial",
+        "auto scroll"
+      ],
+      "summary": "A magnifier lens dives into an image; treatment rows swap a pinned picture on hover/focus; an inset story quietly runs itself to the end and can be taken over by hand.",
+      "why": "onsenSPA shows refined editorial micro-interactions that work with real service content — good for spa, hotel, studio and portfolio templates.",
+      "next": "Magnifier can be a grade mask on a preview plane. Hover-swap needs focus/tap equivalents and preloaded alternates.",
+      "evidence": [
+        {
+          "label": "onsenSPA Niseko — Awwwards",
+          "url": "https://www.awwwards.com/sites/onsenspa-niseko",
+          "kind": "gallery-reported",
+          "detail": "Magnifier on the hand scroll; treatment rows swap image on hover; a scroll that runs itself; time-of-day chapters; frost creeps in."
+        }
+      ]
+    },
+    {
+      "id": "infinite-field",
+      "title": "Endless facet-sorted photo field",
+      "category": "Discovery",
+      "status": "next",
+      "tags": [
+        "infinite",
+        "field",
+        "sort",
+        "photos"
+      ],
+      "summary": "Photos on an endless pan plane; choosing hour, country, colour or motif re-flows the same dataset into new targets. A fit for portfolio or inspiration browsing beyond a grid.",
+      "why": "Elsewhere treats the visitor’s hand as the navigation. The current Atlas is a list-and-detail view; a field view could layer on top of the same data.",
+      "next": "Use the Atlas schema plus CSS/WebGL instancing; preserve DOM list as accessible equivalent and avoid draining GPU memory with full-res images.",
+      "evidence": [
+        {
+          "label": "Elsewhere — live",
+          "url": "https://www.gampert.io/elsewhere",
+          "kind": "live-observed",
+          "detail": "Headings confirm Hour / Country / Colour / Motif facets; sound gate observed. CSSDA describes the endless photo plane."
+        }
+      ]
+    },
+    {
+      "id": "stage-planner",
+      "title": "3D stage planner / configurator template",
+      "category": "Story & structure",
+      "status": "next",
+      "tags": [
+        "configurator",
+        "3d",
+        "planning",
+        "product"
+      ],
+      "summary": "A simple room or stage you can populate with fixtures and objects; answers about audience, indoor/outdoor and kit draw an indicative plan. Page chrome can echo real hardware controls.",
+      "why": "Audiolab shows WebGL making a practical sales tool, not just an opening animation. A configurator is a strong product-studio template.",
+      "next": "Start with a 2D plan plus optional 3D preview; define object slots and a quote-request summary. Requires new kit modules and a real dataset.",
+      "evidence": [
+        {
+          "label": "Audiolab — live",
+          "url": "https://audiolab.gr/en/",
+          "kind": "live-observed",
+          "detail": "Observed “3D PLANNER” link and “PLAN YOUR EVENT — Answer four questions and we’ll draw an indicative stage plot…”"
+        },
+        {
+          "label": "Audiolab — CSSDA",
+          "url": "https://www.cssdesignawards.com/sites/audiolab/51246/",
+          "kind": "gallery-reported",
+          "detail": "3D stage planner and console-style service pages."
+        }
+      ]
+    },
+    {
+      "id": "webgpu-tier",
+      "title": "WebGPU tier with WebGL fallback",
+      "category": "Quality & trust",
+      "status": "next",
+      "tags": [
+        "webgpu",
+        "renderer",
+        "fallback",
+        "performance"
+      ],
+      "summary": "A renderer capability tier: WebGPU-first visual paths where supported, WebGL2 fallback and reduced quality on low-power devices. Detect capabilities, never assume from user agent.",
+      "why": "4mg, After Us, ultra-text and Lantern Valley show WebGPU is shipping in 2026 creative sites. It is not a drop-in swap for this renderer; it needs its own tier.",
+      "next": "Start with one isolated lab/compatibility probe, not rewriting the three-pass engine. Record real fallback matrix and only then promote modules.",
+      "evidence": [
+        {
+          "label": "4mg — The Underground World — live",
+          "url": "https://www.4mg.au",
+          "kind": "live-observed",
+          "detail": "CSSDA calls it a six-act WebGPU film & game; live page shows interactive canvas content."
+        },
+        {
+          "label": "After Us — live",
+          "url": "https://afterus.30fps.studio/",
+          "kind": "live-observed",
+          "detail": "Live page copy names Three.js & WebGPU for this real-time film."
+        },
+        {
+          "label": "ultra-text — live",
+          "url": "https://ultra-text.makio.io/",
+          "kind": "live-observed",
+          "detail": "Title and page copy advertise HTML/CSS rendered as live 3D WebGPU text."
+        }
+      ]
+    },
+    {
+      "id": "css-style-3d-type",
+      "title": "CSS-styled 3D type and iridescent lettering",
+      "category": "Shader & type",
+      "status": "next",
+      "tags": [
+        "typography",
+        "3d",
+        "webgpu",
+        "iridescent"
+      ],
+      "summary": "Style text with real HTML/CSS, then lift it into 3D with chrome or iridescent materials, per-letter motion and particles. Extends the existing chapter numbers, variable-weight headlines and MSDF title.",
+      "why": "Ultra-text and Wowww are the typography standouts: lettering as the hero material. The current studio handles 2D canvas/MSDF type well; real 3D type is a new class of effect.",
+      "next": "Licence-check ultra-text (MIT mentioned on live page but not verified in repo); prototype own WebGL extruded text first. Avoid copying fonts or shaders.",
+      "evidence": [
+        {
+          "label": "ultra-text — live",
+          "url": "https://ultra-text.makio.io/",
+          "kind": "live-observed",
+          "detail": "Page title: “Real HTML & CSS as Live 3D WebGPU Text”; demo/gallery/docs/GitHub navigation visible."
+        },
+        {
+          "label": "Wowww studio — One Page Love",
+          "url": "https://onepagelove.com/wowww-studio",
+          "kind": "gallery-reported",
+          "detail": "Iridescent 3D lettering, particles and scroll-driven transformations on a black canvas."
+        }
+      ]
+    },
+    {
+      "id": "gallery-video-elements",
+      "title": "Atlas enrichments: video previews and element-level browsing",
+      "category": "Workflow",
+      "status": "next",
+      "tags": [
+        "gallery",
+        "video",
+        "elements",
+        "atlas"
+      ],
+      "summary": "Upgrade Atlas cards with short full-page video previews where available, and index each work’s named elements (loader, cursor, transition) instead of only the whole site or abstract pattern.",
+      "why": "landing.love notes a shader is not a picture; Awwwards splits work into named Elements. Both ideas would make the Atlas more vivid and more searchable.",
+      "next": "Video files need hosting/storage and careful caching; do not hotlink third-party footage. First add an optional “elements” facet to authored patterns, then consider original screen captures with permission.",
+      "evidence": [
+        {
+          "label": "landing.love — gallery features",
+          "url": "https://www.landing.love/collection/webgl/",
+          "kind": "gallery-observed",
+          "detail": "Records full-page video previews and detailed effects taxonomy."
+        },
+        {
+          "label": "Awwwards — Elements",
+          "url": "https://www.awwwards.com/websites/webgl/",
+          "kind": "gallery-observed",
+          "detail": "Each detail page lists named micro-interactions and scenes."
+        }
+      ]
+    },
+    {
+      "id": "fluid-solver-upgrade",
+      "title": "Pressure-projected fluid upgrade for the kit",
+      "category": "Fluid & particles",
+      "status": "next",
+      "tags": [
+        "fluid",
+        "solver",
+        "vorticity",
+        "pressure",
+        "bloom"
+      ],
+      "summary": "Full stable-fluids pipeline: curl, vorticity confinement, divergence, Jacobi pressure projection, gradient subtraction, then advection — plus bloom, sunrays and random splat bursts at higher resolutions.",
+      "why": "Pavel’s fluid looks crisp and turbulent because of the pressure solve and vorticity. Fluid Lab intentionally uses the kit’s lighter advection field; upgrading the kit is a separate, performance-tested effort.",
+      "next": "MIT licence permits reuse with notice, but integrate as optional solver with a benchmark gate on this 6 GB laptop and mobile GPU budgets. Keep current light field as low tier.",
+      "evidence": [
+        {
+          "label": "WebGL Fluid Simulation — source analysis",
+          "url": "https://github.com/PavelDoGreat/WebGL-Fluid-Simulation",
+          "kind": "fluid-source",
+          "detail": "17 GPU programs, ~52 KB JS; MIT LICENSE includes copyright notice. Defaults reported: vorticity 30, pressure 0.8, splat radius 0.25, force 6000."
+        },
+        {
+          "label": "Fluid notes — local research",
+          "url": "https://paveldogreat.github.io/WebGL-Fluid-Simulation/",
+          "kind": "fluid-source",
+          "detail": "See _research/notes-shader-fluid.md in this workspace (not shipped public docs)."
+        }
+      ]
+    },
+    {
+      "id": "stochastic-morphs",
+      "title": "Morph, evolve and physics playground",
+      "category": "Motion",
+      "status": "next",
+      "tags": [
+        "morph",
+        "physics",
+        "particles",
+        "experiments"
+      ],
+      "summary": "Reusable studies for morphing between two images or shapes, population-based image evolution, simple rigid-body toys and swarming insects, in the spirit of AlteredQualia’s classic experiments.",
+      "why": "The AlteredQualia tab links dozens of demos across morphs, physics, particles, planets and procedural art. The transferable studio feature is a playground of deformation primitives, not a screenshot gallery.",
+      "next": "Prioritise a shader-based image/shape morph driven by the same parameter automation a timeline would use. Physics needs a licence-checked engine and strict mobile gating.",
+      "evidence": [
+        {
+          "label": "AlteredQualia — live homepage HTML",
+          "url": "https://alteredqualia.com/",
+          "kind": "live-observed",
+          "detail": "Links observed to morphs_paintings, morphs_composites, synthetic_celebrities_evolution, liquid_face, animation_physics_ammo, Bugs, crowds and procedural demos. Individual demos not interaction-tested."
+        }
+      ]
+    },
+    {
+      "id": "painting-typo-toys",
+      "title": "Interactive painting, branching type and toy physics",
+      "category": "Motion",
+      "status": "next",
+      "tags": [
+        "mrdoob",
+        "painting",
+        "branching",
+        "zoom"
+      ],
+      "summary": "A set of small experimentation modes: spin painting, water-type distortion, branching growth, zoom-blur and playful toys. Could live as Shader Lab starters and pointer-driven scenes.",
+      "why": "Mr.doob’s open experiments are tiny, legible and joyful. Their value to the studio is more starter experiments and a remixable toy aesthetic.",
+      "next": "Use the open history trail as a reading list; verify each live demo and original licence before recreating behaviour. Do not assume open-source licence from availability.",
+      "evidence": [
+        {
+          "label": "Mr.doob — open history trail",
+          "url": "https://mrdoob.com/",
+          "kind": "tab-open",
+          "detail": "Session history shows Voxels, Clouds, Water Type, Zoom Blur, Branching, Spin Painter and Toys tabs opened, plus the Toys index."
+        },
+        {
+          "label": "Mr.doob | Clouds — live",
+          "url": "https://mrdoob.com/lab/javascript/webgl/clouds/",
+          "kind": "live-observed",
+          "detail": "Observed minimal canvas-only WebGL experiment; no controls or text."
+        }
+      ]
+    },
+    {
+      "id": "audio-mood",
+      "title": "Place-reactive soundscapes and richer ambience",
+      "category": "Audio & immersion",
+      "status": "next",
+      "tags": [
+        "audio",
+        "music",
+        "mood",
+        "spatial"
+      ],
+      "summary": "Sound that follows context: a city becomes a musical mood, chapters change ambience, sound toggles start from a user gesture and every experience offers a quiet path. Extend the procedural rain/wind bed and original soundtrack packs.",
+      "why": "Dogstudio, Zero, Elsewhere and Spherical Waves all use sound as atmosphere — but good audio is original, optional and accessible.",
+      "next": "Add a sound manager that tracks layers/tracks across routes and fades on chapter change; supply captions/transcripts and never autoplay. Commission or generate original beds only.",
+      "evidence": [
+        {
+          "label": "Elsewhere — live",
+          "url": "https://www.gampert.io/elsewhere",
+          "kind": "live-observed",
+          "detail": "“Sound: off — Best with sound. Click to begin” and hour/country/colour/motif sorting. CSSDA says music follows the place."
+        },
+        {
+          "label": "Zero. — live",
+          "url": "https://zero.humanisedigital.com",
+          "kind": "live-observed",
+          "detail": "Sound toggle and “with sound / Skip” entry; original soundtrack noted in copy."
+        },
+        {
+          "label": "Dogstudio — live",
+          "url": "https://dogstudio.co/",
+          "kind": "live-observed",
+          "detail": "Toggle sound in persistent site chrome."
+        }
+      ]
+    },
+    {
+      "id": "multipass-graph",
+      "title": "Multi-pass shader buffers (the classic Shadertoy model)",
+      "category": "Shader & type",
+      "status": "next",
+      "tags": [
+        "shader",
+        "multipass",
+        "buffers",
+        "feedback"
+      ],
+      "summary": "In classic shader playgrounds, separate image passes can read previous buffers and inputs, enabling trails, reaction-diffusion and iterative effects. Shader Lab v1 is one fragment program per starter, with time, resolution and pointer uniforms.",
+      "why": "This is the most important capability gap between a single shader editor and a full Shadertoy-style workbench — and the honest limit of what could be verified here.",
+      "next": "Research note: the Shadertoy page was blocked at capture, so treat pass model as unverified prior knowledge. If building, design explicit buffer inputs/outputs, resize, ping-pong and reset semantics, then gate GPU cost.",
+      "evidence": [
+        {
+          "label": "Shadertoy — blocked at capture",
+          "url": "https://www.shadertoy.com/view/fXGGzG",
+          "kind": "tab-open",
+          "detail": "Live pages returned 403 / Cloudflare; API without key 403; Wayback no capture. Research file notes model unverified and explicitly excludes it from observed claims."
+        }
+      ]
+    },
+    {
+      "id": "design-library-copy",
+      "title": "Built-in remix library with copyable source",
+      "category": "Workflow",
+      "status": "next",
+      "tags": [
+        "library",
+        "source",
+        "remix",
+        "presets"
+      ],
+      "summary": "AtomicMotion publishes Blender scenes, renders, React components and SwiftUI with live demos and copyable source. The studio equivalent would be shareable, versioned recipe packs beyond starter shaders and looks.",
+      "why": "The Atlas describes patterns; a remix library would also ship their implementation. Right now only looks, templates, shaders and fluid presets are portable.",
+      "next": "Export custom looks/shaders/fluid settings as a signed versioned pack with validation and provenance fields. Avoid pulling third-party code.",
+      "evidence": [
+        {
+          "label": "AtomicMotion — live",
+          "url": "https://atomicmotion.dev",
+          "kind": "live-observed",
+          "detail": "Page copy: “Explore live demos, copy component source code, and download editable Blender scenes.”"
+        }
+      ]
+    },
+    {
+      "id": "webgl-horizon",
+      "title": "The wider WebGL horizon (reference shelf)",
+      "category": "Story & structure",
+      "status": "reference",
+      "tags": [
+        "reference",
+        "inspiration",
+        "gallery"
+      ],
+      "summary": "A curated reading shelf from the tabs: landing.love listed 221 WebGL sites and 131 tagged Three.js; Awwwards cards described interactive worlds, multiplayer stores and realtime Mars views; AlteredQualia linked decades of graphics experiments.",
+      "why": "Not every great idea should become a checkbox feature. Some are directional: they show what is possible once the core geometry, timeline and distribution problems are solved.",
+      "next": "Use these as design prompts and portfolio targets. Each candidate still needs a product fit, performance budget, accessibility path and licence review before entering the roadmap.",
+      "evidence": [
+        {
+          "label": "landing.love — WebGL collection",
+          "url": "https://www.landing.love/collection/webgl/",
+          "kind": "gallery-observed",
+          "detail": "221 WebGL websites in captured collection; 131 tagged ThreeJS."
+        },
+        {
+          "label": "Awwwards — WebGL gallery",
+          "url": "https://www.awwwards.com/websites/webgl/",
+          "kind": "gallery-observed",
+          "detail": "155 cards from first five pages; examples include SILENCIO SUPERMARKET, Window to Mars, Lantern Valley, VEYL / NACRE, Monolith."
+        },
+        {
+          "label": "AlteredQualia — live homepage",
+          "url": "https://alteredqualia.com/",
+          "kind": "live-observed",
+          "detail": "Huge index of demos, games, visualizations, CSS work and experiments."
+        },
+        {
+          "label": "WebGL Sites — CSS Design Awards",
+          "url": "https://www.cssdesignawards.com/website-gallery?feature=webgl",
+          "kind": "gallery-observed",
+          "detail": "180 cards from ten fetched pages of 153, spanning films, racing game, product sites and portfolios."
+        }
+      ]
+    },
+    {
+      "id": "liquid-type",
+      "title": "Liquid Type — typed words that ripple like water",
+      "category": "Shader & type",
+      "status": "next",
+      "tags": [
+        "type",
+        "water",
+        "pointer",
+        "canvas"
+      ],
+      "summary": "Let a visitor type a word, press Enter, then click or touch the letters to send waves through them. The original runs on a small canvas and upscales, so a cheap prototype is realistic before a WebGL version.",
+      "why": "Mr.doob Water Type is the most immediately playful typographic interaction in the live-tested set: the visitor authors the subject of the effect in the first second.",
+      "next": "Prototype a 2D canvas height-field text ripple with pointer/touch droplets and reduced-motion still. No source or assets from the reference may be reused.",
+      "evidence": [
+        {
+          "label": "Mr.doob Water Type 02 — live observed",
+          "url": "https://mrdoob.com/lab/javascript/effects/water/02/",
+          "kind": "live-observed",
+          "detail": "Rendered glowing “type” text with prompt: “Type some text and hit enter. Click to draw waves.” Canvas 213×266, no WebGL context recorded; low-cost upscale path."
+        },
+        {
+          "label": "Mr.doob Water 00 — live observed",
+          "url": "https://mrdoob.com/lab/javascript/effects/water/00/",
+          "kind": "live-observed",
+          "detail": "“Click/Touch to draw waves. Press any key for raindrop.”"
+        }
+      ]
+    },
+    {
+      "id": "variations-toolbar",
+      "title": "Variations toolbar: seeded randomize, palette shuffle, quality and snapshot",
+      "category": "Workflow",
+      "status": "next",
+      "tags": [
+        "randomize",
+        "seed",
+        "presets",
+        "quality",
+        "snapshot"
+      ],
+      "summary": "Give every generative look a seed plus simple variation keys: randomize composition, reshuffle only colours, step a quality ladder and snapshot a promising state to compare later.",
+      "why": "AlteredQualia demos make exploration one keystroke. Looks are currently fixed values; seeded variations would multiply a designer’s options without hand-editing each slider.",
+      "next": "Add a deterministic PRNG seed to palette/parameter sampling for looks and shader/fluid presets. Snapshot must persist to the studio’s asset history and scene file. Requires per-effect seed support.",
+      "evidence": [
+        {
+          "label": "Abstract mountains — AlteredQualia",
+          "url": "https://alteredqualia.com/xg/examples/abstract_mountains.html",
+          "kind": "live-observed",
+          "detail": "Reported HUD keys: space = random preset, R = randomize colours, U = ultra quality."
+        },
+        {
+          "label": "Twister — AlteredQualia",
+          "url": "https://alteredqualia.com/xg/examples/twister.html",
+          "kind": "live-observed",
+          "detail": "Space/click randomize provided in shipped demo."
+        },
+        {
+          "label": "GPU particles — AlteredQualia",
+          "url": "https://alteredqualia.com/xg/examples/deferred_particles_nebula.html",
+          "kind": "live-observed",
+          "detail": "Q cycles quality; N cycles nebula colour."
+        }
+      ]
+    },
+    {
+      "id": "build-play-share",
+      "title": "Build / Play / Share shell with reusable parts",
+      "category": "Workflow",
+      "status": "next",
+      "tags": [
+        "authoring",
+        "play",
+        "share",
+        "parts",
+        "scenes"
+      ],
+      "summary": "A lighter studio mode with a Build | Play segmented switch, Share action, a palette of draggable parts, named scene chips and “+ New toy” for a fresh start.",
+      "why": "Mr.doob’s Toys is the clearest structural precedent for Hermes: authoring surfaces beside a playable preview. Our Compose layer stack is powerful but heavier than this toy-box workflow.",
+      "next": "Could become a simplified template: pick a few friendly parts, drag from a catalogue into the canvas, toggle Play to hide authoring chrome and Share the scene JSON link. Needs a simpler object model, not another skin on Compose.",
+      "evidence": [
+        {
+          "label": "Mr.doob Toys — live observed",
+          "url": "https://mrdoob.github.io/toys/",
+          "kind": "live-observed",
+          "detail": "Visible Build | Play segmented pill, Share button, Block / Plank / Wheel / Ball cards, “Toy 1” chip, “+ New toy” and bottom hint “drag a piece onto the floor to start a toy.”"
+        }
+      ]
+    },
+    {
+      "id": "physics-lab-hud",
+      "title": "Physics lab with worker simulation and live HUD",
+      "category": "Motion",
+      "status": "next",
+      "tags": [
+        "physics",
+        "worker",
+        "gravity",
+        "hud"
+      ],
+      "summary": "Rigid-body toys driven off the main thread by a physics worker, with gravity slider, Reset and a physics FPS readout; a vehicle variant can add a key legend and per-object reset.",
+      "why": "AlteredQualia shows physics experiments stay usable when simulation runs in a worker and exposes a tiny instrument panel. It is a new module family, not a tweak to shaders.",
+      "next": "Licence-check Ammo.js or another engine, build one cube-stack probe, prove worker messaging, mobile gating and stable fallback before offering it in Compose.",
+      "evidence": [
+        {
+          "label": "Physics cubes — AlteredQualia",
+          "url": "https://alteredqualia.com/xg/examples/animation_physics_ammo.html",
+          "kind": "live-observed",
+          "detail": "Ammo worker resource, Gravity slider, Reset and physics FPS current/stable readout."
+        },
+        {
+          "label": "Physics vehicles — AlteredQualia",
+          "url": "https://alteredqualia.com/xg/examples/animation_physics_vehicles.html",
+          "kind": "live-observed",
+          "detail": "Key legend, cars 1/2/3, per-car reset and U ultra controls in DOM. Visual was mostly black under SwiftShader — not verified."
+        }
+      ]
+    },
+    {
+      "id": "morph-carousel",
+      "title": "Auto-morphing carousel with pause and related looks",
+      "category": "Motion",
+      "status": "next",
+      "tags": [
+        "morph",
+        "carousel",
+        "portraits",
+        "pause"
+      ],
+      "summary": "A framed portrait or object morphs between states on a timer, says “Click to pause”, and links sibling variations underneath. The studio could expose it for owned art pairs, not research scans.",
+      "why": "Morphing is an emotional effect in the AlteredQualia sweep. It also fits the studio’s packed relief/art assets because a pack already carries depth, normal and albedo maps.",
+      "next": "Build a shader blend between two user-owned images or packs on the timeline foundation. Do not ship the reference portraits or derived faces; they are research art with no reuse licence.",
+      "evidence": [
+        {
+          "label": "Morphs III — AlteredQualia",
+          "url": "https://alteredqualia.com/xg/examples/morphs_paintings.html",
+          "kind": "live-observed",
+          "detail": "Framed portraits auto-morph; visible “Click to pause”; sibling looks linked in footer."
+        },
+        {
+          "label": "Morphs smiles / Deferred skin",
+          "url": "https://alteredqualia.com/xg/examples/deferred_skin.html",
+          "kind": "live-observed",
+          "detail": "Alternative versions linked; source datasets and DeepWarp credits shown, not clearance to reuse."
+        }
+      ]
+    },
+    {
+      "id": "render-inspection",
+      "title": "A/B render inspection views",
+      "category": "Quality & trust",
+      "status": "studio",
+      "tags": [
+        "existing",
+        "compare",
+        "debug",
+        "quality"
+      ],
+      "summary": "The existing Grade panel already has hold A/B and split compare. The next layer, inspired by AlteredQualia key-switched views, is named debug views for a pass: full, bloom only, post off, wireframe.",
+      "why": "Designers and developers need to see what each pass contributes. A/B already proves the grade; per-pass isolation is a natural extension.",
+      "try": {
+        "kind": "look",
+        "id": "ember"
+      },
+      "evidence": [
+        {
+          "label": "SSAO demo — AlteredQualia",
+          "url": "https://alteredqualia.com/xg/examples/webgl_postprocessing_ssao.html",
+          "kind": "live-observed",
+          "detail": "Keys observed: full:1, SSAO only:2, No SSAO:3, tilt-shift:t."
+        },
+        {
+          "label": "Studio Grade docs",
+          "url": "https://github.com/ModdySwag/hermes-immersion-studio/blob/master/docs/GRADE.md",
+          "kind": "tab-open",
+          "detail": "Hold A/B and split wipe shipped before this upgrade."
+        }
+      ]
+    },
+    {
+      "id": "credits-provenance",
+      "title": "Exhibition-style credits and provenance per asset",
+      "category": "Quality & trust",
+      "status": "next",
+      "tags": [
+        "credits",
+        "licence",
+        "provenance",
+        "assets"
+      ],
+      "summary": "Every effect/demo in the AlteredQualia sweep credits authors, models, textures, music or datasets in its HUD; Earth marks its NASA source and says elevation is not to scale. Add per-asset credits and a built-page Credits overlay.",
+      "why": "Provenance is a design material for immersive work. The studio already ships only owned/generated art, but custom packs/models and future licences need a clear credit trail.",
+      "next": "Extend pack/model metadata with title, author, source URL, licence and notes; surface an opt-in Credits panel in built pages. Validate imported metadata as untrusted text.",
+      "evidence": [
+        {
+          "label": "AlteredQualia — Earth bathymetry",
+          "url": "https://alteredqualia.com/xg/examples/earth_bathymetry.html",
+          "kind": "live-observed",
+          "detail": "Visible credits include NASA Blue Marble; “elevation not to scale”."
+        },
+        {
+          "label": "AlteredQualia — live homepage HTML",
+          "url": "https://alteredqualia.com/",
+          "kind": "live-observed",
+          "detail": "Demos consistently name authors, models, textures, music or datasets in HUDs."
+        }
+      ]
+    },
+    {
+      "id": "catalogue-rail",
+      "title": "Catalogue rail, deep-linked experiments and graceful capability fallback",
+      "category": "Story & structure",
+      "status": "next",
+      "tags": [
+        "catalogue",
+        "deep links",
+        "fallback",
+        "webgpu"
+      ],
+      "summary": "Mr.doob’s home lists 43 projects from one inline data array, routes each to a stable hash deep link (#/131/clouds) and loads it in an iframe; newer WebGPU pieces show a plain fallback when the capability is missing.",
+      "why": "A studio already has a catalogue; the missing piece is stable shareable deep links per experiment plus explicit fallback pages for unsupported renderers.",
+      "next": "Give Atlas patterns and Shader/Fluid presets stable URLs, then detect WebGL2 and WebGPU at entry. A blank canvas is never an acceptable fallback.",
+      "evidence": [
+        {
+          "label": "Mr.doob home — live observed",
+          "url": "https://mrdoob.com/",
+          "kind": "live-observed",
+          "detail": "Homepage title “Mr.doob | Slop New York”; inline data drives 43 project links and hash routing to lab URLs."
+        },
+        {
+          "label": "Mr.doob | Clouds — open tab",
+          "url": "https://mrdoob.com/#/131/clouds",
+          "kind": "live-observed",
+          "detail": "Hash deep link maps to /lab/javascript/webgl/clouds/."
+        }
+      ]
+    },
+    {
+      "id": "editorial-case-blocks",
+      "title": "Editorial case-study blocks: idle state, Under the hood, outcomes",
+      "category": "Story & structure",
+      "status": "next",
+      "tags": [
+        "case study",
+        "editorial",
+        "chapters",
+        "story"
+      ],
+      "summary": "Dogstudio case pages share numbered chapters such as /01 CONTEXT and /02 …, but vary the middle: an “idle state” chapter for Navy Pier, an “Under the hood” technical chapter for VOO, day/night states and a 1M-user outcome for Tomorrowland.",
+      "why": "The existing chaptered-case-study template is a shell. These named block types show how to structure a persuasive case study without flattening every project into the same story.",
+      "next": "Add optional case blocks: brief/context, live state, technical under-the-hood with credits, measurable outcome, gallery. Keep DOM-first and allow chapters to be reordered in the studio.",
+      "evidence": [
+        {
+          "label": "Dogstudio — Navy Pier case",
+          "url": "https://dogstudio.co/cases/navy-pier/",
+          "kind": "live-observed",
+          "detail": "Numbered context chapter and separate idle-state chapter observed in rendered DOM."
+        },
+        {
+          "label": "Dogstudio — VOO case",
+          "url": "https://dogstudio.co/cases/voo/",
+          "kind": "live-observed",
+          "detail": "“Under the hood” chapter naming Three.js and hover-speech-bubble interaction."
+        },
+        {
+          "label": "Dogstudio — Tomorrowland case",
+          "url": "https://dogstudio.co/cases/tomorrowland/",
+          "kind": "live-observed",
+          "detail": "Day/night system states and one-million-user outcome noted in case content."
+        }
+      ]
+    }
+  ]
+}

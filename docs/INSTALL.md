@@ -94,10 +94,10 @@ Then verify:
 
 ```bash
 hermes mcp test design-effects
-# Connected, 11 tools
+# Connected, 15 tools
 ```
 
-`11 tools` is the check that matters. See [MCP.md](MCP.md) if it reports fewer.
+`15 tools` is the check that matters. See [MCP.md](MCP.md) if it reports fewer.
 
 ## The HTTP mode
 
@@ -146,7 +146,7 @@ The command exits 1 if the generated registry is stale or a template names an un
 | canvas is blank, panels are drawn | was the static server started at the project root? did `npm install` run there? |
 | Build button is disabled | the local API is not running on 8898 |
 | `python3: command not found` when dropping art | set `PK_PYTHON=python` |
-| `hermes mcp test` reports fewer than 11 tools | the in-session catalogue quirk; see [MCP.md](MCP.md) |
+| `hermes mcp test` reports fewer than 15 tools | the in-session catalogue quirk; see [MCP.md](MCP.md) |
 | port 8898 or 8899 already in use | see [TROUBLESHOOTING.md](TROUBLESHOOTING.md) |
 
 More: [TROUBLESHOOTING.md](TROUBLESHOOTING.md).

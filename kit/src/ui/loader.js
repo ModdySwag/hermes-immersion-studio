@@ -26,6 +26,7 @@ export function createLoader({
   duration = 2.6,
   loop = false,
   width = 'min(420px, 72vw)',
+  onComplete = null,
 } = {}) {
   const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -36,6 +37,17 @@ export function createLoader({
   let t0 = 0;
   let raf = 0;
   let running = false;
+  let completed = false;
+
+  // Optional one-shot completion hook. Loop mode deliberately never fires it
+  // (a looping demo has not completed); done() and a non-loop finish do.
+  function completeOnce() {
+    if (completed) return;
+    completed = true;
+    if (typeof onComplete === 'function') {
+      try { onComplete(); } catch (err) { console.error('[loader] onComplete failed', err); }
+    }
+  }
 
   const el = document.createElement('div');
   el.className = 'fx-loader';
@@ -130,6 +142,7 @@ export function createLoader({
         progress = 1;
         draw();
         stop();
+        completeOnce();
         return;
       }
     }
@@ -138,9 +151,13 @@ export function createLoader({
   }
 
   function start() {
+    completed = false;
     if (reduce) {
       progress = 1;
       draw();
+      // Defer: createLoader may be called inside a const initialiser whose
+      // onComplete closure refers to the returned handle.
+      if (!loop) queueMicrotask(completeOnce);
       return;
     }
     stop();
@@ -175,6 +192,7 @@ export function createLoader({
       stop();
       progress = 1;
       draw();
+      completeOnce();
     },
     setLabel(s) {
       lab.textContent = s;

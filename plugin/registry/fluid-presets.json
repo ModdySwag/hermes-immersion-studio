@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "name": "Immersion Fluid Lab",
+  "note": "An advection ink playground, not the full pressure-projected Navier–Stokes solver from the reference. Uses the studio’s own Fluid core; sim 128, dye 512.",
+  "sourceInspiration": {
+    "tab": "WebGL Fluid Simulation",
+    "url": "https://paveldogreat.github.io/WebGL-Fluid-Simulation/"
+  },
+  "palettes": [
+    {
+      "id": "lagoon",
+      "name": "Lagoon",
+      "colors": [
+        "#55d6c2",
+        "#2a8fbd",
+        "#b7f3d9",
+        "#f2bb7c"
+      ]
+    },
+    {
+      "id": "ember",
+      "name": "Ember",
+      "colors": [
+        "#ff6a3d",
+        "#ffc857",
+        "#d9365e",
+        "#ffe8bd"
+      ]
+    },
+    {
+      "id": "blue-hour",
+      "name": "Blue Hour",
+      "colors": [
+        "#4f7cff",
+        "#9f7aea",
+        "#4ed5ff",
+        "#f8d5ff"
+      ]
+    },
+    {
+      "id": "orchard",
+      "name": "Orchard",
+      "colors": [
+        "#c7f464",
+        "#4ecdc4",
+        "#ff6b6b",
+        "#f7e8a4"
+      ]
+    },
+    {
+      "id": "neon",
+      "name": "Neon Reef",
+      "colors": [
+        "#ff2ecc",
+        "#35f2ff",
+        "#dbff4f",
+        "#8d5cff"
+      ]
+    },
+    {
+      "id": "pearl",
+      "name": "Pearl",
+      "colors": [
+        "#f4efe6",
+        "#bfefff",
+        "#ffd5c2",
+        "#c9f2d0"
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "id": "lagoon-drift",
+      "name": "Lagoon drift",
+      "blurb": "Slow teal currents with long dye trails.",
+      "settings": {
+        "force": 1.15,
+        "radius": 0.075,
+        "flow": 0.9,
+        "velDecay": 0.974,
+        "dyeDecay": 0.994,
+        "exposure": 1.44,
+        "palette": "lagoon",
+        "colorful": true,
+        "auto": true
+      }
+    },
+    {
+      "id": "ember-bloom",
+      "name": "Ember bloom",
+      "blurb": "Hot, fast splats that burn out quickly.",
+      "settings": {
+        "force": 2.4,
+        "radius": 0.11,
+        "flow": 1.35,
+        "velDecay": 0.955,
+        "dyeDecay": 0.982,
+        "exposure": 1.86,
+        "palette": "ember",
+        "colorful": true,
+        "auto": false
+      }
+    },
+    {
+      "id": "blue-hour",
+      "name": "Blue hour",
+      "blurb": "Violet fog that lingers after you stop moving.",
+      "settings": {
+        "force": 0.9,
+        "radius": 0.09,
+        "flow": 0.65,
+        "velDecay": 0.982,
+        "dyeDecay": 0.996,
+        "exposure": 1.32,
+        "palette": "blue-hour",
+        "colorful": false,
+        "auto": true
+      }
+    },
+    {
+      "id": "neon-reef",
+      "name": "Neon reef",
+      "blurb": "High-energy cyan and magenta ribbons.",
+      "settings": {
+        "force": 2.8,
+        "radius": 0.05,
+        "flow": 1.6,
+        "velDecay": 0.966,
+        "dyeDecay": 0.99,
+        "exposure": 1.74,
+        "palette": "neon",
+        "colorful": true,
+        "auto": false
+      }
+    },
+    {
+      "id": "pearl-veil",
+      "name": "Pearl veil",
+      "blurb": "Pale, quiet ink that pools like silk.",
+      "settings": {
+        "force": 0.75,
+        "radius": 0.13,
+        "flow": 0.55,
+        "velDecay": 0.978,
+        "dyeDecay": 0.995,
+        "exposure": 1.2,
+        "palette": "pearl",
+        "colorful": false,
+        "auto": true
+      }
+    }
+  ]
+}

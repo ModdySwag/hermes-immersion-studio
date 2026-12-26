@@ -30,8 +30,13 @@ import { quadVert } from '../shaders.js';
  * does.
  */
 export class Fluid {
-  constructor(renderer, { sim = 128, dye = 256 } = {}) {
+  constructor(renderer, { sim = 128, dye = 256, velDecay = 0.965, dyeDecay = 0.992 } = {}) {
     this.renderer = renderer;
+    // Persistence is per-instance so labs can tune the field without changing
+    // the studio effect's shipped defaults. Clamp to a positive decay: a zero
+    // decay erases the field, a value above one would light it up forever.
+    this.velDecay = Math.min(0.999, Math.max(0.8, Number(velDecay) || 0.965));
+    this.dyeDecay = Math.min(0.9995, Math.max(0.8, Number(dyeDecay) || 0.992));
     const opts = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false, stencilBuffer: false, type: THREE.UnsignedByteType };
     this.simSize = sim;
     this.dyeSize = dye;
@@ -199,7 +204,7 @@ export class Fluid {
 
     const a = this.advectVel.m.uniforms;
     a.uDt.value = h * 4.0;
-    a.uDecay.value = 0.965;
+    a.uDecay.value = this.velDecay;
     a.tPrev.value = this.velRT[this.index].texture;
     a.tVel.value = this.velRT[this.index].texture;
     this._pass(this.advectVel, this.velRT[1 - this.index]);
@@ -207,7 +212,7 @@ export class Fluid {
 
     const b = this.advectDye.m.uniforms;
     b.uDt.value = h * 4.0;
-    b.uDecay.value = 0.992;
+    b.uDecay.value = this.dyeDecay;
     b.tPrev.value = this.dyeRT[this.dyeIndex].texture;
     b.tVel.value = this.velRT[this.index].texture;
     this._pass(this.advectDye, this.dyeRT[1 - this.dyeIndex]);
