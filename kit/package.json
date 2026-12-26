@@ -1,9 +1,9 @@
 {
   "name": "immersive-kit",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": false,
   "type": "module",
-  "description": "Three-pass WebGL renderer with composable material-effect layers: bas-relief wall, media cards, fluid ink, fish ink, matcap rocks, GLB card, water, scroll dolly, fireflies, bloom.",
+  "description": "Three-pass WebGL renderer with composable material-effect layers, plus original Shader Lab and Fluid Lab helpers.",
   "license": "MIT",
   "main": "dist/kit.esm.js",
   "module": "dist/kit.esm.js",

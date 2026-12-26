@@ -24,7 +24,12 @@ const require = createRequire(import.meta.url);
 const esbuild = require('esbuild');
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(HERE, '..');
+const CHECKOUT_ROOT = path.resolve(HERE, '..');
+// In a git checkout ROOT is the repo (HERE is <repo>/plugin). When installed from
+// npm, HERE is inside node_modules and ROOT must instead be the user's project cwd,
+// so out paths and built projects never land inside a package cache.
+const INSTALLED_PACKAGE = !fs.existsSync(path.join(CHECKOUT_ROOT, 'kit', 'package.json'));
+const ROOT = INSTALLED_PACKAGE ? process.cwd() : CHECKOUT_ROOT;
 // Every write a tool performs must stay inside the project tree. The MCP server
 // and the studio API both take caller-supplied paths; a `../../` or a quote in a
 // path must never escape or reach a shell. resolve + relative is the guard.
@@ -48,7 +53,15 @@ function bundleScene(dir) {
 // The kit normally sits beside the plugin (`<root>/kit`). Set IMMERSIVE_KIT to
 // point at an installed `immersive-kit` package when the two are packed and
 // installed separately, or the scaffolder has no sources to copy.
-const KIT = process.env.IMMERSIVE_KIT ? path.resolve(process.env.IMMERSIVE_KIT) : path.join(ROOT, 'kit');
+function resolveKit() {
+  if (process.env.IMMERSIVE_KIT) return path.resolve(process.env.IMMERSIVE_KIT);
+  const sibling = path.join(CHECKOUT_ROOT, 'kit');
+  if (fs.existsSync(path.join(sibling, 'package.json'))) return sibling;
+  // npm installs the kit as a dependency rather than a sibling checkout.
+  try { return path.dirname(path.dirname(require.resolve('immersive-kit'))); } catch {}
+  return sibling;
+}
+const KIT = resolveKit();
 const PACKER = process.env.IMMERSIVE_PACKER ? path.resolve(process.env.IMMERSIVE_PACKER) : path.join(ROOT, 'packer', 'pack.py');
 const PY = process.env.PK_PYTHON || 'python3';
 

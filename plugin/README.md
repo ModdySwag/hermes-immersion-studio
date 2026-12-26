@@ -147,7 +147,7 @@ scaffolded WebGL page cannot prove a 2D canvas or a font-weight change.
 node plugin/test-effects.mjs            # 19/19: 16 scene legs + 3 DOM legs
 PW_MODULE=file:///<playwright>/index.js node plugin/golden.mjs  # 16/16 deterministic frames
                                         # baselines: _probe/goldens/ (author-side)
-node plugin/registry-build.mjs --check  # "registry in sync (22 effects, 22 built) · templates all wired"
+node plugin/registry-build.mjs --check  # "registry in sync (28 effects, 28 built) · templates all wired"
 hermes mcp test design-effects          # Connected, 15 tools
 PW_MODULE=file:///<playwright/index.js> node plugin/studio-sweep.mjs
                                         # boot, every chip, every template,

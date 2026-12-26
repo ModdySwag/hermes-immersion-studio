@@ -78,7 +78,7 @@ The effect resources are listed one per catalogue entry, so they grow with the r
 
 ## The session catalogue quirk
 
-The server serves 15 tools, and `hermes mcp test design-effects` reports 11. Some long-lived Hermes sessions nevertheless hold a stale tool snapshot of 8: `preview`, `deploy_build` and `docs_build` answer `not a known tool name` even though the server is healthy. It is a client-side cache, not a server cap or a schema error; a restart or a new session re-snapshots it.
+The server serves 15 tools, and a clean `hermes mcp test design-effects` reports 15. Some long-lived Hermes sessions can nevertheless hold a stale tool snapshot from an older release (for example 8 or 11 tools): `preview`, `deploy_build` and `docs_build` answer `not a known tool name` even though the server is healthy. It is a client-side cache, not a server cap or a schema error; a restart or a new session re-snapshots it.
 
 Until the session refreshes, call the server directly. The helper spawns a fresh server per call and prints the tool's text:
 

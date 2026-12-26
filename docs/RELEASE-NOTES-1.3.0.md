@@ -2,6 +2,13 @@
 
 **Tag:** `1.3.0` · **MCP:** 15 tools / 34 resources · **Local studio:** Compose + four new workspaces
 
+## Installers
+
+- **npm (latest):** `immersive-kit@0.2.0` and `design-effects-mcp@0.2.0` — `npm install immersive-kit@0.2.0 design-effects-mcp@0.2.0`. The MCP package now declares `immersive-kit` as a dependency and resolves it from npm when there is no sibling checkout.
+- **GitHub release assets:** `immersive-kit-0.2.0.tgz` (7.1 MB packed) and `design-effects-mcp-0.2.0.tgz` (151.5 KB packed), with SHA-256 checksums listed on the moddys.net downloads page.
+- **Installed-package smoke:** clean fixture install; 15 tools listed; `studio_overview` reports 55 patterns, 5 starters, 5 fluid presets; installed `deploy_build` writes a bundled 561,318-byte page in the user’s cwd.
+- `immersive-kit` ships rebuilt dist bundles plus the `src/lab/fluid-lab.js` source; three.js dependency is r187.
+
 ## Highlights
 
 - **Discover — Inspiration Atlas:** 55 source-linked patterns distilled from all 10 open brave WebGL tabs and their linked gallery works. Search, category/status facets, favourites, evidence labels and Try actions.
@@ -9,6 +16,7 @@
 - **Fluid Lab:** live advection-ink playground with six controls, six palettes and five presets. Pointer/touch splats, ambient/random bursts, pause and PNG capture. Lighter advection only — pressure solver remains roadmap.
 - **Review & ship:** 12 live preflight checks with fixes and copyable report, plus Agent Bridge reading the running MCP server registry and generating Hermes YAML.
 - **Workflow:** Ctrl/⌘+K command palette, responsive workspace tabs at 390–1280+, page metadata fields (description + canonical URL) wired through scene, build and Copy MCP.
+- **moddys.net surfaces:** front-door Studio row, portfolio card, llms.txt, sitemap dates and downloads page now describe Studio 1.3 and link the installer packages. A new `frontdoor/studio-v13.webp` replaces the stale thumbnail on the front door and portfolio.
 - **MCP:** original 11 tools unchanged; add `studio_overview`, `inspirations_list`, `shader_list`, `fluid_presets`; new resources `://inspirations`, `://shaders`, `://fluid-presets`.
 
 ## Loader fix

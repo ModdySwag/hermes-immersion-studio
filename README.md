@@ -4,7 +4,7 @@
 
 A WebGL effects kit, a full-featured browser studio, and a local MCP server that builds pages. **Studio 1.3** adds four workspaces beyond Compose — Discover, Shader Lab, Fluid Lab and Review & ship — plus a command palette, metadata fields and four new read-only MCP tools.
 
-The kit is 22 composable effect primitives over one three-pass renderer: a bas-relief wall that lifts under the pointer, media that dissolves into it, ink, water, stone, type and post. The studio mounts any stack on a canvas, tunes it with sliders built from each effect's parameter schema, and writes a runnable page. The MCP server hands the same catalogue, scaffolds, audits, preview and build steps to Hermes, so an agent can take a brief and produce a deploy-ready folder.
+The kit is 28 built modules — scene effects, the pointer-field core, DOM components and offline tools — over one three-pass renderer: a bas-relief wall that lifts under the pointer, media that dissolves into it, ink, water, stone, type and post. The studio mounts any stack on a canvas, tunes it with sliders built from each effect's parameter schema, and writes a runnable page. The MCP server hands the same catalogue, scaffolds, audits, preview and build steps to Hermes, so an agent can take a brief and produce a deploy-ready folder.
 
 | The studio | Film surface | Tide garden |
 |---|---|---|
@@ -28,7 +28,7 @@ python3 -m http.server 8899   # Linux/macOS; on Windows use: python -m http.serv
 
 Open <http://127.0.0.1:8899/studio/>.
 
-Both packages are on npm at 0.1.1: `npm install immersive-kit design-effects-mcp`. The [v1.0.1 release](https://github.com/ModdySwag/hermes-immersion-studio/releases/tag/v1.0.1) ships the same 0.1.1 tarballs if you prefer files.
+Both packages are on npm at **0.2.0**: `npm install immersive-kit@0.2.0 design-effects-mcp@0.2.0`. The [1.3.0 release](https://github.com/ModdySwag/hermes-immersion-studio/releases/tag/1.3.0) also carries both packed tarballs if you prefer files.
 
 The studio previews and tunes without a backend. Building, opening a build, downloading a `.zip`, dropping art and saving a look need the local API, in a second terminal:
 
@@ -41,7 +41,7 @@ node plugin/server.mjs --http 8898
 The server is a one-line install for any MCP client:
 
 ```bash
-npx -y -p design-effects-mcp design-effects
+npx -y -p design-effects-mcp@0.2.0 design-effects
 ```
 
 Point your client at that command (Hermes: under `mcp.servers` as `design-effects`, then run

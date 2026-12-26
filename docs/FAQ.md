@@ -39,7 +39,7 @@ All 28 entries are `built`, so the recipe count is zero. The studio still draws 
 
 ## How much of this is three.js?
 
-three.js r180 (MIT) is the renderer: WebGL context, cameras, render targets, texture and GLTF loading, raycasting. The 22 modules, their shaders, the flow field, the fluid solver, the six-level bake, the page generator, the studio and the MCP server are written for this studio. No third-party shader, mesh, texture or video ships in either package or in a built page.
+three.js r187 (MIT) is the renderer: WebGL context, cameras, render targets, texture and GLTF loading, raycasting. The 28 built modules, their shaders, the flow field, the fluid solver, the six-level bake, the page generator, the studio and the MCP server are written for this studio. No third-party shader, mesh, texture or video ships in either package or in a built page.
 
 ## Which browsers?
 
