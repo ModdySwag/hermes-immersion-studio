@@ -12,7 +12,8 @@ python plugin/tests-v13/test_reduced.py         # 8 legs with reduced_motion=red
 python plugin/tests-v13/test_loader_regression.py  # 8 legs: one-shot loader in studio + built page
 node plugin/tests-v13/test_loader_deploy_v13.mjs   # 4 legs: deploy_build default vs explicit demo
 node plugin/tests-v13/test_mcp_v13.mjs           # fresh stdio MCP process
-python plugin/tests-v13/test_live_v13.py          # optional: public moddys.net smoke (needs internet)
+python plugin/tests-v13/test_live_v13.py          # optional: public moddys.net studio smoke (needs internet)
+python plugin/tests-v13/test_live_surfaces_v13.py # optional: live front door, portfolio, downloads audit
 ```
 
 Screenshots from these optional suites go to `plugin/tests-v13/artifacts/` (ignored/untracked scratch). The shipped documentation images live in `docs/img/studio-v13-*.png`.

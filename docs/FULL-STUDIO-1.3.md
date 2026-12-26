@@ -294,6 +294,8 @@ MIT code in `kit/` and `plugin/`; original lab code and shader/preset data autho
 
 ## 11. Live deployment record — 27 Dec 2026
 
+> Follow-up package and surface audit: [SURFACE-AUDIT-1.3.0.md](SURFACE-AUDIT-1.3.0.md). It records the npm 0.2.0 installers, GitHub release assets, refreshed moddys front-door/portfolio/llms/sitemap/downloads surfaces and their verification.
+
 **GitHub:** `ModdySwag/hermes-immersion-studio`, commit `c2f06b3` on `main`, annotated tag `1.3.0`, release <https://github.com/ModdySwag/hermes-immersion-studio/releases/tag/1.3.0>. Remote main had advanced three commits (Dependabot esbuild ^0.28.2 and a README portfolio link); the local commit was rebased onto `a1a0083` and both upstream edits were preserved.
 
 **Public site:** <https://moddys.net/studio/> on the existing IONOS webspace. The static site was staged as 134 files with CRLF text, content-hashed relative ESM imports, and current Three.js r187 vendored under a fresh `studio/vendor13/` path. The deploy plan backed up 64 replaced remote files, then uploaded 78 changed/new files, dependencies first and `studio/index.html` last.

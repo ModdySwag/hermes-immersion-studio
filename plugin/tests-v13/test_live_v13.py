@@ -23,6 +23,8 @@ async def main():
         await page.wait_for_function('window.__studio && window.__studioWorkspace',timeout=90000); await page.wait_for_timeout(3000)
         info=await page.evaluate("() => ({title:document.title,view:window.__studioWorkspace.view,mode:document.getElementById('modechip').innerText,staticMode:window.__studio.staticMode,nav:[...document.querySelectorAll('.wsnav button')].map(x=>x.innerText),atlas:window.__studioWorkspace.discover.patterns.length,resources:performance.getEntriesByType('resource').map(r=>r.name).filter(n=>n.includes('/studio/')||n.includes('/kit/')).slice(0,12)})")
         check('live public studio boots with Studio 1.3 workspaces',info['atlas']==55 and len(info['nav'])==5 and 'discover' not in info['view'] and info['mode'].strip().lower()=='live demo',json.dumps({k:info[k] for k in ['mode','nav','atlas','staticMode']},ensure_ascii=False))
+        meta=await page.locator('meta[name="description"]').get_attribute('content')
+        check('live public studio metadata reflects Studio 1.3',bool(meta) and '55 source-linked design patterns' in meta and 'MCP hand-off' in meta,meta)
         check('live page loads vendor13/current modules',any('vendor13' in x or 'workspace.js' in x for x in info['resources']),str(info['resources'][:6]))
         await page.screenshot(path=str(ART/'live-studio-compose.png'))
         await page.locator('.wsnav button[data-view=discover]').click(); await page.wait_for_timeout(600)
